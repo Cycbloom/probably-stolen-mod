@@ -1,5 +1,15 @@
 # 验证与试玩
 
+## 2026-11-22 核废料纸条及清运声望（基于 1.0.10，未发布）
+
+直接只读核对本机 Assembly-CSharp.dll：StoreClientListMinor.CreateRadioactiveWasteCustomer 生成 1/3/5 桶选项；TakeNuclearWaste 仅对成功放上柜台的桶按每桶 100 信用点支付。MapUIManager.OnReturning 将当前地点 CountsDumpedWaste 传入 EmporiumEntry.TransferAfterhourToInv；此方法先收回随身栏物品，再逐项 Expel Ground 物品。PlayerStore.ClearTrash 会跳过危险废料本身和 IsKeptInTrash 的物品，但会处理其它容器，故不能按「垃圾桶里有多少桶」直接扣罚。核废料 ID 为 nuclear_waste，难度惩罚来源为 Difficulty.Rules.reputationLossMultiplier（原版 StoreReputation.ModReputation 的负增量也使用该字段）。
+
+新增 42 项检查，使用真实 DifficultyRules 对象并隔离当前难度/存档/通知等原生边界。覆盖 0.5/1/1.25/2 倍、最高难度五桶扣十点、扣到零、零/无效倍率、原生存档写失败、跨档隔离、读档恢复及区域开放保留；收集与清运差分使用相同泛型规则，覆盖重复枚举、普通物品、保留物品、部分堆叠、空快照和重复空清运。检查实际接收才请求纸条、无接收不投递、接收不扣分、停用回调不触碰 Unity 或结算，以及扣分不播解锁音。完整测试 1,189,511 项断言通过，中英文各 358 条；原生安全扫描无拒绝项、能力项或受保护调用。
+
+Standalone CLR 无法实例化使用新版默认接口方法的原生 GameItemElement/GameGridInventory，也不能执行 Unity 的纸条 UI。自动检查不声称已经验证真实库存图遍历、柜台插入纸条、满柜台次日重试、夜间日志可见性或实机清运。未启动游戏、修改玩家存档或上传工坊。
+
+实机检查：重启并备份测试存档，使用已有声望（至少 15 点）接待原版核废料客人，核对接单前警告、选择 1/3/5 桶、实际处理费和纸条；纸条注明当前难度每桶扣减。接单、普通搬动与带回不扣；离开普通垃圾场时只按留在 Ground 的桶扣，包含装箱和多层装箱，带回的桶不扣。最高难度留下五桶应从原声望扣十点。再把核废料装箱放入垃圾桶，正常夜间清运后核对实际消失数和夜间结算记录；裸桶若被原版保留则不扣，重复清空不再扣。让声望跨过 20/40/60 门槛下降，检查已开放区域仍可选择，保存重读一致、换档不串档。柜台满载时检查没有丢桶/重复处理费，纸条下次开店补发。F8/Player.log 搜索 [nuclear-waste] 的 note delivered / disposal / reputation loss，确认倍率和实际扣减值。
+
 ## 2026-11-21 实测收尾与 1.0.10 发布
 
 作者在测试本地 `1.0.9+344e72a` 后确认整体效果良好，并要求作为新版本提交及推送 GitHub。当前安装 DLL 的版本标识与该提交一致；本次仅整理 1.0.10 版本及发布资料，不更改已测试的运行时代码。

@@ -28,6 +28,7 @@ internal static class RulesTests
                 assertions += DebugToolsTests.Run(localization.Tables);
                 assertions += LootJsonTests.Run();
                 assertions += SoundFeedbackTests.Run();
+                assertions += NuclearWasteTests.Run();
                 assertions += GroundOptionTests.Run();
                 assertions += ContainerWindowScaleTests.Run();
                 if (args.Length > 3 && args[3] == "events") WriteRegionalEventReport(args[2]);

@@ -31,7 +31,7 @@ namespace DumpingGroundMap
             var unlocked = new List<string>();
             int points = Reputation.Points;
             foreach (Region region in Region.All)
-                if (points >= region.RequiredReputation) unlocked.Add(region.Id);
+                if (region.Unlocked) unlocked.Add(region.Id);
             Region chosen = Picker.ChosenRegion;
             ModLogger.Info(string.Format(CultureInfo.InvariantCulture,
                 "[debug] cached mod state: assets_notified={0}, reputation={1}, total_value={2}, chosen_region={3}, unlocked=[{4}]",

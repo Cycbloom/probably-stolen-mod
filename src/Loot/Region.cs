@@ -50,6 +50,6 @@ namespace DumpingGroundMap
         internal string Detail { get { return Copy.Get(DetailKey); } }
         internal RegionLootTable Loot { get { return ScavLoot.Get(Id); } }
 
-        internal bool Unlocked { get { return Reputation.Points >= RequiredReputation; } }
+        internal bool Unlocked { get { return Reputation.RegionPoints >= RequiredReputation; } }
     }
 }

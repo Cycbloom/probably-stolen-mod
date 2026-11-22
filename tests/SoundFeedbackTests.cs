@@ -33,6 +33,7 @@ internal static class SoundFeedbackTests
             Patch(harmony, typeof(ModLog), "Warning", "Warning");
             Patch(harmony, typeof(Reputation), "StoreKey", "StoreKey");
             Patch(harmony, typeof(Reputation), "StoredValue", "ReadValue");
+            Patch(harmony, typeof(Reputation), "StoredRegionPeak", "ReadPeak");
             Patch(harmony, typeof(Reputation), "WriteStored", "WriteValue");
             Patch(harmony, typeof(Reputation), "ReadGainMultiplier", "Multiplier");
             Patch(harmony, typeof(Reputation), "ApplyPendingDebugPoints", "Ignore");
@@ -140,6 +141,7 @@ internal static class SoundFeedbackTests
     private static bool Warning() { ++warnings; return false; }
     private static bool StoreKey(ref string __result) { __result = store; return false; }
     private static bool ReadValue(ref long __result) { __result = stored; return false; }
+    private static bool ReadPeak(ref int __result) { __result = 0; return false; }
     private static bool WriteValue(long __0, ref long __result) { stored = __0; __result = stored; return false; }
     private static bool Multiplier(ref string difficultyId, ref float __result) { difficultyId = "normal"; __result = 1f; return false; }
     private static bool HasStore(ref bool __result) { __result = true; return false; }

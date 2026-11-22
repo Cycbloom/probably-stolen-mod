@@ -37,6 +37,14 @@ Windows 环境需要游戏 Managed DLL、.NET Framework 4.7.2 引用程序集及
 
 仅在本模组接管过的地面、且地面开关开启时进行上述协商；交给对方后跳过整个 Relayout，包括对齐和炉体避让，避免覆盖拖动位置或再次套用基于未缩放尺寸的坐标。Apply 仍可用原生 SetShape 增加格子，重复 Show 对同一已接管对象不再次扩展。Show/Validate postfix 使用 HarmonyAfter 声明对方 ID；对方未安装时该声明不形成依赖。
 
+## 核废料委托与清运
+
+NuclearWasteOfferPatch 只在原版核废料客人工厂完成后，给三选项的委托对话追加本地化提示。NuclearWasteAcceptedPatch 比较 TakeNuclearWaste 前后的柜台核废料，实际有新增才记录 nuclear_waste_note_pending 并调用原生 CreateHandnote 投递。使用 MilestoneDelivery 的放置/回滚流程；失败保留记录，ModLifecycle 随启停订阅/取消 OnShutterOpenedLate 重试，收款和桶数完全由原版决定。
+
+Ground 只拦截 TransferAfterhourToInv(true)，其它地点传 false 不结算；垃圾桶拦截 ClearTrash。两条路径在正常完成后的 postfix 比较核废料库存图快照，引用去重、按单位数做差，包含容器后代，不为普通移动或全局 GameItem.Destroy 安装补丁。异常只记警告，不打断原版委托或清运；原版留存的危险物品不因为出现在清运前快照就被扣罚。未追溯历史清运，新版实际清运已有桶时也适用。
+
+Reputation.Remove 使用原生 reputationLossMultiplier，基础每桶 100 累计价值（1 点），倍率只乘一次，按现有整数累计价值精度取整，最低为零。先记录 rep_region_peak，再写 rep_total_value，原生写失败不更新缓存或报告成功。Region.Unlocked 使用当前值与已保护门槛的较高者，仅保护区域开放；其它奖励读当前 Points。加载、换档和停用同步处理缓存，不改变原版派系列表或 nuclearWasteDumped 剧情计数。随正常存档保存，不单独强制保存可能与物品状态不一致的快照。
+
 ## 日志
 
 统一通过 `ModLogger.Info`、`Warning`、`Error` 调用官方 `ModLog`，新代码不要直接调用 `Debug.Log*` 或自行添加 `[DumpingGroundMap]` 前缀。正式前缀来自清单的 `<Name>`；地面 `[DGM-GROUND]`、场景 `[DGM-ART]`、设置 `[DGM-SLIDER]` 等现有分类标记保留，方便沿用筛选方式。

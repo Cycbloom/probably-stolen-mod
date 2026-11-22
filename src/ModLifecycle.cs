@@ -17,6 +17,7 @@ namespace DumpingGroundMap
             ModHook.OnGameLoadedLate += Loaded;
             ModHook.OnNewGameStarted += NewGame;
             ModHook.OnShutterOpenedLate += ScavengerMilestones.OnShutterOpenedLate;
+            ModHook.OnShutterOpenedLate += NuclearWaste.DeliverNote;
             ModHook.OnGoingSleepEarly += ScavengerOuting.BeforeSleep;
             ModHook.OnHandlingNightlyServicesEarly += ScavengerOuting.AfterServicePayments;
             ModHook.OnAfterhourEventStarted += AfterhourEventChanged;
@@ -44,6 +45,7 @@ namespace DumpingGroundMap
                 ModHook.OnGameLoadedLate -= Loaded;
                 ModHook.OnNewGameStarted -= NewGame;
                 ModHook.OnShutterOpenedLate -= ScavengerMilestones.OnShutterOpenedLate;
+                ModHook.OnShutterOpenedLate -= NuclearWaste.DeliverNote;
                 ModHook.OnGoingSleepEarly -= ScavengerOuting.BeforeSleep;
                 ModHook.OnHandlingNightlyServicesEarly -= ScavengerOuting.AfterServicePayments;
                 ModHook.OnAfterhourEventStarted -= AfterhourEventChanged;

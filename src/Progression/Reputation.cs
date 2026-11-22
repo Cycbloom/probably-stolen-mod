@@ -32,6 +32,9 @@ namespace DumpingGroundMap
     {
         internal const long ValuePerPoint = 100L;
         internal const string DataKey = "rep_total_value";
+        internal const string RegionPeakKey = "rep_region_peak";
+        private static int protectedRegionPoints;
+        internal static int RegionPoints { get { return Math.Max(Points, protectedRegionPoints); } }
 
         /// <summary>客人卡上的来访原因（原生字段只能填类型/物品名，这里在 UI 侧改写）。</summary>
         internal static string Perk20Reason
@@ -52,6 +55,7 @@ namespace DumpingGroundMap
         {
             loadedStore = null;
             totalValue = 0L;
+            protectedRegionPoints = 0;
             ScavengerPerkPatch.ResetCache();
         }
 
@@ -60,6 +64,7 @@ namespace DumpingGroundMap
         {
             loadedStore = StoreKey();
             totalValue = 0L;
+            protectedRegionPoints = 0;
             ScavengerPerkPatch.ResetCache();
             ModLogger.Info("reputation reset for new game");
         }
@@ -82,6 +87,7 @@ namespace DumpingGroundMap
             long previous = totalValue;
             loadedStore = store;
             totalValue = StoredValue();
+            protectedRegionPoints = StoredRegionPeak();
             ScavengerPerkPatch.ResetCache();
             ModLogger.Info("reputation load: id=" + Core.Id + " key=" + DataKey
                 + " store=" + store + " value=" + totalValue + " points=" + Points
@@ -158,13 +164,14 @@ namespace DumpingGroundMap
             {
                 loadedStore = store;
                 totalValue = StoredValue();
+                protectedRegionPoints = StoredRegionPeak();
             }
             string difficultyId;
             float multiplier = ReadGainMultiplier(out difficultyId);
             long scaled = ScaleValue(value, multiplier);
-            int before = Points;
+            int before = RegionPoints;
             totalValue = WriteStored(totalValue + scaled);
-            SoundFeedback.ReputationGained(before, Points);
+            SoundFeedback.ReputationGained(before, RegionPoints);
             if (multiplier != 1f)
             {
                 ModLogger.Info("reputation: difficulty=" + difficultyId
@@ -189,6 +196,7 @@ namespace DumpingGroundMap
                 return 0L;
             }
             loadedStore = StoreKey();
+            protectedRegionPoints = StoredRegionPeak();
             totalValue = WriteStored(value);
             return totalValue;
         }
@@ -358,6 +366,64 @@ namespace DumpingGroundMap
                 ModLogger.Warning("could not read reputation mod data: " + ex.Message);
                 return 0L;
             }
+        }
+
+        private static int StoredRegionPeak()
+        {
+            try { return Math.Max(0, ModHelper.GetModDataInt(Core.Id, RegionPeakKey, 0)); }
+            catch (Exception ex)
+            {
+                ModLogger.Warning("could not read protected area unlocks: " + ex.Message);
+                return 0;
+            }
+        }
+
+        internal static float ReadLossMultiplier(out string difficultyId)
+        {
+            difficultyId = "?";
+            if (!PlayerStore.HasInstance) return 1f;
+            try
+            {
+                Difficulty current = Difficulty.Current;
+                if (current != null) difficultyId = current.id;
+                DifficultyRules rules = Difficulty.Rules;
+                float multiplier = rules == null ? 1f : rules.reputationLossMultiplier;
+                return multiplier >= 0f && !float.IsInfinity(multiplier) && !float.IsNaN(multiplier) ? multiplier : 1f;
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning("[nuclear-waste] difficulty loss multiplier unavailable: " + ex.Message);
+                return 1f;
+            }
+        }
+
+        /// <summary>Loss uses the native loss multiplier once; completed area unlocks survive the penalty.</summary>
+        internal static long Remove(long value)
+        {
+            if (!Core.Enabled || value <= 0L) return 0L;
+            string store = StoreKey();
+            if (store == null) return 0L;
+            if (store != loadedStore)
+            {
+                loadedStore = store;
+                totalValue = StoredValue();
+                protectedRegionPoints = StoredRegionPeak();
+            }
+            string difficulty;
+            float multiplier = ReadLossMultiplier(out difficulty);
+            long loss = (long)Math.Min(totalValue, Math.Round(value * (double)multiplier, MidpointRounding.AwayFromZero));
+            if (loss <= 0L) return 0L;
+            int peak = Math.Max(protectedRegionPoints, Points);
+            ModHelper.SetModDataInt(Core.Id, RegionPeakKey, peak);
+            protectedRegionPoints = peak;
+            long before = totalValue;
+            // Do not change the cached total or report success if the native save-data write fails.
+            ModHelper.SetModDataInt(Core.Id, DataKey, (int)(totalValue - loss));
+            totalValue -= loss;
+            ModLogger.Info("[nuclear-waste] reputation loss difficulty=" + difficulty
+                + " multiplier=" + multiplier.ToString("0.##", CultureInfo.InvariantCulture)
+                + " baseValue=" + value + " removedValue=" + (before - totalValue));
+            return before - totalValue;
         }
 
         /// <summary>写入 PlayerStore.modData，返回实际写入（int 范围内）的累计价值。</summary>
