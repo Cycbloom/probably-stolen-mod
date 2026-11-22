@@ -34,6 +34,7 @@ namespace DumpingGroundMap
 
         internal static void Disable()
         {
+            NuclearWasteNoteFont.Restore();
             ContainerWindowScaleBridge.Reset();
             ScavLoot.Reset();
             AssetDiagnostics.Clear();

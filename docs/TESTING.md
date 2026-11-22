@@ -1,5 +1,11 @@
 # 验证与试玩
 
+## 2026-11-22 核废料纸条字体辨识修复（未发布）
+
+核对源码及本地部署的 Localization/zh.csv，标题均为「核废料清运须知」，正文和落款均使用「废料」；没有「废科」或「核废科」。通过游戏窗口截图确认，原版手写字体将「料」呈现得很像「科」。只读核对 HandnoteUIManager.OpenPanel IL：只读取 HANDNOTE_TITLE/BODY/SIGN，未读取 HANDNOTE_FONT；因此保持创建参数不变，单独在本模组纸条打开后选择原生正文字体，退出阅读或打开其它纸条时还原字体及材质。
+
+完整 1,189,502 项规则断言通过；此修改不增加模拟字形测试。编译与原生安全扫描不验证实际字体轮廓或排版。修复前截图已确认问题，修复后的实机字形与版面仍待重启核对：重新打开已有纸条，检查标题、正文和落款的「料」，确认文字完整；再打开另一张原生纸条检查手写风格恢复。中英文切换后重新打开，检查两种保存语言的旧纸条均可读。
+
 ## 2026-11-22 核废料纸条及清运声望（基于 1.0.10，未发布）
 
 直接只读核对本机 Assembly-CSharp.dll：StoreClientListMinor.CreateRadioactiveWasteCustomer 生成 1/3/5 桶选项；TakeNuclearWaste 仅对成功放上柜台的桶按每桶 100 信用点支付。MapUIManager.OnReturning 将当前地点 CountsDumpedWaste 传入 EmporiumEntry.TransferAfterhourToInv；此方法先收回随身栏物品，再逐项 Expel Ground 物品。PlayerStore.ClearTrash 会跳过危险废料本身和 IsKeptInTrash 的物品，但会处理其它容器，故不能按「垃圾桶里有多少桶」直接扣罚。核废料 ID 为 nuclear_waste，难度惩罚来源为 Difficulty.Rules.reputationLossMultiplier（原版 StoreReputation.ModReputation 的负增量也使用该字段）。

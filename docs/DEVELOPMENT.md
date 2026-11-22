@@ -41,6 +41,8 @@ Windows 环境需要游戏 Managed DLL、.NET Framework 4.7.2 引用程序集及
 
 原版核废料客人对话不安装补丁；NuclearWasteAcceptedPatch 比较 TakeNuclearWaste 前后的柜台核废料，实际有新增才记录 nuclear_waste_note_pending 并调用原生 CreateHandnote 投递。纸条正文直接从本地化读取，以企业废料处理负责人的口吻说明毒性和搬运事项，末尾提醒垃圾场好感后果，不读取或显示难度与扣点数。使用 MilestoneDelivery 的放置/回滚流程；失败保留记录，ModLifecycle 随启停订阅/取消 OnShutterOpenedLate 重试，收款和桶数完全由原版决定。
 
+HandnoteUIManager.OpenPanel 的原生实现不读取 HANDNOTE_FONT，不能靠 CreateHandnote 的末参修正阅读字体。NuclearWasteNoteFont 仅在读取本模组清运须知时，将共享阅读窗口三段文字改为 FontLoader 自带的 simplifiedChineseFont / notoSans_Normal，不修改字体资源；匹配当前本地化标题和旧纸条已序列化的中英文标题。打开前、关闭后及停用时恢复保存的原字体与材质，不重写旧纸条内容，也不影响其它原生纸条。语言切换后重新打开纸条会重新选择正文语言对应的字体。
+
 Ground 只拦截 TransferAfterhourToInv(true)，其它地点传 false 不结算；垃圾桶拦截 ClearTrash。两条路径在正常完成后的 postfix 比较核废料库存图快照，引用去重、按单位数做差，包含容器后代，不为普通移动或全局 GameItem.Destroy 安装补丁。异常只记警告，不打断原版委托或清运；原版留存的危险物品不因为出现在清运前快照就被扣罚。未追溯历史清运，新版实际清运已有桶时也适用。
 
 Reputation.Remove 使用原生 reputationLossMultiplier，基础每桶 100 累计价值（1 点），倍率只乘一次，按现有整数累计价值精度取整，最低为零。先记录 rep_region_peak，再写 rep_total_value，原生写失败不更新缓存或报告成功。Region.Unlocked 使用当前值与已保护门槛的较高者，仅保护区域开放；其它奖励读当前 Points。加载、换档和停用同步处理缓存，不改变原版派系列表或 nuclearWasteDumped 剧情计数。随正常存档保存，不单独强制保存可能与物品状态不一致的快照。
