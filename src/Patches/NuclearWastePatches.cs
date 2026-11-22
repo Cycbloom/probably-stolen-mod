@@ -49,26 +49,4 @@ namespace DumpingGroundMap
         }
     }
 
-    [HarmonyPatch(typeof(PlayerStore), "ClearTrash")]
-    internal static class NuclearWasteTrashPatch
-    {
-        internal static void Prefix(out Dictionary<GameItem, int> __state)
-        {
-            __state = null;
-            if (!Core.Enabled) return;
-            try
-            {
-                if (EmporiumEntry.Instance != null)
-                    __state = NuclearWaste.Snapshot(EmporiumEntry.Instance.trashcan);
-            }
-            catch (Exception ex) { ModLogger.Warning("[nuclear-waste] trash snapshot unavailable: " + ex.Message); }
-        }
-
-        internal static void Postfix(Dictionary<GameItem, int> __state)
-        {
-            if (!Core.Enabled || __state == null) return;
-            try { NuclearWaste.Disposed(__state, NuclearWaste.Snapshot(EmporiumEntry.Instance.trashcan), "trash"); }
-            catch (Exception ex) { ModLogger.Warning("[nuclear-waste] trash settlement unavailable: " + ex.Message); }
-        }
-    }
 }

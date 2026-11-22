@@ -99,10 +99,12 @@ internal static class NuclearWasteTests
             var five = new Dictionary<string, int> { { first, 2 }, { second, 3 } };
             var empty = new Dictionary<string, int>();
             NuclearWaste.Disposed(five, five, "ground");
-            Check(Reputation.Points == 50 && notices == 0, "retained ground/trash waste incurs no loss or notice");
+            Check(Reputation.Points == 50 && notices == 0, "retained Ground waste incurs no loss or notice");
             NuclearWaste.Disposed(five, empty, "trash");
-            Check(Reputation.Points == 40 && notices == 1, "boxed disposal settles one aggregate penalty and notice");
-            NuclearWaste.Disposed(empty, empty, "trash");
+            Check(Reputation.Points == 50 && notices == 0, "trashcan disposal of five boxed barrels costs no reputation and emits no penalty notice");
+            NuclearWaste.Disposed(five, empty, "ground");
+            Check(Reputation.Points == 40 && notices == 1, "Ground disposal settles one aggregate penalty and notice");
+            NuclearWaste.Disposed(empty, empty, "ground");
             Check(Reputation.Points == 40 && notices == 1, "repeated clear of an empty inventory cannot charge twice");
             Check(audio == 0, "reputation loss never plays a region-unlock sound");
 
@@ -117,9 +119,8 @@ internal static class NuclearWasteTests
             Dictionary<GameItem, int> disabledState;
             NuclearWasteGroundPatch.Prefix(null, true, out disabledState);
             Check(disabledState == null, "disabled Ground callback returns before reading native inventory");
-            NuclearWasteTrashPatch.Prefix(out disabledState);
             NuclearWasteAcceptedPatch.Prefix(out disabledState);
-            Check(disabledState == null, "disabled trash and acceptance callbacks return before accessing Unity");
+            Check(disabledState == null, "disabled acceptance callback returns before accessing Unity");
             NuclearWaste.Disposed(five, empty, "ground");
             NuclearWaste.Accepted(empty, five);
             Check(Reputation.Points == 40 && notes == 1, "disabled callbacks do not read game objects, charge or issue notes");

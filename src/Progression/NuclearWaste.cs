@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace DumpingGroundMap
 {
-    /// <summary>Only completed disposal operations charge for waste that actually left their inventory.</summary>
+    /// <summary>Only completed scrapyard Ground disposal charges for waste that actually left its inventory.</summary>
     internal static class NuclearWaste
     {
         internal const string ItemId = "nuclear_waste";
@@ -80,7 +80,7 @@ namespace DumpingGroundMap
 
         internal static void Disposed<T>(Dictionary<T, int> before, Dictionary<T, int> after, string source) where T : class
         {
-            if (!Core.Enabled) return;
+            if (!Core.Enabled || source != "ground") return;
             int barrels = Removed(before, after);
             if (barrels <= 0) return;
             long removed = Reputation.Remove((long)barrels * BasePointsPerBarrel * Reputation.ValuePerPoint);
@@ -90,15 +90,14 @@ namespace DumpingGroundMap
             {
                 string message = Copy.Get("nuclear_waste_disposed", barrels,
                     (removed / (double)Reputation.ValuePerPoint).ToString("0.##", CultureInfo.InvariantCulture));
-                Notify(message, source);
+                Notify(message);
             }
             catch (Exception ex) { ModLogger.Warning("[nuclear-waste] notice unavailable: " + ex.Message); }
         }
 
-        private static void Notify(string message, string source)
+        private static void Notify(string message)
         {
-            if (source == "trash" && PlayerStore.HasInstance) PlayerStore.Instance.nightLogs.Add(message);
-            else if (EmporiumEntry.Instance != null) StoreUIManager.Instance.Notify(message, "default");
+            if (EmporiumEntry.Instance != null) StoreUIManager.Instance.Notify(message, "default");
         }
     }
 }

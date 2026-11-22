@@ -8,13 +8,13 @@
 
 ## 2026-11-22 核废料纸条及清运声望（基于 1.0.10，未发布）
 
-直接只读核对本机 Assembly-CSharp.dll：StoreClientListMinor.CreateRadioactiveWasteCustomer 生成 1/3/5 桶选项；TakeNuclearWaste 仅对成功放上柜台的桶按每桶 100 信用点支付。MapUIManager.OnReturning 将当前地点 CountsDumpedWaste 传入 EmporiumEntry.TransferAfterhourToInv；此方法先收回随身栏物品，再逐项 Expel Ground 物品。PlayerStore.ClearTrash 会跳过危险废料本身和 IsKeptInTrash 的物品，但会处理其它容器，故不能按「垃圾桶里有多少桶」直接扣罚。核废料 ID 为 nuclear_waste，难度惩罚来源为 Difficulty.Rules.reputationLossMultiplier（原版 StoreReputation.ModReputation 的负增量也使用该字段）。
+直接只读核对本机 Assembly-CSharp.dll：StoreClientListMinor.CreateRadioactiveWasteCustomer 生成 1/3/5 桶选项；TakeNuclearWaste 仅对成功放上柜台的桶按每桶 100 信用点支付。MapUIManager.OnReturning 将当前地点 CountsDumpedWaste 传入 EmporiumEntry.TransferAfterhourToInv；此方法先收回随身栏物品，再逐项 Expel Ground 物品。店内垃圾桶沿用原版 PlayerStore.ClearTrash 清运规则，本 MOD 不拦截该方法，也不扣声望。核废料 ID 为 nuclear_waste，难度惩罚来源为 Difficulty.Rules.reputationLossMultiplier（原版 StoreReputation.ModReputation 的负增量也使用该字段）。
 
-新增 38 项检查，使用真实 DifficultyRules 对象并隔离当前难度/存档/通知等原生边界。覆盖 0.5/1/1.25/2 倍、最高难度五桶扣十点、扣到零、零/无效倍率、原生存档写失败、跨档隔离、读档恢复及区域开放保留；收集与清运差分使用相同泛型规则，覆盖重复枚举、普通物品、保留物品、部分堆叠、空快照和重复空清运。检查实际接收才请求纸条、无接收不投递、接收不扣分、停用回调不触碰 Unity 或结算，以及扣分不播解锁音。完整测试 1,189,502 项断言通过，中英文各 357 条；原生安全扫描无拒绝项、能力项或受保护调用。
+新增 39 项检查，使用真实 DifficultyRules 对象并隔离当前难度/存档/通知等原生边界。覆盖 0.5/1/1.25/2 倍、最高难度五桶扣十点、扣到零、零/无效倍率、原生存档写失败、跨档隔离、读档恢复及区域开放保留；收集与清运差分使用相同泛型规则，覆盖重复枚举、普通物品、保留物品、部分堆叠、空快照和重复空清运。检查垃圾桶来源即使清走五桶也不扣分或通知、垃圾场来源仍按实际移除桶数扣分，以及实际接收才请求纸条、无接收不投递、接收不扣分、停用回调不触碰 Unity 或结算，以及扣分不播解锁音。完整测试 1,189,503 项断言通过，中英文各 357 条；原生安全扫描无拒绝项、能力项或受保护调用。
 
 Standalone CLR 无法实例化使用新版默认接口方法的原生 GameItemElement/GameGridInventory，也不能执行 Unity 的纸条 UI。自动检查不声称已经验证真实库存图遍历、柜台插入纸条、满柜台次日重试、夜间日志可见性或实机清运。未启动游戏、修改玩家存档或上传工坊。
 
-实机检查：重启并备份测试存档，使用已有声望（至少 15 点）接待原版核废料客人，核对原版对话、选择 1/3/5 桶、实际处理费和新收到的纸条；纸条以企业负责人口吻描述危险性与搬运事项，末尾提醒垃圾场好感，不含难度、倍率或扣点数。旧纸条已经作为物品保存，不自动重写正文，检查新版文案时需要重新接收委托。接单、普通搬动与带回不扣；离开普通垃圾场时只按留在 Ground 的桶扣，包含装箱和多层装箱，带回的桶不扣。最高难度留下五桶应从原声望扣十点。再把核废料装箱放入垃圾桶，正常夜间清运后核对实际消失数和夜间结算记录；裸桶若被原版保留则不扣，重复清空不再扣。让声望跨过 20/40/60 门槛下降，检查已开放区域仍可选择，保存重读一致、换档不串档。柜台满载时检查没有丢桶/重复处理费，纸条下次开店补发。F8/Player.log 搜索 [nuclear-waste] 的 note delivered / disposal / reputation loss，确认倍率和实际扣减值。
+实机检查：重启并备份测试存档，使用已有声望（至少 15 点）接待原版核废料客人，核对原版对话、选择 1/3/5 桶、实际处理费和新收到的纸条；纸条以企业负责人口吻描述危险性与搬运事项，末尾提醒垃圾场好感，不含难度、倍率或扣点数。旧纸条已经作为物品保存，不自动重写正文，检查新版文案时需要重新接收委托。接单、普通搬动与带回不扣；离开普通垃圾场时只按留在 Ground 的桶扣，包含装箱和多层装箱，带回的桶不扣。最高难度留下五桶应从原声望扣十点。再把核废料装箱放入店内垃圾桶，正常夜间清运后确认声望不变、没有扣分通知；裸桶若被原版保留也不扣。让声望跨过 20/40/60 门槛下降，检查已开放区域仍可选择，保存重读一致、换档不串档。柜台满载时检查没有丢桶/重复处理费，纸条下次开店补发。F8/Player.log 搜索 [nuclear-waste] 的 note delivered / disposal / reputation loss，确认倍率和实际扣减值。
 
 ## 2026-11-21 实测收尾与 1.0.10 发布
 
