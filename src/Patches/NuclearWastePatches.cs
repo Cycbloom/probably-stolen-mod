@@ -4,26 +4,6 @@ using HarmonyLib;
 
 namespace DumpingGroundMap
 {
-    [HarmonyPatch(typeof(StoreClientListMinor), "CreateRadioactiveWasteCustomer")]
-    internal static class NuclearWasteOfferPatch
-    {
-        internal static void Postfix(StoreClient __result)
-        {
-            if (!Core.Enabled || __result == null) return;
-            try
-            {
-                var seen = new HashSet<Dialogue>();
-                for (Dialogue d = __result.mainDialogue; d != null && seen.Add(d); d = d.nextDialogue)
-                    if (d.choices != null && d.choices.Count == 3)
-                    {
-                        d.SetText(d.title, (d.plainText ?? "") + "\n\n" + NuclearWaste.WarningText(true));
-                        break;
-                    }
-            }
-            catch (Exception ex) { ModLogger.Warning("[nuclear-waste] offer warning unavailable: " + ex.Message); }
-        }
-    }
-
     [HarmonyPatch(typeof(StoreClientListMinor), "TakeNuclearWaste")]
     internal static class NuclearWasteAcceptedPatch
     {

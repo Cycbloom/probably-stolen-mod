@@ -60,8 +60,6 @@ internal static class NuclearWasteTests
                 rules.reputationGainMultiplier = 9f;
                 Check(Reputation.Remove(500) == (long)(500 * multiplier), "loss uses native loss multiplier once, independent of gain multiplier");
                 Check(Reputation.TotalValue == 5000 - (long)(500 * multiplier), "scaled loss reaches saved and cached reputation");
-                Check(NuclearWaste.WarningText().Contains((1 * multiplier).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)),
-                    "warning displays current per-barrel difficulty loss");
             }
             Load("highest", 6000); rules.reputationLossMultiplier = 2;
             Check(Reputation.Remove(500) == 1000 && Reputation.Points == 50, "five barrels lose ten points on the highest difficulty");

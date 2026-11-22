@@ -48,15 +48,9 @@ namespace DumpingGroundMap
             return (int)Math.Min(int.MaxValue, count);
         }
 
-        internal static string WarningText(bool offer = false)
+        internal static string WarningText()
         {
-            string difficulty;
-            float multiplier = Reputation.ReadLossMultiplier(out difficulty);
-            string perBarrel = (BasePointsPerBarrel * multiplier).ToString("0.##", CultureInfo.InvariantCulture);
-            if (offer) return Copy.Get("nuclear_waste_offer_warning", perBarrel);
-            return Copy.Get("nuclear_waste_warning", BasePointsPerBarrel,
-                multiplier.ToString("0.##", CultureInfo.InvariantCulture),
-                perBarrel);
+            return Copy.Get("nuclear_waste_warning");
         }
 
         internal static void Accepted<T>(Dictionary<T, int> before, Dictionary<T, int> after) where T : class

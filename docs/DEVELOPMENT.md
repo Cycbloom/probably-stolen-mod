@@ -39,7 +39,7 @@ Windows 环境需要游戏 Managed DLL、.NET Framework 4.7.2 引用程序集及
 
 ## 核废料委托与清运
 
-NuclearWasteOfferPatch 只在原版核废料客人工厂完成后，给三选项的委托对话追加本地化提示。NuclearWasteAcceptedPatch 比较 TakeNuclearWaste 前后的柜台核废料，实际有新增才记录 nuclear_waste_note_pending 并调用原生 CreateHandnote 投递。使用 MilestoneDelivery 的放置/回滚流程；失败保留记录，ModLifecycle 随启停订阅/取消 OnShutterOpenedLate 重试，收款和桶数完全由原版决定。
+原版核废料客人对话不安装补丁；NuclearWasteAcceptedPatch 比较 TakeNuclearWaste 前后的柜台核废料，实际有新增才记录 nuclear_waste_note_pending 并调用原生 CreateHandnote 投递。纸条正文直接从本地化读取，以企业废料处理负责人的口吻说明毒性和搬运事项，末尾提醒垃圾场好感后果，不读取或显示难度与扣点数。使用 MilestoneDelivery 的放置/回滚流程；失败保留记录，ModLifecycle 随启停订阅/取消 OnShutterOpenedLate 重试，收款和桶数完全由原版决定。
 
 Ground 只拦截 TransferAfterhourToInv(true)，其它地点传 false 不结算；垃圾桶拦截 ClearTrash。两条路径在正常完成后的 postfix 比较核废料库存图快照，引用去重、按单位数做差，包含容器后代，不为普通移动或全局 GameItem.Destroy 安装补丁。异常只记警告，不打断原版委托或清运；原版留存的危险物品不因为出现在清运前快照就被扣罚。未追溯历史清运，新版实际清运已有桶时也适用。
 
