@@ -1,6 +1,6 @@
 [h1]垃圾场拓展：分区拾荒与声望成长[/h1]
 
-[b]1.0.10 更新[/b] 地面扩展新增独立开关，默认关闭，旧版本升级也不会自动开启。兼容「储物窗口拖动缩放 / Container Window Scale」：对方启用地面缩放时，由它管理位置和缩放，避免本模组覆盖拖动布局。区域地图、掉落与声望照常使用；切换地面扩展开关后请应用并重启游戏。
+[b]1.0.11 更新：核废料清运与垃圾场声望[/b] 接收核废料委托后，企业负责人会随废料附上一张《核废料清运须知》。把核废料留在垃圾场地面清走，会降低垃圾场声望；装进容器后通过店内垃圾桶清运，则不扣声望。已解锁区域与已领取奖励保留，持续福利随当前声望变化。
 
 把垃圾场变成可以按需求探索的地方。在八个特色区域中选择目的地，寻找材料、工具、食品、药品、电子零件或水处理用品，并通过拾荒积累声望。
 
@@ -15,6 +15,7 @@
 [*]废泵站可找到带水的储水容器，水量、水质和设备剩余使用量各有差异。
 [*]可选「拾荒客」开局，附标准储藏区与工具，每趟增加2次拾荒。
 [*]提供默认/加强预设，支持调整掉落、奖励与区域专精。
+[*]核废料委托附带企业交接纸条，处理地点会影响垃圾场声望。
 [/list]
 
 [h2]声望与解锁[/h2]
@@ -29,6 +30,16 @@
 [h3]基础收益与同行服务[/h3]
 20/40/60声望时，所有已开放区域的基础收益目标分别累计提高10%/20%/30%，大小奖另算。旧地点会同步成长，可以继续按物资需求选择区域。
 100声望的同行服务每次花费20信用点：次日增加2次拾荒，并免受拾荒轻伤和重伤。
+
+[h2]核废料清运[/h2]
+接收核废料委托后，企业负责人会随废料附上一张《核废料清运须知》，说明废料的危险性和搬运注意事项，并提醒：把废料丢到垃圾场，会降低当地拾荒者对你的好感。
+[list]
+[*]留在垃圾场地面、离场时被清走的核废料，会降低垃圾场声望，装在容器里也一样。
+[*]装进容器后，通过店内垃圾桶清运，不扣声望。
+[*]普通搬动或带回店内不扣声望；已经解锁的区域也会保持开放。
+[/list]
+已解锁区域与已领取奖励保留，持续福利随当前声望变化；声望重新达标后恢复。已经付费预约的次日同行服务照常生效。
+原版客人的对话、接收数量和处理费保持原样。纸条改用更清晰的字体，方便阅读，已有纸条重新打开后也会应用。
 
 [h2]使用方法[/h2]
 订阅下载完成后，在游戏模组菜单启用并重启。夜间前往垃圾场，选择本次作业区域即可。新开局可选「拾荒客」；已有存档也可使用选区和声望系统。
@@ -64,7 +75,7 @@
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.10 Update[/b] Ground expansion now has a separate toggle, off by default even when upgrading. Container Window Scale compatibility leaves Ground position and scale to that mod when its Ground scaling is enabled, avoiding layout overrides. Regional scavenging, loot and reputation remain available. Apply and restart after changing the Ground expansion toggle.
+[b]1.0.11 Update: Nuclear Waste Disposal & Scrapyard Reputation[/b] Nuclear waste contracts now include a handover note from the corporate waste manager. Leaving waste on the scrapyard ground to be cleared away costs scrapyard reputation; disposing of it inside containers through the shop trashcan does not. Unlocked areas and rewards already received are retained, while ongoing benefits depend on current reputation.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
@@ -79,6 +90,7 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 [*]Find water-filled containers at the Abandoned Pump Station, with varied fill levels, water quality and remaining equipment uses.
 [*]Optional Scavenger starting scenario with a standard Storage Bay, tools and two extra searches per visit.
 [*]Default/Enhanced presets and configurable loot, rewards and regional specialization.
+[*]Nuclear waste contracts include a corporate handover note, and disposal location affects scrapyard reputation.
 [/list]
 
 [h2]Reputation & Unlocks[/h2]
@@ -93,6 +105,16 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 [h3]Base Rewards & Outing Service[/h3]
 At 20/40/60 reputation, all open areas gain cumulative base-reward targets of +10%/+20%/+30%. Jackpots and minor rewards are separate. Earlier areas improve alongside progression, so you can keep choosing destinations for the supplies you need.
 At 100 reputation, the outing service costs 20 credits for two extra searches and protection from minor and major scavenging wounds on the following day.
+
+[h2]Nuclear Waste Disposal[/h2]
+Accepting a nuclear waste contract now includes a handover note from the corporate waste manager. It describes the hazards and handling precautions, and warns that dumping the waste at the scrapyard will lower the local scavengers' opinion of you.
+[list]
+[*]Waste left on the scrapyard ground and cleared away when you leave costs scrapyard reputation, including waste inside containers left there.
+[*]Disposing of waste inside containers through the shop trashcan does not cost reputation.
+[*]Moving waste or bringing it back to the shop costs nothing. Previously unlocked areas remain open.
+[/list]
+Unlocked areas and rewards already received are retained. Ongoing benefits depend on current reputation and return when you reach their thresholds again. Next-day outings already paid for remain valid.
+The original customer's dialogue, accepted quantities and disposal fees are unchanged. The note uses a clearer body font, also applied when reopening notes you already own.
 
 [h2]How to Play[/h2]
 After subscribing and downloading, enable the mod in the game's Mods menu and restart. Visit the dump at night and select your area. Scavenger is an optional new-game start; existing saves can use area selection and reputation progression.
