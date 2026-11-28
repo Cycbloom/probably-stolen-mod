@@ -1145,20 +1145,6 @@ internal static class RulesTests
         Check(OutingRules.Attempts(5, true) == 7 && OutingRules.Attempts(7, true) == 9, "Service stacks with scavenger start");
         Check(OutingRules.Attempts(5, false) == 5 && OutingRules.Attempts(0, true) == 0, "Expiry and native inability preserved");
 
-        HashSet<string> keys = new HashSet<string>();
-        foreach (MilestoneNote note in MilestoneNotes.All)
-        {
-            Check(keys.Add(note.Key), "Each note has its own per-save receipt");
-            Check(!note.Due(note.Threshold - 1, false) && note.Due(note.Threshold, false), "Milestone threshold");
-            Check(!note.Due(200, true), "Received note never repeats");
-            Check(!note.GivesToken(true), "Legacy token receipt prevents a duplicate");
-            Check(note.GivesToken(false) == (note.Threshold == 100), "Token belongs exclusively to 100 reputation");
-        }
-        Check(MilestoneNotes.All[0].Body(false).Contains("搬回你店里"), "40-point letter explains hauling");
-        Check(MilestoneNotes.All[1].Body(true).Contains("20 信用点")
-            && MilestoneNotes.All[1].Body(true).Contains("2 回"), "100-point letter follows service price and attempts");
-        Check(!MilestoneNotes.All[1].Body(false).Contains("这枚信物"), "Upgrade note does not imply a second token");
-
         List<string> onCounter = new List<string>();
         bool received = false;
         bool full = true;

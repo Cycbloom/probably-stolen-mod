@@ -59,7 +59,7 @@ internal static class AssetDiagnosticsTests
         Check(locales["zh"]["region_gate_name"] == null && locales["zh"].Count == actualLocales["zh"].Count,
             "diagnostics never replace or remove loaded data");
         locales = Clone(actualLocales);
-        locales.Add("fr", new Dictionary<string, string>());
+        locales.Add("optional_test", new Dictionary<string, string>());
         Check(AssetDiagnostics.Check(keys, locales).Count == 0, "additional optional locales are not required to be complete");
 
         for (int i = 0; i < 50; ++i) locales["en"].Add("bulk_" + i.ToString("00"), "extra");

@@ -9,7 +9,7 @@ namespace DumpingGroundMap
     {
         [HarmonyPriority(Priority.Last)]
         private static void Postfix(PlayerStore __instance)
-        { if (__instance != null) GeorgioGuide.Queue(__instance.storeClientManager); }
+        { if (__instance != null) GeorgioMilestones.Queue(__instance.storeClientManager); }
     }
 
     // Morning hooks and other mods can insert later: restore first place just
@@ -19,7 +19,18 @@ namespace DumpingGroundMap
     {
         [HarmonyPriority(Priority.Last)]
         private static void Prefix(PlayerStore __instance)
-        { if (__instance != null) GeorgioGuide.Prioritize(__instance.storeClientManager); }
+        { if (__instance != null) GeorgioMilestones.Prioritize(__instance.storeClientManager); }
+    }
+
+    [HarmonyPatch(typeof(StoreClientMono), "OnArrived")]
+    internal static class MilestoneArrivalPatch
+    {
+        private static void Postfix()
+        {
+            if (!Core.Enabled || !PlayerStore.HasInstance) return;
+            StoreClientInstance current = PlayerStore.Instance.currentClientInstance;
+            if (current != null) GeorgioMilestones.Arrived(current.GetClientBlueprint());
+        }
     }
 
     [HarmonyPatch(typeof(ScavHelper), "GetMaxScavAttempts")]

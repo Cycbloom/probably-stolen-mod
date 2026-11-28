@@ -40,7 +40,7 @@ namespace DumpingGroundMap
         }
         internal static string Details(Region region)
         {
-            return PreviewFor(region) ? Copy.Get(Read().Status == 1 ? "guide_reserved" : "guide_active")
+            return PreviewFor(region) ? Copy.Get(Read().Status == 1 ? "guide_reserved" : "guide_active", LocHelper.GetLocalizedClientName("name_georgio"))
                 + "\n" + Copy.Get("guide_effects") : "";
         }
 
@@ -109,16 +109,7 @@ namespace DumpingGroundMap
 
         internal static StoreClient CreateClient()
         {
-            var client = new StoreClient();
-            client.identifier = ClientId;
-            client.nonShootable = true;
-            client.arrestable = false;
-            client.displayName = LocHelper.GetLocalizedClientName("name_georgio");
-            client.spriteName = "george";
-            client.clientFaction = "FACTION_LOWER_LEVEL";
-            StoreClientFactionSetup.InitScav(client);
-            client.clientIntent = StoreClient.ClientIntent.DIALOGUE;
-            ModHelper.SetClientSource(client, Core.Id);
+            StoreClient client = CreateVisitor(ClientId);
             Dialogue line = client.mainDialogue;
             for (int i = 1; i <= 4; ++i)
             {
@@ -131,6 +122,21 @@ namespace DumpingGroundMap
             return client;
         }
 
+        internal static StoreClient CreateVisitor(string id)
+        {
+            var client = new StoreClient();
+            client.identifier = id;
+            client.nonShootable = true;
+            client.arrestable = false;
+            client.displayName = LocHelper.GetLocalizedClientName("name_georgio");
+            client.spriteName = "george";
+            client.clientFaction = "FACTION_LOWER_LEVEL";
+            StoreClientFactionSetup.InitScav(client);
+            client.clientIntent = StoreClient.ClientIntent.DIALOGUE;
+            ModHelper.SetClientSource(client, Core.Id);
+            return client;
+        }
+
         private static void AddChoice(Dialogue line, string name, string regionId)
         {
             Dialogue choice = new Dialogue().SetText("PLAYER", Copy.Get("guide_choose_" + regionId));
@@ -138,7 +144,7 @@ namespace DumpingGroundMap
             line.AddChoice(DirectoryMaster.Item("junk", true), "no choice", Copy.Get("guide_effects"), choice,
                 () => Accept(regionId), () => Core.Enabled && Read().Status == 0);
         }
-        private static void Dismiss()
+        internal static void Dismiss()
         { if (DialogUIManager.Instance != null) DialogUIManager.Instance.CurrentClientLeave(1f); }
         internal static void Accept(string regionId)
         {

@@ -29,9 +29,9 @@ namespace DumpingGroundMap
             List<string> issues = Check(paperKeys, mod.Localization);
             foreach (string issue in issues) ModLogger.Warning("[assets] " + issue);
             ModLogger.Info(string.Format(CultureInfo.InvariantCulture,
-                "[assets] load complete: paper sprites={0}, en={1}, zh={2}, warnings={3}, es={4}",
+                "[assets] load complete: paper sprites={0}, en={1}, zh={2}, warnings={3}, es={4}, locales=[{5}]",
                 paperKeys.Count, LocaleCount(mod.Localization, "en"), LocaleCount(mod.Localization, "zh"), issues.Count,
-                LocaleCount(mod.Localization, "es")));
+                LocaleCount(mod.Localization, "es"), LocaleSummary(mod.Localization)));
         }
 
         internal static void Recheck()
@@ -93,6 +93,16 @@ namespace DumpingGroundMap
         {
             Dictionary<string, string> table;
             return localization != null && localization.TryGetValue(locale, out table) && table != null ? table.Count : 0;
+        }
+
+        private static string LocaleSummary(Dictionary<string, Dictionary<string, string>> localization)
+        {
+            var counts = new List<string>();
+            if (localization != null)
+                foreach (var entry in localization)
+                    counts.Add(entry.Key + "=" + (entry.Value == null ? 0 : entry.Value.Count));
+            counts.Sort(StringComparer.Ordinal);
+            return string.Join(", ", counts.ToArray());
         }
 
         private static void AddIssue(List<string> issues, string category, List<string> details)

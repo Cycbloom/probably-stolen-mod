@@ -12,12 +12,12 @@ namespace DumpingGroundMap
             if (hooked) return;
             Tuning.Init();
             GeorgioGuide.Register();
+            GeorgioMilestones.Register();
             ScavengerStart.Hook();
             ModHook.OnModAssetsLoaded += AssetDiagnostics.OnLoaded;
             ModHook.OnLootTablesLoaded += ScavLoot.OnTablesLoaded;
             ModHook.OnGameLoadedLate += Loaded;
             ModHook.OnNewGameStarted += NewGame;
-            ModHook.OnShutterOpenedLate += ScavengerMilestones.OnShutterOpenedLate;
             ModHook.OnShutterOpenedLate += NuclearWaste.DeliverNote;
             ModHook.OnGoingSleepEarly += ScavengerOuting.BeforeSleep;
             ModHook.OnHandlingNightlyServicesEarly += ScavengerOuting.AfterServicePayments;
@@ -41,13 +41,13 @@ namespace DumpingGroundMap
             AssetDiagnostics.Clear();
             DebugTools.Unregister();
             GeorgioGuide.Unregister();
+            GeorgioMilestones.Unregister();
             if (hooked)
             {
                 ModHook.OnModAssetsLoaded -= AssetDiagnostics.OnLoaded;
                 ModHook.OnLootTablesLoaded -= ScavLoot.OnTablesLoaded;
                 ModHook.OnGameLoadedLate -= Loaded;
                 ModHook.OnNewGameStarted -= NewGame;
-                ModHook.OnShutterOpenedLate -= ScavengerMilestones.OnShutterOpenedLate;
                 ModHook.OnShutterOpenedLate -= NuclearWaste.DeliverNote;
                 ModHook.OnGoingSleepEarly -= ScavengerOuting.BeforeSleep;
                 ModHook.OnHandlingNightlyServicesEarly -= ScavengerOuting.AfterServicePayments;

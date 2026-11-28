@@ -28,7 +28,7 @@ internal sealed class LocalizationTests : IDisposable
         // Static data must initialize before localization assets are available.
         ready = false;
         Check(Region.All.Length == 8 && RegionalEvent.All.Length == 8, "region/event data initializes without translations");
-        Check(PerkCatalog.All.Length == 5 && MilestoneNotes.All.Length == 2, "perk/note data initializes without translations");
+        Check(PerkCatalog.All.Length == 5 && MilestoneVisits.All.Length == 4, "perk/visit data initializes without translations");
         foreach (Region region in Region.All)
         {
             Check(region.Loot.Count > 0, "loot data initializes without translations");
@@ -37,9 +37,8 @@ internal sealed class LocalizationTests : IDisposable
         }
         string root = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../.."));
         tables.Clear();
-        tables.Add("zh", Read(Path.Combine(root, "Localization/zh.csv")));
-        tables.Add("en", Read(Path.Combine(root, "Localization/en.csv")));
-        tables.Add("es", Read(Path.Combine(root, "Localization/es.csv")));
+        foreach (string file in System.IO.Directory.GetFiles(Path.Combine(root, "Localization"), "*.csv"))
+            tables.Add(Path.GetFileNameWithoutExtension(file), Read(file));
         ready = true;
         locale = "zh";
     }
@@ -73,7 +72,7 @@ internal sealed class LocalizationTests : IDisposable
 
     internal int Run()
     {
-        foreach (string language in new[] { "zh", "es" })
+        foreach (string language in tables.Keys)
         {
             Check(tables[language].Count == tables["en"].Count, "locale key counts match");
             foreach (string key in tables["en"].Keys) Check(tables[language].ContainsKey(key), "locale keys match: " + key);
@@ -82,11 +81,15 @@ internal sealed class LocalizationTests : IDisposable
         PerkDefinition perk = PerkCatalog.For(100);
         string[] legacyZh = { "左上", "上中", "右上", "左中", "居中", "右中", "左下", "下中", "右下" };
         string[] legacyEn = { "Top left", "Top middle", "Top right", "Middle left", "Center", "Middle right", "Bottom left", "Bottom middle", "Bottom right" };
-        foreach (string language in new[] { "zh", "es", "en", "es", "zh" })
+        var languages = new List<string>(tables.Keys);
+        languages.AddRange(new[] { "es", "en", "es", "zh" });
+        foreach (string language in languages)
         {
             locale = language;
             Check(gate.Name == tables[language]["region_gate_name"], "same Region responds to locale change");
             Check(perk.Name == tables[language][PerkCatalog.Perk100NameKey], "same Perk responds to locale change");
+            Check(Copy.Get("guide_reserved", "GEORGIO").Contains("GEORGIO")
+                && Copy.Get("guide_active", "GEORGIO").Contains("GEORGIO"), "guide headers use native localized actor name");
             string[] alignments = Tuning.GroundAlignLabels;
             string[] specialties = Tuning.SpecialtyDisplayLabels;
             for (int i = 0; i < alignments.Length; ++i)
@@ -111,8 +114,13 @@ internal sealed class LocalizationTests : IDisposable
             }
             foreach (PerkDefinition item in PerkCatalog.All)
                 Check(item.Name.Length > 0 && item.Description.Length > 0, "perk text resolves");
-            foreach (MilestoneNote note in MilestoneNotes.All)
-                Check(note.Title.Length > 0 && !note.Body(true).Contains("{0}"), "letter and service placeholders resolve");
+            foreach (MilestoneVisit visit in MilestoneVisits.All)
+                for (int line = 1; line <= 4; ++line)
+                {
+                    string text = visit.Text(line, "GEORGIO", false);
+                    Check(text.Length > 0 && !text.Contains("{0}"), "milestone dialogue resolves in every locale");
+                    Check(visit.Text(line, "GEORGIO", true).Length > 0, "legacy token dialogue resolves in every locale");
+                }
             bool enabled = Core.Enabled;
             Core.Enabled = true;
             try
@@ -128,7 +136,7 @@ internal sealed class LocalizationTests : IDisposable
             finally { Core.Enabled = enabled; }
         }
         Check(Copy.Get("milestone_100_body", 20, 2).Contains("20 信用点"), "Chinese format arguments reach translations");
-        Console.WriteLine("PASS: " + checks + " localization checks (native CSV parser, delayed lookup, zh/es/en/es/zh, settings and legacy alignment)");
+        Console.WriteLine("PASS: " + checks + " localization checks (native CSV parser, all " + tables.Count + " locales, dialogue, delayed lookup and settings)");
         return checks;
     }
 

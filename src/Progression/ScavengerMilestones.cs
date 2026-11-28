@@ -1,62 +1,34 @@
 using System;
-using System.Collections.Generic;
-using UnityEngine;
 
 namespace DumpingGroundMap
 {
-    /// <summary>Deliver one note at 40/100, with the legacy token only at 100.</summary>
+    /// <summary>Handed over during Georgio's visit, never at shutter opening.</summary>
     internal static class ScavengerMilestones
     {
         internal const string TokenId = "scav_token";
-        // Preserve the old receipt so an upgraded save never receives a duplicate token.
         internal const string LegacyTokenGivenKey = "scav_medal_given";
+        internal static bool TokenGiven
+        { get { return Core.Enabled && PlayerStore.HasInstance && ModHelper.GetModDataBool(Core.Id, LegacyTokenGivenKey, false); } }
 
-        internal static void OnShutterOpenedLate()
+        internal static bool TryGiveToken()
         {
-            if (!Core.Enabled || !PlayerStore.HasInstance) return;
-            PlayerStore store = PlayerStore.Instance;
-            EmporiumEntry entry = EmporiumEntry.Instance;
-            if (entry == null || entry.frontInvinvElement == null) return;
-            foreach (MilestoneNote note in MilestoneNotes.All)
-            {
-                try
-                {
-                    if (!note.Due(Reputation.Points, ModHelper.GetModDataBool(Core.Id, note.Key, false))) continue;
-                    if (!entry.frontInvinvElement.CanTakeAnything()) break;
-                    bool tokenAlreadyGiven = ModHelper.GetModDataBool(Core.Id, LegacyTokenGivenKey, false);
-                    bool includeToken = note.GivesToken(tokenAlreadyGiven);
-                    bool delivered = MilestoneDelivery.Give<GameItem>(includeToken,
-                        () => DirectoryMaster.Item(TokenId, true),
-                        () => PreBuiltItemHelper.CreateHandnote(
-                            note.Body(includeToken),
-                            note.Title, Copy.Get("scavengermilestones_the_scavengers"), 1),
-                        item => store.TryAddDirectSellingItemToTable(item, true, false, true, 0),
-                        items => store.RemoveItemFromStoreInventory(items),
-                        () => MarkReceived(note, includeToken));
-                    if (!delivered) break; // Retry the unfinished milestone next opening.
-                    ModLogger.Info("delivered scavenger milestone " + note.Threshold
-                        + (includeToken ? " with token" : " note"));
-                }
-                catch (Exception error)
-                {
-                    ModLogger.Warning("milestone " + note.Threshold + " delivery failed: " + error.Message);
-                    break;
-                }
-            }
-        }
-
-        private static void MarkReceived(MilestoneNote note, bool includeToken)
-        {
+            if (!Core.Enabled || !PlayerStore.HasInstance) return false;
+            if (TokenGiven) return true;
             try
             {
-                if (includeToken) ModHelper.SetModDataBool(Core.Id, LegacyTokenGivenKey, true);
-                ModHelper.SetModDataBool(Core.Id, note.Key, true);
+                EmporiumEntry entry = EmporiumEntry.Instance;
+                if (entry == null || entry.frontInvinvElement == null || !entry.frontInvinvElement.CanTakeAnything()) return false;
+                PlayerStore store = PlayerStore.Instance;
+                return MilestoneDelivery.Give<GameItem>(false, null,
+                    () => DirectoryMaster.Item(TokenId, true),
+                    item => store.TryAddDirectSellingItemToTable(item, true, false, true, 0),
+                    items => store.RemoveItemFromStoreInventory(items),
+                    () => ModHelper.SetModDataBool(Core.Id, LegacyTokenGivenKey, true));
             }
-            catch
+            catch (Exception error)
             {
-                ModHelper.SetModDataBool(Core.Id, note.Key, false);
-                if (includeToken) ModHelper.SetModDataBool(Core.Id, LegacyTokenGivenKey, false);
-                throw;
+                ModLogger.Warning("Georgio token handover pending: " + error.Message);
+                return false;
             }
         }
     }

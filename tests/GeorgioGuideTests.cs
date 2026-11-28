@@ -10,6 +10,8 @@ internal static class GeorgioGuideTests
     private const string Owner = "test.dumping-ground.guide";
     private static int checks, today = 5, saves, points = 20;
     private static bool hasStore = true, rejectVisitor;
+    private static bool tokenSpace = true;
+    private static int tokens, dismissals;
     private static string run = "a", replacement;
     private static readonly Dictionary<string, string> data = new Dictionary<string, string>();
 
@@ -122,6 +124,9 @@ internal static class GeorgioGuideTests
             Prefix(harmony, typeof(PlayerStore), "get_HasInstance", "HasStore");
             Prefix(harmony, typeof(ScavengerOuting), "Today", "Today");
             Prefix(harmony, typeof(GeorgioGuide), "SaveReservation", "Save");
+            Prefix(harmony, typeof(GeorgioMilestones), "SaveVisit", "Save");
+            Body(harmony, AccessTools.Method(typeof(GeorgioMilestones), "HandOverToken"), "GiveToken");
+            Body(harmony, AccessTools.Method(typeof(GeorgioGuide), "Dismiss"), "Dismiss");
             Prefix(harmony, typeof(ModLog), "Log", "Ignore");
             Prefix(harmony, typeof(ModLog), "Warning", "Ignore");
             Prefix(harmony, typeof(Reputation), "get_Points", "Points");
@@ -131,6 +136,8 @@ internal static class GeorgioGuideTests
             Body(harmony, AccessTools.Method(typeof(ModHelper), "SetModData"), "WriteData");
             Body(harmony, AccessTools.Method(typeof(ModHelper), "GetModDataInt"), "ReadInt");
             Body(harmony, AccessTools.Method(typeof(ModHelper), "SetModDataInt"), "WriteInt");
+            Body(harmony, AccessTools.Method(typeof(ModHelper), "GetModDataBool"), "ReadBool");
+            Body(harmony, AccessTools.Method(typeof(ModHelper), "SetModDataBool"), "WriteBool");
             Body(harmony, AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedByKnownSnitch"), "Blocked");
             Body(harmony, AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedByBannedCommissary"), "Allowed");
             Body(harmony, AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedByPopCulture"), "Allowed");
@@ -141,7 +148,9 @@ internal static class GeorgioGuideTests
             Core.Enabled = true;
             data.Clear(); run = "a";
             GeorgioGuide.Register();
+            GeorgioMilestones.Register();
             QueueRules();
+            MilestoneRules();
             StoreClient client = StoreClientListDict.storeClientDict[GeorgioGuide.ClientId]();
             Check(client.identifier == GeorgioGuide.ClientId && client.sourceModId == Core.Id && client.spriteName == "george",
                 "native factory lookup restores dedicated mod client and original portrait");
@@ -183,8 +192,99 @@ internal static class GeorgioGuideTests
         }
         finally
         {
-            GeorgioGuide.Unregister(); Core.Enabled = enabled; hasStore = true; harmony.UnpatchAll(Owner);
+            GeorgioGuide.Unregister(); GeorgioMilestones.Unregister(); Core.Enabled = enabled; hasStore = true; harmony.UnpatchAll(Owner);
         }
+    }
+
+    private static void MilestoneRules()
+    {
+        run = "milestones"; today = 20; points = 100; tokens = 0;
+        var manager = new StoreClientManager();
+        var ordinary = new StoreClient { identifier = "ordinary" };
+        manager.GetClientStack().Add(ordinary);
+        GeorgioMilestones.Queue(manager);
+        Check(manager.GetClientStack()[0].identifier == GeorgioGuide.ClientId,
+            "high reputation still receives initial route choice first");
+        manager.GetClientStack().RemoveAt(0);
+        GeorgioGuide.Accept("water");
+        GeorgioMilestones.Queue(manager);
+        Check(manager.GetClientStack().Count == 1, "accepting route cannot create a second milestone on same day");
+
+        foreach (MilestoneVisit visit in MilestoneVisits.All)
+        {
+            ++today;
+            GeorgioMilestones.Queue(manager);
+            StoreClient client = manager.GetClientStack()[0];
+            Check(client.identifier == visit.ClientId && client.spriteName == "george"
+                && manager.GetClientStack()[1] == ordinary, "tiers arrive one per day in ascending order and at queue head");
+            Check(tokens == 0, "creating or scheduling any tier never gives token at opening");
+            GeorgioMilestones.Queue(manager);
+            Check(manager.GetClientStack().Count == 2, "repeat opening cannot duplicate scheduled milestone");
+            manager.GetClientStack().Insert(0, new StoreClient { identifier = "late" });
+            GeorgioMilestones.Prioritize(manager);
+            Check(manager.GetClientStack()[0] == client, "later-tier visit also keeps priority before dispatch");
+            manager.GetClientStack().RemoveAt(1);
+            manager.GetClientStack().RemoveAt(0); // Native dispatch consumes the queue entry on arrival.
+            Dialogue line = client.mainDialogue;
+            int count = 1;
+            while (line.nextDialogue != null) { line = line.nextDialogue; ++count; }
+            Check(count == 4 && line.choices.Count == 1 && line.choices[0].Item2.title == "PLAYER",
+                "each tier has four story lines, player acknowledgement and final NPC reply");
+            Action end = line.choices[0].Item2.nextDialogue.endAction;
+            Check(end != null && !ReadBool(Core.Id, visit.ReceiptKey, false), "scheduling does not mark dialogue completed");
+            if (visit.Threshold != 100)
+            {
+                GeorgioMilestones.Arrived(client);
+                Check(tokens == 0, "40/60/80 actual arrivals do not give token");
+                end();
+                Check(ReadBool(Core.Id, visit.ReceiptKey, false), "actual dialogue ending records independent completion");
+                GeorgioMilestones.Queue(manager);
+                Check(manager.GetClientStack().Count == 1, "finished scene cannot spawn next scene on same day");
+            }
+            else
+            {
+                Check(!GeorgioMilestones.Finish(visit) && tokens == 0, "100 completion cannot give a token before actual arrival");
+                tokenSpace = false;
+                GeorgioMilestones.Arrived(client); end();
+                Check(tokens == 0 && !ReadBool(Core.Id, visit.ReceiptKey, false),
+                    "full counter leaves 100-tier dialogue pending without phantom receipt");
+                ++today; tokenSpace = true;
+                GeorgioMilestones.Queue(manager);
+                Check(manager.GetClientStack()[0].identifier == visit.ClientId && tokens == 0,
+                    "full counter retries with another actual visit, never an automatic opening gift");
+                StoreClient retry = manager.GetClientStack()[0]; manager.GetClientStack().RemoveAt(0);
+                GeorgioMilestones.Arrived(retry);
+                Check(tokens == 1 && ReadBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, false),
+                    "actual 100-tier arrival hands over exactly one token using legacy receipt");
+                Check(GeorgioMilestones.Finish(visit), "successful handover permits story completion");
+                GeorgioMilestones.Arrived(retry);
+                Check(tokens == 1 && GeorgioMilestones.Finish(visit), "repeated arrival or dialogue callbacks cannot duplicate token");
+            }
+        }
+        ++today;
+        GeorgioMilestones.Queue(manager);
+        Check(manager.GetClientStack().Count == 1, "completed high-reputation save stops receiving milestone visitors");
+        points = 19; ++today; GeorgioMilestones.Queue(manager);
+        points = 100; ++today; GeorgioMilestones.Queue(manager);
+        Check(manager.GetClientStack().Count == 1, "dropping and regaining reputation cannot replay completed scenes");
+
+        run = "legacy-token";
+        WriteBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, true);
+        var last = MilestoneVisits.All[3];
+        StoreClient existingOwner = last.Factory();
+        Check(existingOwner.mainDialogue.nextDialogue.plainText == last.Text(2, "Georgio", true),
+            "legacy owner hears keep-your-token branch, without a second gift promise");
+        GeorgioMilestones.Arrived(existingOwner);
+        Check(tokens == 1 && GeorgioMilestones.Finish(last), "legacy token owner completes visit without receiving another token");
+        run = "other-visitors";
+        GeorgioMilestones.Arrived(ordinary); GeorgioMilestones.Arrived(null);
+        Check(!ReadBool(Core.Id, GeorgioMilestones.TokenVisitArrivedKey, false) && tokens == 1,
+            "vanilla visitors cannot trigger mod token delivery");
+        Core.Enabled = false;
+        GeorgioMilestones.Arrived(last.Factory());
+        Check(tokens == 1, "disabled arrival cannot give a token");
+        Core.Enabled = true;
+        today = 5; points = 20; run = "a"; saves = 0;
     }
 
     private static void QueueRules()
@@ -299,6 +399,16 @@ internal static class GeorgioGuideTests
     { int value; return int.TryParse(ReadData(mod, key, ""), out value) ? value : fallback; }
     private static void WriteInt(string mod, string key, int value)
     { WriteData(mod, key, value.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+    private static bool ReadBool(string mod, string key, bool fallback)
+    { bool value; return bool.TryParse(ReadData(mod, key, ""), out value) ? value : fallback; }
+    private static void WriteBool(string mod, string key, bool value) { WriteData(mod, key, value.ToString()); }
+    private static bool GiveToken()
+    {
+        if (ReadBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, false)) return true;
+        if (!tokenSpace) return false;
+        ++tokens; WriteBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, true); return true;
+    }
+    private static void Dismiss() { ++dismissals; }
     private static bool Blocked(StoreClient client) { return rejectVisitor; }
     private static bool Allowed(StoreClient client) { return false; }
     private static string ClientName(string key) { return "Georgio"; }
