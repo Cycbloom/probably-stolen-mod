@@ -16,4 +16,4 @@
 
 作者：Cycbloom。新增场景美术与封面使用AI辅助制作。源码以 MIT 许可公开：[url]https://github.com/Cycbloom/probably-stolen-mod[/url]
 
-西班牙语翻译致谢：[url=https://steamcommunity.com/id/FastWey]Senpai[/url]。¡Muchas gracias!
+西班牙语翻译致谢：[url=https://steamcommunity.com/id/FastWey]Senpai[/url]。

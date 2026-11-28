@@ -152,5 +152,5 @@ Scrapyard Expansion for *Probably Stolen*: eight scavenging areas with distinct 
 
 西班牙语翻译 — [Senpai](https://steamcommunity.com/id/FastWey)
 
-感谢 Senpai 为《垃圾场拓展》提供西班牙语翻译，让更多西语玩家能用自己的语言体验这个模组。初稿在保留原有成果的基础上由本模组维护者校订，并补齐后续版本词条。¡Muchas gracias!
+感谢 Senpai 为《垃圾场拓展》提供西班牙语翻译，让更多西语玩家能用自己的语言体验这个模组。初稿在保留原有成果的基础上由本模组维护者校订，并补齐后续版本词条。
 

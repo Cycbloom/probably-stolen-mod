@@ -88,4 +88,4 @@ Source code is released under the MIT license: [url]https://github.com/Cycbloom/
 
 [h2]Acknowledgements[/h2]
 Spanish translation — [url=https://steamcommunity.com/id/FastWey]Senpai[/url]
-Thanks to Senpai for contributing the Spanish translation for Scrapyard Expansion and helping more players enjoy the mod in their own language. ¡Muchas gracias!
+Thanks to Senpai for contributing the Spanish translation for Scrapyard Expansion and helping more players enjoy the mod in their own language.

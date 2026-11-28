@@ -89,7 +89,7 @@
 
 [h2]致谢[/h2]
 西班牙语翻译 — [url=https://steamcommunity.com/id/FastWey]Senpai[/url]
-感谢 Senpai 为《垃圾场拓展》提供西班牙语翻译，让更多西语玩家能用自己的语言体验这个模组。¡Muchas gracias!
+感谢 Senpai 为《垃圾场拓展》提供西班牙语翻译，让更多西语玩家能用自己的语言体验这个模组。
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
@@ -181,4 +181,4 @@ Source code is released under the MIT license: [url]https://github.com/Cycbloom/
 
 [h2]Acknowledgements[/h2]
 Spanish translation — [url=https://steamcommunity.com/id/FastWey]Senpai[/url]
-Thanks to Senpai for contributing the Spanish translation for Scrapyard Expansion and helping more players enjoy the mod in their own language. ¡Muchas gracias!
+Thanks to Senpai for contributing the Spanish translation for Scrapyard Expansion and helping more players enjoy the mod in their own language.

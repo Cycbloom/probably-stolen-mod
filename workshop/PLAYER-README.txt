@@ -41,4 +41,4 @@ Added scene art and cover are AI-assisted.
 致谢 / Acknowledgements / Agradecimientos
 西班牙语翻译 / Spanish translation / Traducción al español — Senpai
 https://steamcommunity.com/id/FastWey
-感谢 Senpai 为《垃圾场拓展》提供西班牙语翻译。¡Muchas gracias!
+感谢 Senpai 为《垃圾场拓展》提供西班牙语翻译。

@@ -5,7 +5,7 @@
 - 支持 11 种语言：简体中文、English、Español、Deutsch、Français、Italiano、日本語、한국어、Polski、Português (Brasil)、Русский，补齐并修订本地化文本。
 - 优化长文本按钮显示，改善不同语言下的界面布局。
 - 清单补充 0.46D 历史标记，继续支持当前 1.0.0.x；本轮未重新测试旧分支。
-- 感谢 Senpai 提供西班牙语翻译。¡Muchas gracias!
+- 感谢 Senpai 提供西班牙语翻译。
 
 ## 1.0.11（2026-11-22）
 
