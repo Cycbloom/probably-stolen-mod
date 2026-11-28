@@ -22,6 +22,7 @@ namespace DumpingGroundMap
         internal readonly LootSlot[] Slots;
         internal readonly EffectiveTable WithoutRegionalEvent;
         internal readonly RegionalEvent RegionalEvent;
+        internal readonly bool GuideBonus;
         private readonly float[] eventValues;
         internal float EventEv { get { return WithoutRegionalEvent == null ? 0f : Math.Max(0f, Ev - WithoutRegionalEvent.Ev); } }
 
@@ -44,7 +45,7 @@ namespace DumpingGroundMap
         internal EffectiveTable(string[] items, float[] probs, bool[] isHigh,
             float highChance, float junkChance, float ev, int highStart, int highCount, Region region, float junkScale = 1f,
             EffectiveTable withoutRegionalEvent = null, RegionalEvent regionalEvent = null, float[] values = null,
-            int foreignStart = -1, int foreignCount = 0)
+            int foreignStart = -1, int foreignCount = 0, bool guideBonus = false)
         {
             Items = items;
             Probs = probs;
@@ -59,6 +60,7 @@ namespace DumpingGroundMap
             ForeignCount = foreignCount > 0 ? foreignCount : 0;
             WithoutRegionalEvent = withoutRegionalEvent;
             RegionalEvent = regionalEvent;
+            GuideBonus = guideBonus;
             eventValues = values;
             Slots = new LootSlot[items.Length];
             int valuableEnd = highStart + highCount;

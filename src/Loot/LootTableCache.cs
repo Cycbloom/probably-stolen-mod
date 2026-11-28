@@ -26,7 +26,7 @@ namespace DumpingGroundMap
         }
 
         internal EffectiveTable Get(Region region, LootSettings snapshot, bool perk80, float eventJunkScale = 1f, int reputation = 0,
-            RegionalEvent regionalEvent = null, ForeignLootTable foreignLoot = null)
+            RegionalEvent regionalEvent = null, ForeignLootTable foreignLoot = null, bool guideBonus = false)
         {
             eventJunkScale = ProbabilityMath.NormalizeJunkScale(eventJunkScale);
             int nextStage = LootBalance.Stage(reputation);
@@ -57,12 +57,13 @@ namespace DumpingGroundMap
                 lootRevision = ScavLoot.Revision;
             }
             EffectiveTable table;
-            if (!tables.TryGetValue(region.Id, out table) || table.RegionalEvent != regionalEvent)
+            if (!tables.TryGetValue(region.Id, out table) || table.RegionalEvent != regionalEvent || table.GuideBonus != guideBonus)
             {
                 bool perf = PerfLog.Enabled;
                 long startedAt = perf ? Stopwatch.GetTimestamp() : 0L;
                 table = LootCalculator.Build(region, snapshot, perk80, junkScale, reputation, foreignLoot);
                 table = RegionalEventRules.Apply(region, table, regionalEvent);
+                table = GuideLootRules.Apply(region, table, guideBonus);
                 tables[region.Id] = table;
                 if (perf)
                 {

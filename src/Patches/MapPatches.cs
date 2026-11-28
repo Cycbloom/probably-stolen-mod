@@ -55,7 +55,7 @@ namespace DumpingGroundMap
     [HarmonyPatch(typeof(DumpingGroundLocation), "Leave")]
     internal static class LeaveDumpPatch
     {
-        private static void Postfix() { Picker.ResetChoice(false); }
+        private static void Postfix() { GeorgioGuide.Leave(); Picker.ResetChoice(false); }
     }
 
     [HarmonyPatch(typeof(MapUIManager), "CloseLocationPanel")]

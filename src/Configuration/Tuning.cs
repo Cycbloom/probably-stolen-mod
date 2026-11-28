@@ -1108,7 +1108,7 @@ namespace DumpingGroundMap
                 ? ForeignLoot.Snapshot(ForeignVanilla)
                 : ForeignLootTable.Empty;
             return cache.Get(region, settings, perk80, ProbabilityMath.JunkScaleFromModifier(modifier), Reputation.Points,
-                RegionalEvents.ActiveFor(region), foreign);
+                RegionalEvents.ActiveFor(region), foreign, GeorgioGuide.PreviewFor(region));
         }
 
         /// <summary>

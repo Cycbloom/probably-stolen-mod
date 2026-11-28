@@ -11,6 +11,7 @@ namespace DumpingGroundMap
         {
             if (hooked) return;
             Tuning.Init();
+            GeorgioGuide.Register();
             ScavengerStart.Hook();
             ModHook.OnModAssetsLoaded += AssetDiagnostics.OnLoaded;
             ModHook.OnLootTablesLoaded += ScavLoot.OnTablesLoaded;
@@ -39,6 +40,7 @@ namespace DumpingGroundMap
             ScavLoot.Reset();
             AssetDiagnostics.Clear();
             DebugTools.Unregister();
+            GeorgioGuide.Unregister();
             if (hooked)
             {
                 ModHook.OnModAssetsLoaded -= AssetDiagnostics.OnLoaded;

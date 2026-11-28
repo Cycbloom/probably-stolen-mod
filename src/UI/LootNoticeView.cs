@@ -252,10 +252,13 @@ namespace DumpingGroundMap
             if (boardEvent != null)
             {
                 RegionalEvent effect = table.RegionalEvent;
-                boardEvent.SetText(effect == null ? Copy.Get("lootnoticeview_no_regional_event_today")
+                string eventText = effect == null ? Copy.Get("lootnoticeview_no_regional_event_today")
                     : Copy.Get("lootnoticeview_today_s_event") + effect.Title + Copy.Get("lootnoticeview_ends_today")
-                        + "\n" + effect.Description);
-                boardEvent.SetTooltip(effect == null ? "" : effect.Tooltip);
+                        + "\n" + effect.Description;
+                string guide = GeorgioGuide.Details(region);
+                boardEvent.SetText(eventText + (guide.Length > 0 ? "\n" + guide : ""));
+                boardEvent.SetTooltip((effect == null ? eventText : effect.Tooltip)
+                    + (guide.Length > 0 ? "\n" + guide : ""));
             }
             if (boardCaption != null)
                 boardCaption.SetText(Copy.Get("lootnoticeview_live_chances_yard_wide_junk_weight")

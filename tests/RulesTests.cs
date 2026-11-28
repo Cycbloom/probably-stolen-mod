@@ -31,6 +31,7 @@ internal static class RulesTests
                 assertions += NuclearWasteTests.Run();
                 assertions += GroundOptionTests.Run();
                 assertions += ContainerWindowScaleTests.Run();
+                assertions += GeorgioGuideTests.Run();
                 if (args.Length > 3 && args[3] == "events") WriteRegionalEventReport(args[2]);
                 else if (args.Length > 2) WriteBalanceReport(args[2]);
                 else Run();

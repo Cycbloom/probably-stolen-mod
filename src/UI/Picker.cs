@@ -154,7 +154,10 @@ namespace DumpingGroundMap
 
             // 离开垃圾场（回家后 Current 变空、换去别的地点、读档后场景重建）时丢掉本次选择。
             if (ChosenRegion != null && !map.IsInTransit && map.Current != chosenAt)
+            {
+                GeorgioGuide.Leave();
                 ResetChoice(false);
+            }
         }
 
         internal static void ResetChoice(bool restoreBackdrop = true)
@@ -249,9 +252,13 @@ namespace DumpingGroundMap
                 if (focus != null) LootNoticeView.Open(focus);
             });
             notice = b.Last;
-            Size(notice, Mathf.Min(164f, mapSize.x * 0.32f), 36);
+            float noticeWidth = notice.text == null ? 220f
+                : notice.text.GetPreferredValues(Copy.Get("picker_loot_chances")).x + 32f;
+            Size(notice, FooterNoticeWidth(mapSize.x, noticeWidth), 36);
+            FitFooterButton(notice, Copy.Get("picker_loot_chances"));
             b.AddButton(Copy.Get("picker_cancel"), Close);
             Size(b.Last, Mathf.Min(130f, mapSize.x * 0.22f), 36);
+            FitFooterButton(b.Last, Copy.Get("picker_cancel"));
             b.AddButton(target != null
                 ? Copy.Get("picker_enter_this_area")
                 : Copy.Get("picker_start_search"), StartSearch);
@@ -260,6 +267,24 @@ namespace DumpingGroundMap
             b.End();
             Select(null);
             b.Show();
+        }
+
+        internal static float FooterNoticeWidth(float mapWidth, float preferred)
+        {
+            float room = Math.Max(1f, mapWidth - Math.Min(130f, mapWidth * 0.22f)
+                - Math.Min(248f, mapWidth * 0.38f) - 24f);
+            return Math.Min(room, Math.Max(164f, preferred));
+        }
+
+        private static void FitFooterButton(CustomUIElement button, string tooltip)
+        {
+            button.SetTooltip(tooltip);
+            if (button.text == null) return;
+            button.text.enableAutoSizing = true;
+            button.text.fontSizeMin = 12;
+            button.text.fontSizeMax = 18;
+            button.text.enableWordWrapping = false;
+            button.text.overflowMode = TextOverflowModes.Ellipsis;
         }
 
         internal static Vector2 OverviewSize(float canvasWidth, float canvasHeight)
@@ -482,6 +507,8 @@ namespace DumpingGroundMap
                     if (table.RegionalEvent != null) details += "\n" + RegionalEvents.Details(focus, table);
                     else details += "\n" + Copy.Get("picker_no_regional_event_main_drop_ev")
                         + table.Ev.ToString("0.00", CultureInfo.InvariantCulture) + Copy.Get("picker_credits_item");
+                    string guide = GeorgioGuide.Details(focus);
+                    if (guide.Length > 0) details += "\n" + guide;
                 }
             }
             if (eventSummary != null) eventSummary.SetText(RegionalEvents.TodaySummary());
@@ -515,7 +542,12 @@ namespace DumpingGroundMap
         private int RemainingSearches()
         {
             // 进场地图预览新一趟上限；场内兜底地图才显示当前剩余次数。
-            return Math.Max(0, target != null ? ScavHelper.GetMaxScavAttempts() : ScavHelper.GetScavTimeLeft());
+            int attempts = target != null ? ScavHelper.GetMaxScavAttempts() : ScavHelper.GetScavTimeLeft();
+            // Before arrival no region is committed: preview the selected reservation
+            // without starting it or counting the bonus twice while already at the dump.
+            if (target != null && !GeorgioGuide.Here && GeorgioGuide.PreviewFor(hovered ?? inspected ?? selected))
+                attempts = GuideBooking.Attempts(attempts, true);
+            return Math.Max(0, attempts);
         }
 
         private void StartSearch()

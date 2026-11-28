@@ -142,7 +142,7 @@ namespace DumpingGroundMap
             if (!Core.Enabled || __instance == null || storeClient == null) return;
             if (frameFieldMissing || frameField == null) return;
             // 只认我们加的那位：来源标记由 ScavengerPerkPatch 在创建时写入。
-            if (storeClient.sourceModId != Core.Id) return;
+            if (storeClient.sourceModId != Core.Id || storeClient.identifier != "scavGeneral") return;
             if (Reputation.Points < PerkCatalog.Perk20Threshold) return;
 
             try
