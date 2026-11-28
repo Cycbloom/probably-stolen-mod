@@ -1,5 +1,13 @@
 # 验证与试玩
 
+## 2026-11-28 读档客人为 0：营业阶段强制保存（修复）
+
+只读核对用户槽位 122：主文件 save_122.es3 为第 2 天、storeState=OPEN，含 georgio_visit_40_done=true 和当天来访收据，但原生 StoreClientManager 存档没有 clientStack，也没有当前客人。19:31:10 的 GameLog 直接记录「Georgio milestone completed」后「save now (Georgio milestone completed)」。20:01 的重启只恢复此营业状态，无开店生成队列记录。原生 StoreShutterButton.OpenShutter 只有实际开店才调用 OnShutterOpened → GenerateClient，单纯恢复 OPEN 不重建当日来客。此证据定位到本模组强制保存，不是由其它模组的无关异常推断。
+
+修复在 DeferredSave 入队及 Reputation.SaveNow 执行时检查阶段，只允许 MORNING/CLOSED。OPEN 中的预约和剧情记录保留在内存，随原版正常保存。新增真实 SaveNow 拦截检查：营业态不触发原生写盘，不改变阶段、不清空或重建队列；另验证两个正常保存阶段与未知阶段。完整构建通过 1,217,869 项断言，14,320 项带路/来访检查。未启动游戏，不声称已实机重读验证。
+
+槽位 122 保留的第 2 天开店前快照为 ModData/HF_ShtterAutosave/snapshots/slot122_day2_before_open_20261128-193042.es3（MORNING，40 点尚未完成）；这是可回退的时间点。未修改、替换或删除用户存档，也不通过读档重生全天客人来伪造恢复。恢复将回到该时间点的进度，需要在自动存档 MOD 中选择第 2 天「开店前」。
+
 ## 2026-11-28 作者确认对白与三档帮助（尚未部署）
 
 按作者逐句确认的文案重写五档来访。20/40/60 各提供一次本档新地点二选一，三个收据独立保存；80/100 只有剧情回应，不赠送帮助。100 点新增已有信物的开场及回应分支，实际到店交付、满柜台重试和旧信物防重保持原规则。完整中文台词见 GEORGIO-STORY.md。

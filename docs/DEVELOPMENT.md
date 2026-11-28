@@ -17,6 +17,7 @@ Windows 环境需要游戏 Managed DLL、.NET Framework 4.7.2 引用程序集及
 ## 提交与版本
 
 - 用户要求：每次完成 MOD 修改并通过适用检查后，自动完成本地 Git 提交，并在汇报中提供提交号。只暂存当前任务的改动；原有无关改动和构建产物保留在提交之外。
+- 用户要求：提交后默认自动部署到本地游戏目录，除非本次明确不要部署或游戏仍在运行等实际阻碍；不自动关闭游戏，不反复询问部署许可。远端推送和工坊上传仍按相应指令执行。
 - 首行格式 `<版本> <类型>: <主题>`，类型 feat/fix/tune/docs/build；正文写原因、影响范围和验证。
 - 每次发布递增 manifest.xml 的 ModVersion；同版的整理与修复可分多次提交。
 - 先运行构建和检查，再提交，在最后一个发布提交打 vX.Y.Z 标签。以该提交重新构建，保证 DLL 的提交标识对应发布提交。
@@ -111,3 +112,5 @@ Core.Id 和 ScenarioId 是持久标识，移动文件时不改。声望仍使用
 20/40/60 点分别使用 georgio_guide_20/40/60 收据，保持原 20 点编码格式与进度。每档仅在两个新地点中选一次，三档互不覆盖；地图、预览与搜索根据当前区域读取对应收据，取消搜索回滚同一档，离场仅结束已开始的帮助。80/100 不创建帮助收据。40/60/80/100 以独立工厂和 georgio_visit_<门槛>_done 记录完成；40/60 的完成判定还要求帮助已选择，让看过旧版剧情但未领帮助的档逐日补齐。统一调度每次开店至多一档，取客前置保持队首。旧便签钩子已移除，scav_note_* 仅保留旧存档记录，不再生成新便签。
 
 100 点信物在 StoreClientMono.OnArrived 的当前蓝图确认为专属来访后才交付，沿用 scav_medal_given 防重复；满柜台不记完成，留待到访重试。实际放置仍走原生库存 API 和事务回滚，独立 CLR 测试隔离此 Unity 边界。完整台词与验收见 GEORGIO-STORY.md，新八语审阅及原始哈希见 LOCALIZATION-AUDIT-2026-11-28.md。
+
+原生 PlayerStore 的存档不序列化当天 clientStack 或 currentClientInstance。营业中调用 SaveGame 会留下 storeState=OPEN、队列空的可重现坏状态。DeferredSave 入队和 Reputation.SaveNow 执行时通过 SaveTiming 仅允许 MORNING/CLOSED；OPEN 下只保留内存中的 modData，等游戏正常保存。不能用延后一帧代替阶段检查，也不能为掩盖此问题在读档时重新 GenerateClient，否则可能重复剧情和奖励。已有营业中存档需要选择可用的开店前或正常日终存档恢复。

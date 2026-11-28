@@ -166,6 +166,7 @@ internal static class GeorgioGuideTests
             QueueRules();
             MilestoneRules();
             LegacyGuideRules();
+            SavingRules();
             StoreClient client = StoreClientListDict.storeClientDict[GeorgioGuide.ClientId]();
             Check(client.identifier == GeorgioGuide.ClientId && client.sourceModId == Core.Id && client.spriteName == "george",
                 "native factory lookup restores dedicated mod client and original portrait");
@@ -401,6 +402,30 @@ internal static class GeorgioGuideTests
             "new save does not inherit other runs' guide help");
         run = "a"; today = 5; points = 20; saves = 0;
     }
+
+    private static PlayerStore saveOwner;
+    private static void SavingRules()
+    {
+        Check(SaveTiming.Allows(PlayerStore.StoreState.MORNING) && SaveTiming.Allows(PlayerStore.StoreState.CLOSED),
+            "native morning and closed save points remain allowed");
+        Check(!SaveTiming.Allows(PlayerStore.StoreState.OPEN) && !SaveTiming.Allows((PlayerStore.StoreState)999),
+            "open shops and unknown phases cannot be force-saved");
+        var saving = new Harmony(Owner + ".saving");
+        try
+        {
+            saveOwner = (PlayerStore)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(PlayerStore));
+            saveOwner.storeState = PlayerStore.StoreState.OPEN;
+            saveOwner.storeClientManager = new StoreClientManager();
+            saveOwner.storeClientManager.GetClientStack().Add(new StoreClient { identifier = "remaining" });
+            Body(saving, AccessTools.PropertyGetter(typeof(PlayerStore), "Instance"), "SaveOwner");
+            Check(!Reputation.SaveNow("Georgio milestone completed"),
+                "actual SaveNow stops before touching scene or native save while shop is open");
+            Check(saveOwner.storeState == PlayerStore.StoreState.OPEN && saveOwner.storeClientManager.GetClientStack().Count == 1,
+                "guard preserves current phase and queue rather than regenerating or clearing clients");
+        }
+        finally { saving.UnpatchAll(Owner + ".saving"); saveOwner = null; }
+    }
+    private static PlayerStore SaveOwner() { return saveOwner; }
 
     private static void QueueRules()
     {

@@ -291,14 +291,19 @@ namespace DumpingGroundMap
         }
 
         /// <summary>
-        /// 用游戏自己的保存入口立即落盘，不等日终。PlayerStore.SaveGame() 内部
-        /// 会处理槽文件被占用/损坏的情况，与日终存档走同一条写盘路径。
+        /// 只在开店前或关店后调用原生保存；营业中留待正常保存，避免丢失未序列化的来客队列。
         /// </summary>
         internal static bool SaveNow(string reason)
         {
             try
             {
                 PlayerStore store = PlayerStore.HasInstance ? PlayerStore.Instance : null;
+                // Recheck here as a deferred request may cross the shutter-opening frame.
+                if (store != null && !SaveTiming.Allows(store.storeState))
+                {
+                    ModLogger.Info("save deferred (" + reason + "): shop is open; waiting for native save");
+                    return false;
+                }
                 if (!Core.Enabled || EmporiumEntry.Instance == null || store == null)
                 {
                     ModLogger.Warning("save now (" + reason + "): no PlayerStore");
