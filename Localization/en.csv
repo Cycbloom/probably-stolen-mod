@@ -350,7 +350,7 @@ guide_line_4,"Pick one. Next time you go, {0} will show you the route. Keep clos
 guide_choose_scrap,"Head to the Scrap Pile."
 guide_choose_water,"Head to the Abandoned Pump Station."
 guide_later,"Let me think about it."
-guide_accept,"Settled! {0} will push the useless junk aside and point out the dangerous spots. The time you save will buy you one more pass."
+guide_accept,"Settled! Stick close to {0} next time we go. Don't disappear the moment I look away!"
 guide_defer,"Fine! Tell {0} when you've made up your mind. We'll talk another day here at the shop."
 guide_reserved,"{0}'s guide · Reserved for your next search here"
 guide_active,"{0}'s guide · Active for this visit"

@@ -350,7 +350,7 @@ guide_line_4,"Wähle einen aus. Beim nächsten Mal zeigt {0} dir den Weg. Bleib 
 guide_choose_scrap,"Zum Schrotthaufen gehen."
 guide_choose_water,"Zur verlassenen Pumpstation gehen."
 guide_later,"Lass mich darüber nachdenken."
-guide_accept,"Abgemacht! {0} schiebt den nutzlosen Müll beiseite und zeigt dir die gefährlichen Stellen. Die gesparte Zeit verschafft dir einen weiteren Durchgang."
+guide_accept,"Abgemacht! Bleib beim nächsten Mal dicht bei {0}. Nicht gleich verschwinden, sobald ich wegschaue!"
 guide_defer,"Gut! Sag {0} Bescheid, wenn du dich entschieden hast. Wir reden an einem anderen Tag hier im Laden."
 guide_reserved,"{0} zeigt den Weg · Für deine nächste Suche hier reserviert"
 guide_active,"{0} zeigt den Weg · Für diesen Besuch aktiv"

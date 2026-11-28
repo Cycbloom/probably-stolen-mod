@@ -350,7 +350,7 @@ guide_line_4,"하나 골라. 다음에 갈 때 {0}가 길을 보여 줄 거야. 
 guide_choose_scrap,"고철 더미로 간다."
 guide_choose_water,"버려진 양수장으로 간다."
 guide_later,"생각해 볼게."
-guide_accept,"좋아! {0}가 쓸모없는 잡동사니를 치우고 위험한 곳을 짚어 줄 거야. 아낀 시간으로 한 번 더 돌 수 있어."
+guide_accept,"좋아! 다음에 갈 때는 {0} 곁에 붙어 있어. 잠깐 눈 돌렸다고 사라지지는 말고!"
 guide_defer,"그래! 마음이 정해지면 {0}에게 말해. 다른 날 여기 가게에서 이야기하자."
 guide_reserved,"{0}의 안내 · 이곳에서 다음 탐색 시 시작"
 guide_active,"{0}의 안내 · 이번 방문 중에 유효"

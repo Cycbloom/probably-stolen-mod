@@ -350,7 +350,7 @@ guide_line_4,"Choisissez-en un. La prochaine fois, {0} vous montrera la route. R
 guide_choose_scrap,"Aller au tas de ferraille."
 guide_choose_water,"Aller à la station de pompage abandonnée."
 guide_later,"Laissez-moi y réfléchir."
-guide_accept,"Entendu ! {0} écartera les déchets inutiles et signalera les endroits dangereux. Le temps gagné vous offrira un passage de plus."
+guide_accept,"Entendu ! La prochaine fois, restez près de {0}. Ne disparaissez pas dès que je regarde ailleurs !"
 guide_defer,"Très bien ! Dites à {0} quand vous aurez décidé. Nous reparlerons un autre jour ici, à la boutique."
 guide_reserved,"Avec {0} · Réservé pour votre prochaine fouille ici"
 guide_active,"Avec {0} · Actif pendant cette visite"
