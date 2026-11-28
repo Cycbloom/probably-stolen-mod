@@ -354,6 +354,8 @@ guide_accept,"Umowa stoi! Następnym razem trzymaj się blisko, {0} pokaże ci d
 guide_defer,"Dobrze! {0} chętnie usłyszy, co postanowisz. Porozmawiamy innego dnia tutaj, w sklepie."
 guide_reserved,"Wyprawa z {0} · Przy następnym przeszukaniu tego miejsca"
 guide_active,"Wyprawa z {0} · Aktywna podczas tej wizyty"
+guide_badge_reserved,"Prowadzi {0} · Umówione"
+guide_badge_active,"Prowadzi {0} · W toku"
 guide_effects,"Jedna wizyta z przewodnikiem: waga zwykłego szrotu −30%, szansa na obrażenia −50%, wyszukiwania +1. Zaczyna się przy pierwszym ważnym wyszukiwaniu i kończy przy wyjściu; łączy się z wydarzeniami regionalnymi."
 picker_hover_for_today_s_effects_and_ev,"Najedź, aby zobaczyć dzisiejsze efekty i EV; kliknij punkt orientacyjny lub pobliskie podłoże, a potem potwierdź. Obszar pozostaje stały podczas tej wizyty."
 picker_hover_to_preview_click_a_landmark_or,"Najedź, aby zobaczyć podgląd; kliknij punkt orientacyjny lub pobliskie podłoże, a potem potwierdź. Obszar pozostaje stały podczas tej wizyty."

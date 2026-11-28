@@ -15,6 +15,8 @@ namespace DumpingGroundMap
         private readonly TextMeshProUGUI[] labels = new TextMeshProUGUI[Region.All.Length];
         private readonly CustomUIElement[] eventBadges = new CustomUIElement[Region.All.Length];
         private readonly GameObject[] eventRoots = new GameObject[Region.All.Length];
+        private readonly CustomUIElement[] guideBadges = new CustomUIElement[Region.All.Length];
+        private readonly RectTransform[] guideRoots = new RectTransform[Region.All.Length];
         private readonly RectTransform[] nodes = new RectTransform[Region.All.Length];
         private readonly Action<Region> hover;
         private readonly Action<Region, Vector2> click;
@@ -81,30 +83,11 @@ namespace DumpingGroundMap
                     label.text.raycastTarget = false;
                     labels[i] = label.text;
                 }
-                RectTransform eventRect = Rect("Event " + r.Id, parent, new Vector2(r.X, r.Y));
-                eventRect.anchoredPosition = new Vector2(0f, -35f);
-                eventRect.sizeDelta = new Vector2(Mathf.Min(180f, mapSize.x * 0.28f), 21f);
-                Image eventShade = eventRect.gameObject.AddComponent<Image>();
-                eventShade.color = new Color32(65, 47, 21, 242);
-                eventShade.raycastTarget = false;
-                CustomUIBuilder eventBuilder = new CustomUIBuilder(ui, window, eventRect);
-                eventBuilder.AddLabel("", "event_" + r.Id);
-                CustomUIElement badge = eventBuilder.Last;
-                badge.Rect.anchorMin = Vector2.zero; badge.Rect.anchorMax = Vector2.one;
-                badge.Rect.offsetMin = new Vector2(3, 0); badge.Rect.offsetMax = new Vector2(-3, 0);
-                if (badge.text != null)
-                {
-                    badge.text.fontSize = 14;
-                    badge.text.enableAutoSizing = true;
-                    badge.text.fontSizeMin = 10; badge.text.fontSizeMax = 14;
-                    badge.text.enableWordWrapping = false;
-                    badge.text.overflowMode = TextOverflowModes.Ellipsis;
-                    badge.text.alignment = TextAlignmentOptions.Center;
-                    badge.text.color = Picker.Accent;
-                    badge.text.raycastTarget = false;
-                }
-                eventBadges[i] = badge;
+                RectTransform eventRect = CreateBadge(parent, r, mapSize, ui, window, "event",
+                    new Color32(65, 47, 21, 242), out eventBadges[i]);
                 eventRoots[i] = eventRect.gameObject;
+                guideRoots[i] = CreateBadge(parent, r, mapSize, ui, window, "guide",
+                    new Color32(29, 57, 51, 242), out guideBadges[i]);
             }
 
             marker = Rect("Search X", parent, Vector2.zero);
@@ -138,6 +121,34 @@ namespace DumpingGroundMap
             receiver.raycastTarget = true;
             surface.gameObject.AddComponent<MapPointerSurface>().Setup(this, surface);
             Paint();
+        }
+
+        private static RectTransform CreateBadge(RectTransform parent, Region region, Vector2 mapSize,
+            CustomUIManager ui, CustomUIWindow window, string kind, Color shade, out CustomUIElement badge)
+        {
+            RectTransform rect = Rect(kind + " " + region.Id, parent, new Vector2(region.X, region.Y));
+            rect.anchoredPosition = new Vector2(0f, -35f);
+            rect.sizeDelta = new Vector2(Mathf.Min(180f, mapSize.x * 0.28f), 21f);
+            Image background = rect.gameObject.AddComponent<Image>();
+            background.color = shade;
+            background.raycastTarget = false;
+            CustomUIBuilder builder = new CustomUIBuilder(ui, window, rect);
+            builder.AddLabel("", kind + "_" + region.Id);
+            badge = builder.Last;
+            badge.Rect.anchorMin = Vector2.zero; badge.Rect.anchorMax = Vector2.one;
+            badge.Rect.offsetMin = new Vector2(3, 0); badge.Rect.offsetMax = new Vector2(-3, 0);
+            if (badge.text != null)
+            {
+                badge.text.fontSize = 14;
+                badge.text.enableAutoSizing = true;
+                badge.text.fontSizeMin = 10; badge.text.fontSizeMax = 14;
+                badge.text.enableWordWrapping = false;
+                badge.text.overflowMode = TextOverflowModes.Ellipsis;
+                badge.text.alignment = TextAlignmentOptions.Center;
+                badge.text.color = Picker.Accent;
+                badge.text.raycastTarget = false;
+            }
+            return rect;
         }
 
         private static RectTransform Rect(string name, RectTransform parent, Vector2 anchor)
@@ -212,6 +223,14 @@ namespace DumpingGroundMap
                 if (eventRoots[i] != null) eventRoots[i].SetActive(effect != null);
                 if (effect != null && eventBadges[i] != null)
                     eventBadges[i].SetText(Copy.Get("regionalevents_today") + effect.Title);
+                string guide = GeorgioGuide.Badge(r);
+                if (guideRoots[i] != null)
+                {
+                    guideRoots[i].gameObject.SetActive(guide.Length > 0);
+                    // Weekly activity and the one-time guide remain separate, visible rows.
+                    guideRoots[i].anchoredPosition = new Vector2(0f, effect == null ? -35f : -57f);
+                }
+                if (guide.Length > 0 && guideBadges[i] != null) guideBadges[i].SetText(guide);
                 if (artAvailable)
                     art[i].color = locked ? new Color(0.66f, 0.67f, 0.70f, 1f)
                         : lit ? Color.white : new Color(0.88f, 0.88f, 0.90f, 1f);

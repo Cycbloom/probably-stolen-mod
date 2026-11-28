@@ -171,6 +171,15 @@ internal static class GeorgioGuideTests
             line.choices[0].Item3();
             Check(GeorgioGuide.Read().RegionId == "scrap" && GeorgioGuide.Read().Status == 1 && saves == 1,
                 "choosing scrap persists reservation and requests save");
+            Region scrap = Array.Find(Region.All, r => r.Id == "scrap");
+            Region water = Array.Find(Region.All, r => r.Id == "water");
+            string reservedBadge = GeorgioGuide.Badge(scrap);
+            Check(reservedBadge.Length > 0 && GeorgioGuide.Summary().Contains(scrap.Name),
+                "map shows reserved guide and destination without focusing it");
+            Check(GeorgioGuide.Badge(water) == "" && !GeorgioGuide.Summary().Contains(water.Name),
+                "guide badge appears only at the chosen destination");
+            Check(GeorgioGuide.Read().Status == 1 && saves == 1,
+                "drawing guide UI never starts or saves the reservation");
             line.choices[1].Item3();
             Check(GeorgioGuide.Read().RegionId == "scrap" && saves == 1, "repeated callback cannot replace or duplicate reward");
             Check(!line.IsChoiceEnabledAt(0) && !line.IsChoiceEnabledAt(1), "already claimed choices are disabled");
@@ -180,8 +189,16 @@ internal static class GeorgioGuideTests
             run = "a";
             Check(GeorgioGuide.Read().RegionId == "scrap", "returning to save restores its own receipt");
             ModHelper.SetModData(Core.Id, GeorgioGuide.BookingKey, GeorgioGuide.Read().Begin(today).Encode());
+            Check(GeorgioGuide.Badge(scrap).Length > 0 && GeorgioGuide.Badge(scrap) != reservedBadge,
+                "first search changes the badge from booked to active");
+            ++today;
+            Check(GeorgioGuide.Badge(scrap) == "" && GeorgioGuide.Summary() == "",
+                "expired active visit has no misleading guide UI");
+            --today;
             GeorgioGuide.Leave(); GeorgioGuide.Leave();
             Check(GeorgioGuide.Read().Status == 3, "real runtime leave settles started booking idempotently");
+            Check(GeorgioGuide.Badge(scrap) == "" && GeorgioGuide.Summary() == "",
+                "leaving clears the guide badge and summary");
             Core.Enabled = false;
             GeorgioGuide.Accept("water");
             Check(GeorgioGuide.Read().Status == 0 && GuideBooking.Parse(data["a:" + GeorgioGuide.BookingKey]).Status == 3,

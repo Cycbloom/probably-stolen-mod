@@ -354,6 +354,8 @@ guide_accept,"Affare fatto! La prossima volta resta vicino a {0}. Non sparire ap
 guide_defer,"Bene! Di' a {0} quando hai deciso. Parleremo un altro giorno qui al negozio."
 guide_reserved,"Con {0} · Prenotato per la prossima ricerca qui"
 guide_active,"Con {0} · Attivo per questa visita"
+guide_badge_reserved,"Con {0} · Concordato"
+guide_badge_active,"Con {0} · In corso"
 guide_effects,"Una visita guidata: peso cianfrusaglia ordinaria −30%, probabilità di ferita −50%, ricerche +1. Inizia alla prima ricerca valida e finisce quando esci; si somma agli eventi regionali."
 picker_hover_for_today_s_effects_and_ev,"Passa sopra per gli effetti e l'EV di oggi; clicca un punto di riferimento o il suolo vicino, poi conferma. L'area resta fissa per questa visita."
 picker_hover_to_preview_click_a_landmark_or,"Passa sopra per l'anteprima; clicca un punto di riferimento o il suolo vicino, poi conferma. L'area resta fissa per questa visita."

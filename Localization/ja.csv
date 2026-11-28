@@ -354,6 +354,8 @@ guide_accept,"決まりだ！次に行くときは{0}から離れるなよ。ち
 guide_defer,"いいぞ！決めたら{0}に伝えてくれ。また別の日にこの店で話そう。"
 guide_reserved,"{0}の案内 · 次にここを探索する際に開始"
 guide_active,"{0}の案内 · 今回の滞在中のみ有効"
+guide_badge_reserved,"{0}の案内 · 約束済み"
+guide_badge_active,"{0}の案内 · 有効"
 guide_effects,"案内付きの訪問1回：通常ガラクタの重み −30%、負傷確率 −50%、探索 +1。最初の有効な探索で始まり、立ち去ると終了。地域イベントと重複する。"
 picker_hover_for_today_s_effects_and_ev,"ホバーで今日の効果とEVを表示。ランドマークか近くの地面をクリックして確認。この訪問中はエリアが固定される。"
 picker_hover_to_preview_click_a_landmark_or,"ホバーでプレビュー。ランドマークか近くの地面をクリックして確認。この訪問中はエリアが固定される。"

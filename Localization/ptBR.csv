@@ -354,6 +354,8 @@ guide_accept,"Fechado! Da próxima vez, fique perto de {0}. Não suma assim que 
 guide_defer,"Tá bom! Avise {0} quando decidir. Conversamos outro dia aqui na loja."
 guide_reserved,"Com {0} · Reservado para sua próxima busca aqui"
 guide_active,"Com {0} · Ativo nesta visita"
+guide_badge_reserved,"Com {0} · Combinado"
+guide_badge_active,"Com {0} · Em curso"
 guide_effects,"Uma visita guiada: peso do lixo comum −30%, chance de ferimento −50%, buscas +1. Começa na primeira busca válida e termina ao sair; acumula com eventos regionais."
 picker_hover_for_today_s_effects_and_ev,"Passe o mouse para ver os efeitos e o EV de hoje; clique em um marco ou no chão próximo e confirme. A área fica fixa nesta visita."
 picker_hover_to_preview_click_a_landmark_or,"Passe o mouse para pré-visualizar; clique em um marco ou no chão próximo e confirme. A área fica fixa nesta visita."

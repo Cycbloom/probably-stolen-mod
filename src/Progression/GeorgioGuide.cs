@@ -44,6 +44,20 @@ namespace DumpingGroundMap
                 + "\n" + Copy.Get("guide_effects") : "";
         }
 
+        internal static string Badge(Region region)
+        {
+            return PreviewFor(region) ? Copy.Get(Read().Status == 1 ? "guide_badge_reserved" : "guide_badge_active",
+                LocHelper.GetLocalizedClientName("name_georgio")) : "";
+        }
+
+        internal static string Summary()
+        {
+            string regionId = Read().RegionId;
+            Region region = Array.Find(Region.All, r => r.Id == regionId);
+            string badge = Badge(region);
+            return badge.Length > 0 ? region.Name + " · " + badge : "";
+        }
+
         internal static GuideBooking BeginSearch()
         {
             if (!Here || !ScavHelper.CanScavenge()) return null;

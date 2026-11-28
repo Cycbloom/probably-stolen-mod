@@ -354,6 +354,8 @@ guide_accept,"Entendu ! La prochaine fois, restez près de {0}. Ne disparaissez 
 guide_defer,"Très bien ! Dites à {0} quand vous aurez décidé. Nous reparlerons un autre jour ici, à la boutique."
 guide_reserved,"Avec {0} · Réservé pour votre prochaine fouille ici"
 guide_active,"Avec {0} · Actif pendant cette visite"
+guide_badge_reserved,"Avec {0} · Prévu"
+guide_badge_active,"Avec {0} · En cours"
 guide_effects,"Une visite guidée : poids des déchets ordinaires −30 %, risque de blessure −50 %, recherches +1. Commence à votre première recherche valide et se termine à votre départ ; se cumule avec les événements régionaux."
 picker_hover_for_today_s_effects_and_ev,"Survolez pour voir les effets et l'EV du jour ; cliquez sur un point de repère ou le sol proche, puis confirmez. La zone reste fixe pour cette visite."
 picker_hover_to_preview_click_a_landmark_or,"Survolez pour un aperçu ; cliquez sur un point de repère ou le sol proche, puis confirmez. La zone reste fixe pour cette visite."

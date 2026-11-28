@@ -511,7 +511,13 @@ namespace DumpingGroundMap
                     if (guide.Length > 0) details += "\n" + guide;
                 }
             }
-            if (eventSummary != null) eventSummary.SetText(RegionalEvents.TodaySummary());
+            if (eventSummary != null)
+            {
+                string summary = RegionalEvents.TodaySummary(), guide = GeorgioGuide.Summary();
+                eventSummary.SetText(summary + (guide.Length > 0 ? "\n" + guide : ""));
+                eventSummary.SetTooltip(summary + (guide.Length > 0 ? "\n" + guide + "\n" + Copy.Get("guide_effects") : "")
+                    + "\n" + Copy.Get("picker_hover_for_today_s_effects_and_ev"));
+            }
             description.SetTooltip(details);
             description.SetText(details + "\n" + Copy.Get("picker_searches_left") + RemainingSearches());
             notice.SetInteractable(focus != null);

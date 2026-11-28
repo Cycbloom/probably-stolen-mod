@@ -354,6 +354,8 @@ guide_accept,"Settled! Stick close to {0} next time we go. Don't disappear the m
 guide_defer,"Fine! Tell {0} when you've made up your mind. We'll talk another day here at the shop."
 guide_reserved,"{0}'s guide · Reserved for your next search here"
 guide_active,"{0}'s guide · Active for this visit"
+guide_badge_reserved,"With {0} · Booked"
+guide_badge_active,"With {0} · Active"
 guide_effects,"One guided visit: ordinary junk weight −30%, injury chance −50%, searches +1. Starts on your first valid search and ends when you leave; stacks with regional events."
 picker_hover_for_today_s_effects_and_ev,"Hover for today's effects and EV; click a landmark or nearby ground, then confirm. Area stays fixed this visit."
 picker_hover_to_preview_click_a_landmark_or,"Hover to preview; click a landmark or nearby ground, then confirm. Area stays fixed this visit."

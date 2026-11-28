@@ -354,6 +354,8 @@ guide_accept,"说定了！下回去的时候跟紧{0}，别一转眼又跑没影
 guide_defer,"行！想好再告诉{0}，改天来店里再聊。"
 guide_reserved,"{0}带路 · 已约好，下次在此拾荒时开始"
 guide_active,"{0}带路 · 本次停留有效"
+guide_badge_reserved,"{0}带路 · 已约好"
+guide_badge_active,"{0}带路 · 本次有效"
 guide_effects,"一次带路：普通垃圾权重 −30%，受伤概率 −50%，拾荒次数 +1。首次有效拾荒开始，离开后结束；可与区域事件叠加。"
 picker_hover_for_today_s_effects_and_ev,"悬停查看今日事件与收益，点击地标或附近地面落下 X，再确认前往。本趟沿用所选区域。"
 picker_hover_to_preview_click_a_landmark_or,"悬停查看物资，点击地标或附近地面落下 X，再确认前往。本趟沿用所选区域。"
