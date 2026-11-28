@@ -64,11 +64,20 @@ namespace DumpingGroundMap
             ModLogger.Info("Georgio guide completed: " + before.RegionId);
         }
 
-        internal static bool CanOffer(int points, int status, bool introduced, bool departed,
-            bool arrested, bool alreadyQueued, int today, int lastOfferDay)
+        internal static bool CanOffer(int points, int status, int today, int lastOfferDay)
         {
-            return points >= 20 && status == 0 && introduced && !departed && !arrested
-                && !alreadyQueued && today >= 1 && today != lastOfferDay;
+            return points >= 20 && status == 0 && today >= 1 && today != lastOfferDay;
+        }
+
+        internal static void Prioritize(StoreClientManager manager)
+        {
+            if (!Core.Enabled || !PlayerStore.HasInstance || manager == null || Read().Status != 0) return;
+            var queue = manager.GetClientStack();
+            int index = queue.FindIndex(c => c != null && c.identifier == ClientId);
+            if (index <= 0) return;
+            StoreClient visitor = queue[index];
+            queue.RemoveAt(index);
+            queue.Insert(0, visitor);
         }
 
         internal static void Queue(StoreClientManager manager)
@@ -76,26 +85,24 @@ namespace DumpingGroundMap
             if (!Core.Enabled || !PlayerStore.HasInstance || manager == null) return;
             try
             {
-                PlayerStore store = PlayerStore.Instance;
-                bool queued = manager.GetClientStack().Any(c => c != null
-                    && (c.spriteName == "george" || c.identifier == ClientId));
-                bool arrested = manager.arrestedClients.Any(id => id != null
-                    && id.StartsWith("georgio", StringComparison.OrdinalIgnoreCase));
-                // Do not bring him back from his spaceflight or replace an original story visit.
-                bool departed = store.loanOfferedToGeorgio > 0
-                    || StoreClientManager.GetCustomerTotalVisitedCount("georgioLoan") > 0
-                    || StoreClientManager.GetCustomerTotalVisitedCount("georgioLoanPayback") > 0;
+                if (Read().Status != 0) return;
+                // A restored visitor is moved, never recreated. Native Georgio visits
+                // have their own IDs and remain in their existing relative order.
+                if (manager.GetClientStack().Any(c => c != null && c.identifier == ClientId))
+                {
+                    Prioritize(manager);
+                    return;
+                }
                 int today = ScavengerOuting.Today();
-                if (!CanOffer(Reputation.Points, Read().Status,
-                    StoreClientManager.GetCustomerTotalVisitedCount("georgio1") > 0,
-                    departed, arrested, queued, today,
+                if (!CanOffer(Reputation.Points, Read().Status, today,
                     ModHelper.GetModDataInt(Core.Id, VisitDayKey, -1))) return;
                 StoreClient client = CreateClient();
-                manager.AddClient(client);
-                // AddClient can silently reject a visitor. A rejected queue is not a receipt.
+                manager.AddNextClient(client);
+                // AddNextClient can silently reject a visitor. A rejected queue is not a receipt.
                 if (!manager.GetClientStack().Contains(client)) return;
                 ModHelper.SetModDataInt(Core.Id, VisitDayKey, today);
-                ModLogger.Info("Georgio guide offer queued: day=" + today);
+                ModLogger.Info("Georgio guide offer queued first: day=" + today
+                    + " points=" + Reputation.Points + " queued=" + manager.GetClientStack().Count);
             }
             catch (Exception error) { ModLogger.Warning("Georgio guide queue: " + error.Message); }
         }

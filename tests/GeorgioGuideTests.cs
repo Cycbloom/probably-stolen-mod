@@ -8,8 +8,8 @@ using HarmonyLib;
 internal static class GeorgioGuideTests
 {
     private const string Owner = "test.dumping-ground.guide";
-    private static int checks, today = 5, saves;
-    private static bool hasStore = true;
+    private static int checks, today = 5, saves, points = 20;
+    private static bool hasStore = true, rejectVisitor;
     private static string run = "a", replacement;
     private static readonly Dictionary<string, string> data = new Dictionary<string, string>();
 
@@ -19,7 +19,7 @@ internal static class GeorgioGuideTests
         LootRules();
         LayoutRules();
         DialogueAndPersistence();
-        Console.WriteLine("PASS: " + checks + " Georgio guide checks (choice graph, save receipts, one-visit rules, stacked loot and localized footer widths)");
+        Console.WriteLine("PASS: " + checks + " Georgio guide checks (first-customer queue, choice graph, save receipts, one-visit rules, stacked loot and localized footer widths)");
         return checks;
     }
 
@@ -55,15 +55,12 @@ internal static class GeorgioGuideTests
             "injury reduction preserves native immunity");
         Check(GuideBooking.WoundChance(RegionalEventRules.WoundChance(10, true), true) == 4,
             "injury multipliers compose without restoring prior risk");
-        Check(GeorgioGuide.CanOffer(20, 0, true, false, false, false, 5, 4), "eligible visit is queued");
-        Check(!GeorgioGuide.CanOffer(19, 0, true, false, false, false, 5, 4), "20 points required");
+        Check(GeorgioGuide.CanOffer(20, 0, 5, 4), "20 points alone unlocks offer without native story prerequisites");
+        Check(!GeorgioGuide.CanOffer(19, 0, 5, 4), "20 points required");
         foreach (int status in new[] { 1, 2, 3 })
-            Check(!GeorgioGuide.CanOffer(100, status, true, false, false, false, 5, 4), "rep recovery cannot reissue guide");
-        Check(!GeorgioGuide.CanOffer(20, 0, false, false, false, false, 5, 4), "original introduction comes first");
-        Check(!GeorgioGuide.CanOffer(20, 0, true, true, false, false, 5, 4), "spaceflight departure defers visit");
-        Check(!GeorgioGuide.CanOffer(20, 0, true, false, true, false, 5, 4), "arrested actor is not resurrected");
-        Check(!GeorgioGuide.CanOffer(20, 0, true, false, false, true, 5, 4), "native visit and restored queue take precedence");
-        Check(!GeorgioGuide.CanOffer(20, 0, true, false, false, false, 5, 5), "postponed dialogue retries on another day");
+            Check(!GeorgioGuide.CanOffer(100, status, 5, 4), "rep recovery cannot reissue guide");
+        Check(!GeorgioGuide.CanOffer(20, 0, 5, 5), "postponed dialogue retries on another day");
+        Check(!GeorgioGuide.CanOffer(20, 0, 0, -1), "offer waits for a real opening day");
     }
 
     private static void LootRules()
@@ -126,10 +123,17 @@ internal static class GeorgioGuideTests
             Prefix(harmony, typeof(ScavengerOuting), "Today", "Today");
             Prefix(harmony, typeof(GeorgioGuide), "SaveReservation", "Save");
             Prefix(harmony, typeof(ModLog), "Log", "Ignore");
+            Prefix(harmony, typeof(ModLog), "Warning", "Ignore");
+            Prefix(harmony, typeof(Reputation), "get_Points", "Points");
             Prefix(harmony, typeof(StoreClientFactionSetup), "InitScav", "Ignore");
             Prefix(harmony, typeof(StoreClient), "CompleteClientCreation", "Ignore");
             Body(harmony, AccessTools.Method(typeof(ModHelper), "GetModData"), "ReadData");
             Body(harmony, AccessTools.Method(typeof(ModHelper), "SetModData"), "WriteData");
+            Body(harmony, AccessTools.Method(typeof(ModHelper), "GetModDataInt"), "ReadInt");
+            Body(harmony, AccessTools.Method(typeof(ModHelper), "SetModDataInt"), "WriteInt");
+            Body(harmony, AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedByKnownSnitch"), "Blocked");
+            Body(harmony, AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedByBannedCommissary"), "Allowed");
+            Body(harmony, AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedByPopCulture"), "Allowed");
             Body(harmony, AccessTools.Method(typeof(LocHelper), "GetLocalizedClientName"), "ClientName");
             Body(harmony, AccessTools.Method(typeof(DirectoryMaster), "Item", new[] { typeof(string), typeof(bool) }), "Item");
             Body(harmony, AccessTools.Method(typeof(Dialogue), "AddChoice"), "Choice");
@@ -137,6 +141,7 @@ internal static class GeorgioGuideTests
             Core.Enabled = true;
             data.Clear(); run = "a";
             GeorgioGuide.Register();
+            QueueRules();
             StoreClient client = StoreClientListDict.storeClientDict[GeorgioGuide.ClientId]();
             Check(client.identifier == GeorgioGuide.ClientId && client.sourceModId == Core.Id && client.spriteName == "george",
                 "native factory lookup restores dedicated mod client and original portrait");
@@ -181,6 +186,88 @@ internal static class GeorgioGuideTests
         }
     }
 
+    private static void QueueRules()
+    {
+        var opening = (HarmonyPatch)Attribute.GetCustomAttribute(typeof(GuideClientPatch), typeof(HarmonyPatch));
+        var dispatch = (HarmonyPatch)Attribute.GetCustomAttribute(typeof(GuideNextClientPatch), typeof(HarmonyPatch));
+        Check(opening.info.declaringType == typeof(PlayerStore) && opening.info.methodName == "OnShutterOpened",
+            "opening hook runs after both native daily and future queues are assembled");
+        Check(dispatch.info.declaringType == typeof(PlayerStore) && dispatch.info.methodName == "GetNextClient",
+            "dispatch hook restores priority immediately before native index-zero dequeue");
+        run = "queue";
+        var manager = new StoreClientManager();
+        var nativeGeorgio = new StoreClient { identifier = "georgio1", spriteName = "george" };
+        var ordinary = new StoreClient { identifier = "ordinary" };
+        var scheduled = new StoreClient { identifier = "scheduled" };
+        var queue = manager.GetClientStack();
+        queue.AddRange(new[] { nativeGeorgio, ordinary, scheduled });
+        points = 19;
+        GeorgioGuide.Queue(manager);
+        Check(queue.Count == 3 && queue[0] == nativeGeorgio, "below 20 leaves native queue untouched");
+        points = 20;
+        GeorgioGuide.Queue(manager);
+        StoreClient guide = queue[0];
+        Check(guide.identifier == GeorgioGuide.ClientId && queue.Count == 4,
+            "native AddNextClient places guide first immediately at 20 without having met original actor");
+        Check(queue[1] == nativeGeorgio && queue[2] == ordinary && queue[3] == scheduled,
+            "original Georgio and other story visitors remain in their relative order");
+        Check(ModHelper.GetModDataInt(Core.Id, GeorgioGuide.VisitDayKey, -1) == today,
+            "successful native insertion records offer day");
+        GeorgioGuide.Queue(manager);
+        Check(queue.Count == 4 && queue[0] == guide, "repeated opening keeps a single existing visitor");
+
+        var laterInsertion = new StoreClient { identifier = "later-morning-hook" };
+        queue.Insert(0, laterInsertion);
+        GeorgioGuide.Prioritize(manager);
+        Check(queue[0] == guide && queue[1] == laterInsertion && queue[2] == nativeGeorgio,
+            "dispatch prioritization restores first place after another morning insertion");
+        Check(queue.Count == 5 && queue[3] == ordinary && queue[4] == scheduled,
+            "dispatch prioritization preserves all other visitors and their order");
+
+        var restored = new StoreClientManager();
+        restored.GetClientStack().AddRange(queue);
+        GeorgioGuide.Queue(restored);
+        Check(restored.GetClientStack().Count == 5 && restored.GetClientStack()[0] == guide,
+            "restored pending visitor is reused rather than duplicated");
+        queue.RemoveAt(0);
+        GeorgioGuide.Queue(manager);
+        Check(queue.Count == 4 && queue[0] == laterInsertion,
+            "already visited or postponed offer does not reappear on same-day reopening");
+        ++today;
+        GeorgioGuide.Queue(manager);
+        Check(queue.Count == 5 && queue[0].identifier == GeorgioGuide.ClientId && queue[0] != guide,
+            "postponed offer returns first next day");
+        queue.RemoveAt(0);
+        foreach (int status in new[] { 1, 2, 3 })
+        {
+            ModHelper.SetModData(Core.Id, GeorgioGuide.BookingKey, new GuideBooking("scrap", status, today).Encode());
+            ++today;
+            GeorgioGuide.Queue(manager);
+            Check(queue.Count == 4, "reserved, started and completed guide never creates another offer");
+        }
+
+        run = "rejected";
+        var rejected = new StoreClientManager();
+        rejectVisitor = true;
+        GeorgioGuide.Queue(rejected);
+        Check(rejected.GetClientStack().Count == 0
+            && ModHelper.GetModDataInt(Core.Id, GeorgioGuide.VisitDayKey, -1) == -1,
+            "native rejected insertion leaves no day receipt");
+        rejectVisitor = false;
+        GeorgioGuide.Queue(rejected);
+        Check(rejected.GetClientStack().Count == 1, "rejected insertion can retry successfully same day");
+        rejected.GetClientStack().Insert(0, ordinary);
+        Core.Enabled = false;
+        GeorgioGuide.Queue(rejected); GeorgioGuide.Prioritize(rejected);
+        Check(rejected.GetClientStack().Count == 2 && rejected.GetClientStack()[0] == ordinary,
+            "disabled callbacks do not reorder or create customers");
+        Core.Enabled = true; hasStore = false;
+        GeorgioGuide.Queue(rejected); GeorgioGuide.Prioritize(rejected);
+        Check(rejected.GetClientStack().Count == 2 && rejected.GetClientStack()[0] == ordinary,
+            "callbacks without loaded save do not reorder or create customers");
+        hasStore = true; today = 5; points = 20; run = "a";
+    }
+
     private static void Prefix(Harmony h, Type type, string target, string method)
     {
         try { h.Patch(AccessTools.Method(type, target), prefix: new HarmonyMethod(typeof(GeorgioGuideTests), method)); }
@@ -202,10 +289,17 @@ internal static class GeorgioGuideTests
     private static bool Ignore() { return false; }
     private static bool HasStore(ref bool __result) { __result = hasStore; return false; }
     private static bool Today(ref int __result) { __result = today; return false; }
+    private static bool Points(ref int __result) { __result = points; return false; }
     private static bool Save() { ++saves; return false; }
     private static string ReadData(string mod, string key, string fallback)
     { string value; return data.TryGetValue(run + ":" + key, out value) ? value : fallback; }
     private static void WriteData(string mod, string key, string value) { data[run + ":" + key] = value; }
+    private static int ReadInt(string mod, string key, int fallback)
+    { int value; return int.TryParse(ReadData(mod, key, ""), out value) ? value : fallback; }
+    private static void WriteInt(string mod, string key, int value)
+    { WriteData(mod, key, value.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+    private static bool Blocked(StoreClient client) { return rejectVisitor; }
+    private static bool Allowed(StoreClient client) { return false; }
     private static string ClientName(string key) { return "Georgio"; }
     private static GameItem Item(string id, bool copy) { return null; }
     private static Dialogue Text(Dialogue self, string title, string text)

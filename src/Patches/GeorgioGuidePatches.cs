@@ -3,10 +3,23 @@ using HarmonyLib;
 
 namespace DumpingGroundMap
 {
-    [HarmonyPatch(typeof(StoreClientManager), "GenerateClient")]
+    // OnShutterOpened finishes the native daily and future visitor queues.
+    [HarmonyPatch(typeof(PlayerStore), "OnShutterOpened")]
     internal static class GuideClientPatch
     {
-        private static void Postfix(StoreClientManager __instance) { GeorgioGuide.Queue(__instance); }
+        [HarmonyPriority(Priority.Last)]
+        private static void Postfix(PlayerStore __instance)
+        { if (__instance != null) GeorgioGuide.Queue(__instance.storeClientManager); }
+    }
+
+    // Morning hooks and other mods can insert later: restore first place just
+    // before the native method takes index zero, without interrupting a customer.
+    [HarmonyPatch(typeof(PlayerStore), "GetNextClient")]
+    internal static class GuideNextClientPatch
+    {
+        [HarmonyPriority(Priority.Last)]
+        private static void Prefix(PlayerStore __instance)
+        { if (__instance != null) GeorgioGuide.Prioritize(__instance.storeClientManager); }
     }
 
     [HarmonyPatch(typeof(ScavHelper), "GetMaxScavAttempts")]
