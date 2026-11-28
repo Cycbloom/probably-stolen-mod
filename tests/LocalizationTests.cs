@@ -9,7 +9,7 @@ using HarmonyLib;
 
 // Unity's selected-locale service cannot run in a standalone CLR process.
 // Use the game's actual CSV value parser, then replace only Copy.Get while
-// exercising our data/providers under two selected locales in the same process.
+// exercising our data/providers under three selected locales in the same process.
 internal sealed class LocalizationTests : IDisposable
 {
     private const string Owner = "test.dumping-ground.localization";
@@ -39,6 +39,7 @@ internal sealed class LocalizationTests : IDisposable
         tables.Clear();
         tables.Add("zh", Read(Path.Combine(root, "Localization/zh.csv")));
         tables.Add("en", Read(Path.Combine(root, "Localization/en.csv")));
+        tables.Add("es", Read(Path.Combine(root, "Localization/es.csv")));
         ready = true;
         locale = "zh";
     }
@@ -72,13 +73,16 @@ internal sealed class LocalizationTests : IDisposable
 
     internal int Run()
     {
-        Check(tables["zh"].Count == tables["en"].Count, "locale key counts match");
-        foreach (string key in tables["zh"].Keys) Check(tables["en"].ContainsKey(key), "locale keys match: " + key);
+        foreach (string language in new[] { "zh", "es" })
+        {
+            Check(tables[language].Count == tables["en"].Count, "locale key counts match");
+            foreach (string key in tables["en"].Keys) Check(tables[language].ContainsKey(key), "locale keys match: " + key);
+        }
         Region gate = Region.All[0];
         PerkDefinition perk = PerkCatalog.For(100);
         string[] legacyZh = { "左上", "上中", "右上", "左中", "居中", "右中", "左下", "下中", "右下" };
         string[] legacyEn = { "Top left", "Top middle", "Top right", "Middle left", "Center", "Middle right", "Bottom left", "Bottom middle", "Bottom right" };
-        foreach (string language in new[] { "zh", "en", "zh" })
+        foreach (string language in new[] { "zh", "es", "en", "es", "zh" })
         {
             locale = language;
             Check(gate.Name == tables[language]["region_gate_name"], "same Region responds to locale change");
@@ -124,7 +128,7 @@ internal sealed class LocalizationTests : IDisposable
             finally { Core.Enabled = enabled; }
         }
         Check(Copy.Get("milestone_100_body", 20, 2).Contains("20 信用点"), "Chinese format arguments reach translations");
-        Console.WriteLine("PASS: " + checks + " localization checks (native CSV parser, delayed lookup, zh/en/zh, settings and legacy alignment)");
+        Console.WriteLine("PASS: " + checks + " localization checks (native CSV parser, delayed lookup, zh/es/en/es/zh, settings and legacy alignment)");
         return checks;
     }
 

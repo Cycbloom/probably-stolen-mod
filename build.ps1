@@ -69,7 +69,8 @@ foreach ($file in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'LootTable
 }
 $distLocalization = Join-Path $dist 'Localization'
 New-Item -ItemType Directory -Force -Path $distLocalization | Out-Null
-foreach ($locale in 'zh','en') {
+$locales = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Localization') -Filter '*.csv' -File | Sort-Object Name | ForEach-Object BaseName)
+foreach ($locale in $locales) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "Localization/$locale.csv") -Destination $distLocalization -Force
     if ((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot "Localization/$locale.csv")).Hash -ne
         (Get-FileHash -LiteralPath (Join-Path $distLocalization "$locale.csv")).Hash) {
@@ -98,7 +99,7 @@ if ($Install) {
     Get-ChildItem -LiteralPath $distLoot -Filter '*.json' -File | Copy-Item -Destination $destinationLoot -Force
     $destinationLocalization = Join-Path $destination 'Localization'
     New-Item -ItemType Directory -Force -Path $destinationLocalization | Out-Null
-    foreach ($locale in 'zh','en') {
+    foreach ($locale in $locales) {
         Copy-Item -LiteralPath (Join-Path $distLocalization "$locale.csv") -Destination $destinationLocalization -Force
     }
     Get-ChildItem -LiteralPath $distPaper -Filter '*.png' -File | Copy-Item -Destination $destinationPaper -Force

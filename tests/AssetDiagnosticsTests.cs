@@ -97,8 +97,9 @@ internal static class AssetDiagnosticsTests
             AssetDiagnostics.OnLoaded(own);
             Check(warnings.Count == 1 && warnings[0].Contains("missing paper sprites (12)"), "null sprite entries cannot mask failed loads");
             Check(info.Count == 1 && info[0].Contains("paper sprites=0") && info[0].Contains("warnings=1"), "completion summary reports actual loaded results");
-            Check(info[0].Contains("en=" + actualLocales["en"].Count) && info[0].Contains("zh=" + actualLocales["zh"].Count),
-                "completion uses loaded locale counts without hardcoding 351");
+            Check(info[0].Contains("en=" + actualLocales["en"].Count) && info[0].Contains("zh=" + actualLocales["zh"].Count)
+                && info[0].Contains("es=" + actualLocales["es"].Count),
+                "completion uses all three loaded locale counts without hardcoding key counts");
 
             warnings.Clear(); info.Clear();
             own.PaperSprites = null;

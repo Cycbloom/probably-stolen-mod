@@ -22,9 +22,10 @@ namespace DumpingGroundMap
         {
             if (!Core.Enabled || window == null || item == null) return;
             string title = item.GetTagReadonly("HANDNOTE_TITLE").GetString();
-            // Legacy notes already serialize their titles. Recognize both saved languages after a locale switch.
+            // Notes serialize their titles. Recognize all supported saved languages after a locale switch.
             if (title != Copy.Get("nuclear_waste_note_title")
-                && title != "核废料清运须知" && title != "Nuclear Waste Disposal Notice") return;
+                && title != "核废料清运须知" && title != "Nuclear Waste Disposal Notice"
+                && title != "Aviso de retirada de residuos nucleares") return;
             FontLoader loader = FontLoader.Instance;
             if (loader == null) return;
             bool chinese = false;

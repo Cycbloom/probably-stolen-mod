@@ -23,7 +23,8 @@ New-Item -ItemType Directory -Path $textures -Force | Out-Null
 $localization = Join-Path $content 'Localization'
 New-Item -ItemType Directory -Path $localization -Force | Out-Null
 & (Join-Path $repo 'tools/verify-localization.ps1') -ProjectRoot $repo
-foreach ($locale in 'zh','en') {
+$locales = @(Get-ChildItem -LiteralPath (Join-Path $repo 'Localization') -Filter '*.csv' -File | Sort-Object Name | ForEach-Object BaseName)
+foreach ($locale in $locales) {
     $source = Join-Path $repo "Localization/$locale.csv"
     $built = Join-Path $repo "dist/Localization/$locale.csv"
     if ((Get-FileHash -LiteralPath $source).Hash -ne (Get-FileHash -LiteralPath $built).Hash) {

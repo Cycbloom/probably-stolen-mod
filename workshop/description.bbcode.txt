@@ -71,6 +71,10 @@
 [h2]源码[/h2]
 源码以 MIT 许可公开：[url]https://github.com/Cycbloom/probably-stolen-mod[/url]
 
+[h2]致谢[/h2]
+西班牙语翻译 — [url=https://steamcommunity.com/id/FastWey]Senpai[/url]
+感谢 Senpai 为《垃圾场拓展》提供西班牙语翻译，让更多西语玩家能用自己的语言体验这个模组。¡Muchas gracias!
+
 [hr][/hr]
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
@@ -145,3 +149,7 @@ Author: Cycbloom. Added scene artwork and cover are AI-assisted.
 
 [h2]Source[/h2]
 Source code is released under the MIT license: [url]https://github.com/Cycbloom/probably-stolen-mod[/url]
+
+[h2]Acknowledgements[/h2]
+Spanish translation — [url=https://steamcommunity.com/id/FastWey]Senpai[/url]
+Thanks to Senpai for contributing the Spanish translation for Scrapyard Expansion and helping more players enjoy the mod in their own language. ¡Muchas gracias!

@@ -6,7 +6,7 @@
 订阅安装：等待Steam下载，在游戏模组菜单启用并重启。
 手动安装：将本文件所在的content目录重命名为DumpingGroundMap，放进游戏Mods目录。
 manifest.xml应直接位于Mods/DumpingGroundMap内，不要多套一层content。
-Localization/zh.csv、en.csv及LootTables/regions.json必须随DLL一起安装；不要只复制DLL。中英文切换后重新打开界面；编辑词条或掉落表后重启游戏。
+Localization/zh.csv、en.csv、es.csv及LootTables/regions.json必须随DLL一起安装；不要只复制DLL。本地测试版支持西班牙语，在设置中选择 Español 后重新打开界面；编辑词条或掉落表后重启游戏。
 选区、声望解锁区域和中大奖会播放原版音效，音量沿用游戏设置。
 核废料委托附赠企业交接纸条。留在垃圾场地面、离场时清走的核废料会降低垃圾场声望；装进容器通过店内垃圾桶清运不扣。已解锁区域与已领取奖励保留，持续福利按当前声望判断，重新达标后恢复；已付费预约的次日同行照常生效。纸条使用清晰正文字体，已有纸条重新打开也适用。
 地面扩展默认关闭，包括旧版本升级；需要时在「拾荒地面」中开启，应用并重启游戏。关闭时由原版或其他模组管理地面，地图、掉落和声望照常使用；已有宽高偏好会保留。
@@ -37,3 +37,8 @@ Areas unlock at 0/20/40/60 reputation; valuables at 80; supply crates/keycards a
 Changes scavenging balance and stores progression in saves. Disabling does not undo existing gains.
 Keep a pre-mod save backup. Other builds, mod combinations and Workshop runtime behavior are unverified.
 Added scene art and cover are AI-assisted.
+
+致谢 / Acknowledgements / Agradecimientos
+西班牙语翻译 / Spanish translation / Traducción al español — Senpai
+https://steamcommunity.com/id/FastWey
+感谢 Senpai 为《垃圾场拓展》提供西班牙语翻译。¡Muchas gracias!

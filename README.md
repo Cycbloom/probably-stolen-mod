@@ -105,11 +105,11 @@ Scrapyard Expansion for *Probably Stolen*: eight scavenging areas with distinct 
 
 ## 安装与兼容
 
-将发布包中的 DLL、manifest.xml、LICENSE、Textures、Localization 和 LootTables 文件夹一起放入游戏的 Mods/DumpingGroundMap/。贴图位于 Textures/Paper/，词条位于 Localization/zh.csv 与 Localization/en.csv，基础掉落位于 LootTables/regions.json，均与 manifest.xml 所在目录对应。关闭游戏后更新，在 Mod 管理中启用。
+将发布包中的 DLL、manifest.xml、LICENSE、Textures、Localization 和 LootTables 文件夹一起放入游戏的 Mods/DumpingGroundMap/。贴图位于 Textures/Paper/，词条位于 Localization/zh.csv、en.csv 与 es.csv，基础掉落位于 LootTables/regions.json，均与 manifest.xml 所在目录对应。关闭游戏后更新，在 Mod 管理中启用。
 
 地图选区、声望解锁区域和成功中大奖会播放原版音效，沿用游戏的音效音量设置。打开地图、悬停、重复选择同一区域及调试改声望不会触发这些反馈。
 
-中英文文案使用游戏原生本地化 CSV（UTF-8、无表头）；切换语言后重新打开界面即可读取对应词条，其他语言沿用加载器的英文回退。翻译修改后需重启游戏以重新加载文件。新增词条使用稳定键名及 `{0}` 等格式占位符，两份文件保持键名和占位符一致；运行 `./tools/verify-localization.ps1` 可单独检查，无需游戏程序集。
+本地测试版支持简体中文、英语与西班牙语，使用游戏原生本地化 CSV（UTF-8、无表头）。切换到 Español（西班牙语）后重新打开界面即可读取对应词条，其他语言沿用加载器的英文回退。翻译修改后需重启游戏以重新加载文件。新增词条使用稳定键名及 `{0}` 等格式占位符，所有语言文件保持键名和占位符一致；一条词条占一个物理行，文字换行写为 `\n`，拼接片段保留边界空白。运行 `./tools/verify-localization.ps1` 可单独检查，无需游戏程序集。西语审校与术语依据见 [西班牙语本地化记录](docs/SPANISH-LOCALIZATION.md)。
 
 模块复用原有受伤、空手、拾荒次数、工具和背包流程。主掉落先发送 OnLootRolled，再按事件最终返回的物品 ID 生成物品。第三方替换 ID 时采用新 ID，保留原 ID 时保留本模组的真伪/状态变体。奖励仍只走奖励自身的生成规则。
 
@@ -145,4 +145,10 @@ Scrapyard Expansion for *Probably Stolen*: eight scavenging areas with distinct 
 - 1.0.5 起调试点数改用 ModData 文件交接，1.0.4 及更早写进存档索引的待应用点数不迁移（该功能默认关闭，不影响存档内容）。
 - 本地同 ID 副本优先于工坊副本；同时测试两者时需先把本地 `Mods/DumpingGroundMap` 移出。
 - 界面位置依赖游戏原生布局，热修后可能需要重新校准；相关数值口径见 `docs/` 下的说明文档。
+
+## 致谢
+
+西班牙语翻译 — [Senpai](https://steamcommunity.com/id/FastWey)
+
+感谢 Senpai 为《垃圾场拓展》提供西班牙语翻译，让更多西语玩家能用自己的语言体验这个模组。初稿在保留原有成果的基础上由本模组维护者校订，并补齐后续版本词条。¡Muchas gracias!
 

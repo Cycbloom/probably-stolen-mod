@@ -23,17 +23,27 @@ function Read-Locale([string]$locale) {
     }
     return ,$table
 }
-$zh = Read-Locale 'zh'
 $en = Read-Locale 'en'
-if ($zh.Count -eq 0 -or $zh.Count -ne $en.Count) { throw 'Chinese and English key counts differ or are empty.' }
+if ($en.Count -eq 0) { throw 'English localization is empty.' }
+$locales = @(Get-ChildItem -LiteralPath (Join-Path $repo 'Localization') -Filter '*.csv' -File | Sort-Object Name | ForEach-Object BaseName)
+if ($locales -notcontains 'zh') { throw 'Chinese localization is missing.' }
 $formatArgs = [object[]]@(0..31 | ForEach-Object { "arg$_" })
-foreach ($key in $zh.Keys) {
-    if (-not $en.ContainsKey($key)) { throw "English key missing: $key" }
-    $zhArgs = @([regex]::Matches($zh[$key], '(?<!\{)\{(\d+)(?:[^{}]*)\}(?!\})') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
-    $enArgs = @([regex]::Matches($en[$key], '(?<!\{)\{(\d+)(?:[^{}]*)\}(?!\})') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
-    if (($zhArgs -join ',') -cne ($enArgs -join ',')) { throw "Placeholder mismatch: $key" }
-    foreach ($text in $zh[$key], $en[$key]) {
-        [void][string]::Format([Globalization.CultureInfo]::InvariantCulture, $text, $formatArgs)
+foreach ($locale in $locales) {
+    $table = Read-Locale $locale
+    if ($table.Count -ne $en.Count) { throw "Localization/$locale.csv key count differs from English." }
+    foreach ($key in $en.Keys) {
+        if (-not $table.ContainsKey($key)) { throw "${locale}: missing key $key" }
+        $translatedArgs = @([regex]::Matches($table[$key], '(?<!\{)\{(\d+)(?:[^{}]*)\}(?!\})') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        $enArgs = @([regex]::Matches($en[$key], '(?<!\{)\{(\d+)(?:[^{}]*)\}(?!\})') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+        if (($translatedArgs -join ',') -cne ($enArgs -join ',')) { throw "${locale}: placeholder mismatch: $key" }
+        [void][string]::Format([Globalization.CultureInfo]::InvariantCulture, $table[$key], $formatArgs)
+        if ($locale -eq 'es') {
+            foreach ($boundary in '^\s*', '\s*$') {
+                if ([regex]::Match($table[$key], $boundary).Value -cne [regex]::Match($en[$key], $boundary).Value) {
+                    throw "${locale}: UI fragment boundary whitespace differs: $key"
+                }
+            }
+        }
     }
 }
 Get-ChildItem -LiteralPath (Join-Path $repo 'src') -Filter '*.cs' -File -Recurse | ForEach-Object {
@@ -43,4 +53,4 @@ Get-ChildItem -LiteralPath (Join-Path $repo 'src') -Filter '*.cs' -File -Recurse
         if (-not $en.ContainsKey($match.Groups[1].Value)) { throw "Missing literal key in $($_.Name): $($match.Groups[1].Value)" }
     }
 }
-Write-Output "PASS: Localization/zh.csv and en.csv ($($zh.Count) matching keys, UTF-8, CSV quoting and format placeholders)"
+Write-Output "PASS: Localization/$($locales -join ',') ($($en.Count) matching keys per locale, UTF-8, CSV quoting, format placeholders and Spanish fragment boundaries)"

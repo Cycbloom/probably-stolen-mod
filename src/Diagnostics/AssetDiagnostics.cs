@@ -29,8 +29,9 @@ namespace DumpingGroundMap
             List<string> issues = Check(paperKeys, mod.Localization);
             foreach (string issue in issues) ModLogger.Warning("[assets] " + issue);
             ModLogger.Info(string.Format(CultureInfo.InvariantCulture,
-                "[assets] load complete: paper sprites={0}, en={1}, zh={2}, warnings={3}",
-                paperKeys.Count, LocaleCount(mod.Localization, "en"), LocaleCount(mod.Localization, "zh"), issues.Count));
+                "[assets] load complete: paper sprites={0}, en={1}, zh={2}, warnings={3}, es={4}",
+                paperKeys.Count, LocaleCount(mod.Localization, "en"), LocaleCount(mod.Localization, "zh"), issues.Count,
+                LocaleCount(mod.Localization, "es")));
         }
 
         internal static void Recheck()
