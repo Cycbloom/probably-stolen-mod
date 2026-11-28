@@ -127,10 +127,6 @@ namespace DumpingGroundMap
             }
             AddChoice(line, client.displayName, "scrap");
             AddChoice(line, client.displayName, "water");
-            Dialogue later = new Dialogue().SetText("PLAYER", Copy.Get("guide_later"));
-            later.NextDialogue().SetText(client.displayName, Copy.Get("guide_defer", client.displayName))
-                .SetEndAction(Dismiss);
-            line.AddChoice(DirectoryMaster.Item("junk", true), "no choice", "", later, null, null);
             client.CompleteClientCreation(false);
             return client;
         }

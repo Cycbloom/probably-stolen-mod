@@ -73,7 +73,7 @@ ScavengerOuting.Sync 将一个原生 StoreService 行放进 PlayerStore.storeSer
 
 受益日期只存 scav_outing_day，不用静态缓存。在此日期内 GetMaxScavAttempts +2，两个受伤概率显示为零，两个实际受伤掷骰入口也跳过。没有改写原生伤势或永久免疫字段。禁用时移除本服务行，避免原生继续收费；重启用或读档时恢复行定义。
 
-MilestoneNotes 集中维护三个阈值、收据键和便签文案；ScavengerMilestones 在开张前发放。MilestoneDelivery 负责「全部放下才记收据，失败回滚」。旧 scav_medal_given 只代表已收过信物，不代表已收到三个新节点的说明，所以升级后独立补发便签而不重复信物。
+MilestoneNotes 集中维护 40/100 两个阈值、收据键和便签文案；ScavengerMilestones 在开张前发放。MilestoneDelivery 负责「全部放下才记收据，失败回滚」。20 点便签已取消，路线说明改由乔治奥来访对话承担，旧的 scav_note_20_given 收据保留用于兼容。旧 scav_medal_given 只代表已收过信物，不代表已收到 40/100 两个节点的说明，所以升级后独立补发便签而不重复信物。
 
 
 ## 大奖概率模式（0.3.86）

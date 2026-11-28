@@ -28,7 +28,7 @@ internal sealed class LocalizationTests : IDisposable
         // Static data must initialize before localization assets are available.
         ready = false;
         Check(Region.All.Length == 8 && RegionalEvent.All.Length == 8, "region/event data initializes without translations");
-        Check(PerkCatalog.All.Length == 5 && MilestoneNotes.All.Length == 3, "perk/note data initializes without translations");
+        Check(PerkCatalog.All.Length == 5 && MilestoneNotes.All.Length == 2, "perk/note data initializes without translations");
         foreach (Region region in Region.All)
         {
             Check(region.Loot.Count > 0, "loot data initializes without translations");

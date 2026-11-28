@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace DumpingGroundMap
 {
-    /// <summary>Deliver one note at 20/40/100, with the legacy token only at 100.</summary>
+    /// <summary>Deliver one note at 40/100, with the legacy token only at 100.</summary>
     internal static class ScavengerMilestones
     {
         internal const string TokenId = "scav_token";

@@ -59,7 +59,7 @@ internal static class GeorgioGuideTests
         Check(!GeorgioGuide.CanOffer(19, 0, 5, 4), "20 points required");
         foreach (int status in new[] { 1, 2, 3 })
             Check(!GeorgioGuide.CanOffer(100, status, 5, 4), "rep recovery cannot reissue guide");
-        Check(!GeorgioGuide.CanOffer(20, 0, 5, 5), "postponed dialogue retries on another day");
+        Check(!GeorgioGuide.CanOffer(20, 0, 5, 5), "dismissed offer retries on another day");
         Check(!GeorgioGuide.CanOffer(20, 0, 0, -1), "offer waits for a real opening day");
     }
 
@@ -149,7 +149,7 @@ internal static class GeorgioGuideTests
             Dialogue line = client.mainDialogue;
             int lines = 1;
             while (line.nextDialogue != null) { line = line.nextDialogue; ++lines; }
-            Check(lines == 4 && line.choices.Count == 3, "four Georgio lines followed by two destinations and postpone");
+            Check(lines == 4 && line.choices.Count == 2, "four Georgio lines followed directly by two destinations");
             for (int i = 0; i < line.choices.Count; ++i)
             {
                 Dialogue choice = line.choices[i].Item2;
@@ -157,7 +157,8 @@ internal static class GeorgioGuideTests
                 Check(choice.nextDialogue != null && choice.nextDialogue.endAction != null,
                     "all branches include NPC reply and end by dismissing visitor");
             }
-            Check(GeorgioGuide.Read().Status == 0 && line.choices[2].Item3 == null, "postpone/preview never grant reward");
+            Check(GeorgioGuide.Read().Status == 0 && line.choices[0].Item3 != null
+                && line.choices[1].Item3 != null, "both destinations grant a reward on choice");
             line.choices[0].Item3();
             Check(GeorgioGuide.Read().RegionId == "scrap" && GeorgioGuide.Read().Status == 1 && saves == 1,
                 "choosing scrap persists reservation and requests save");
@@ -232,11 +233,11 @@ internal static class GeorgioGuideTests
         queue.RemoveAt(0);
         GeorgioGuide.Queue(manager);
         Check(queue.Count == 4 && queue[0] == laterInsertion,
-            "already visited or postponed offer does not reappear on same-day reopening");
+            "already visited offer does not reappear on same-day reopening");
         ++today;
         GeorgioGuide.Queue(manager);
         Check(queue.Count == 5 && queue[0].identifier == GeorgioGuide.ClientId && queue[0] != guide,
-            "postponed offer returns first next day");
+            "unclaimed offer returns first next day");
         queue.RemoveAt(0);
         foreach (int status in new[] { 1, 2, 3 })
         {

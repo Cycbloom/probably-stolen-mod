@@ -1154,11 +1154,10 @@ internal static class RulesTests
             Check(!note.GivesToken(true), "Legacy token receipt prevents a duplicate");
             Check(note.GivesToken(false) == (note.Threshold == 100), "Token belongs exclusively to 100 reputation");
         }
-        Check(!MilestoneNotes.All[0].Body(false).Contains("信物"), "20-point letter no longer claims a token");
-        Check(MilestoneNotes.All[1].Body(false).Contains("搬回你店里"), "40-point letter explains hauling");
-        Check(MilestoneNotes.All[2].Body(true).Contains("20 信用点")
-            && MilestoneNotes.All[2].Body(true).Contains("2 回"), "100-point letter follows service price and attempts");
-        Check(!MilestoneNotes.All[2].Body(false).Contains("这枚信物"), "Upgrade note does not imply a second token");
+        Check(MilestoneNotes.All[0].Body(false).Contains("搬回你店里"), "40-point letter explains hauling");
+        Check(MilestoneNotes.All[1].Body(true).Contains("20 信用点")
+            && MilestoneNotes.All[1].Body(true).Contains("2 回"), "100-point letter follows service price and attempts");
+        Check(!MilestoneNotes.All[1].Body(false).Contains("这枚信物"), "Upgrade note does not imply a second token");
 
         List<string> onCounter = new List<string>();
         bool received = false;

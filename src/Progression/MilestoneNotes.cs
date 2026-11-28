@@ -32,7 +32,6 @@ namespace DumpingGroundMap
     {
         internal static readonly MilestoneNote[] All =
         {
-            new MilestoneNote(PerkCatalog.Perk20Threshold, "scav_note_20_given", "milestone_20_title", "milestone_20_body"),
             new MilestoneNote(PerkCatalog.Perk40Threshold, "scav_note_40_given", "milestone_40_title", "milestone_40_body"),
             new MilestoneNote(PerkCatalog.Perk100Threshold, "scav_note_100_given", "milestone_100_title", "milestone_100_body")
         };
