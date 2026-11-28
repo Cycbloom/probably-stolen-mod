@@ -114,6 +114,18 @@ internal sealed class LocalizationTests : IDisposable
             }
             foreach (PerkDefinition item in PerkCatalog.All)
                 Check(item.Name.Length > 0 && item.Description.Length > 0, "perk text resolves");
+            {
+                string noteTitle = Copy.Get("georgio_token_note_title"), noteBody = Copy.Get("georgio_token_note_body"),
+                    noteAuthor = Copy.Get("georgio_token_note_author");
+                Check(!noteBody.Contains(noteAuthor), "new scavenger notes use only the native signature field");
+                Check(ScavengerNoteText.Body(noteTitle, noteBody + "\n\n——" + noteAuthor.ToLowerInvariant(), noteAuthor) == noteBody,
+                    "existing duplicate signatures are removed across saved languages and capitalization");
+                Check(ScavengerNoteText.Body(noteTitle, noteBody, noteAuthor) == noteBody
+                    && ScavengerNoteText.Body("unrelated note", noteBody + "\n—" + noteAuthor, noteAuthor).EndsWith(noteAuthor),
+                    "clean text and unrelated notes remain intact");
+                Check(ScavengerNoteText.Body(noteTitle, noteBody + "\n—someone else", noteAuthor).EndsWith("someone else"),
+                    "a different final line is not removed");
+            }
             foreach (MilestoneVisit visit in MilestoneVisits.All)
             {
                 Check(visit.Acknowledgement(false).Length > 0 && visit.Acknowledgement(true).Length > 0
