@@ -1,6 +1,6 @@
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.11 Update: Nuclear Waste Disposal & Scrapyard Reputation[/b] Nuclear waste contracts now include a handover note from the corporate waste manager. Leaving waste on the scrapyard ground to be cleared away costs scrapyard reputation; disposing of it inside containers through the shop trashcan does not. Unlocked areas and rewards already received are retained, while ongoing benefits depend on current reputation.
+[b]1.0.12 Update: Georgio Visits & More Languages[/b] Georgio now visits as your scrapyard reputation grows. Choose a guided trip at 20, 40 and 60 reputation; at 100, he brings a token and a note from the scavengers. Includes 11 languages, improved map buttons and guide indicators, and a fix for forced dialogue saves leaving no customers after reloading.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
@@ -31,15 +31,27 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 At 20/40/60 reputation, all open areas gain cumulative base-reward targets of +10%/+20%/+30%. Jackpots and minor rewards are separate. Earlier areas improve alongside progression, so you can keep choosing destinations for the supplies you need.
 At 100 reputation, the outing service costs 20 credits for two extra searches and protection from minor and major scavenging wounds on the following day.
 
-[h2]Nuclear Waste Disposal[/h2]
-Accepting a nuclear waste contract now includes a handover note from the corporate waste manager. It describes the hazards and handling precautions, and warns that dumping the waste at the scrapyard will lower the local scavengers' opinion of you.
+[h2]Georgio Visits & Guided Trips[/h2]
+Georgio visits at 20, 40, 60, 80 and 100 reputation. At most one episode is scheduled per opening day; existing saves catch up on unfinished episodes over successive days.
 [list]
-[*]Waste left on the scrapyard ground and cleared away when you leave costs scrapyard reputation, including waste inside containers left there.
-[*]Disposing of waste inside containers through the shop trashcan does not cost reputation.
-[*]Moving waste or bringing it back to the shop costs nothing. Previously unlocked areas remain open.
+[*]20: Choose the Scrap Pile or Abandoned Pump Station for a guided trip.
+[*]40: Choose the Vehicle Graveyard or Medical Waste area for another guided trip.
+[*]60: Choose the E-Waste Slope or Weapon Dump for another guided trip.
+[*]80: A conversation about spotting good finds. No item hand-in and no guided-trip reward.
+[*]100: Georgio brings a Scavenger's Token and a note from the scavengers when he arrives. No guided-trip reward; previously received gifts are not duplicated.
 [/list]
-Unlocked areas and rewards already received are retained. Ongoing benefits depend on current reputation and return when you reach their thresholds again. Next-day outings already paid for remain valid.
-The original customer's dialogue, accepted quantities and disposal fees are unchanged. The note uses a clearer body font, also applied when reopening notes you already own.
+Each guided trip reduces ordinary junk weight by 30%, halves scavenging injury chances and adds 1 search. Reservations are saved independently. A trip starts with the first valid search in its chosen area and ends when you leave; previews, cancellations and visits without searching do not consume it. Map labels and the summary show your guide status, alongside any regional event.
+Weight is a relative roll weight, not a direct cut to the displayed probability: a 50% junk chance becomes about 41.18% after a 30% weight reduction.
+The old 20/40-reputation notes are no longer sent; the 100-reputation note arrives with Georgio's gift. Existing notes, unlocked features and paid services remain available.
+
+[h2]Nuclear Waste Disposal[/h2]
+Contracts include a handover note from the corporate waste manager. The original customer's dialogue, barrel quantities and fees are unchanged.
+[list]
+[*]Waste left on the scrapyard ground costs reputation when cleared on departure, including waste inside containers left there.
+[*]Disposal inside containers through the shop trashcan does not cost reputation. Moving waste or bringing it home does not incur a penalty.
+[*]Unlocked areas and received rewards remain. Ongoing benefits require current reputation; paid next-day outings stay valid.
+[/list]
+Disposal notes use a clearer body font, including notes you already own when reopened.
 
 [h2]How to Play[/h2]
 After subscribing and downloading, enable the mod in the game's Mods menu and restart. Visit the dump at night and select your area. Scavenger is an optional new-game start; existing saves can use area selection and reputation progression.
@@ -53,10 +65,10 @@ Compatible with the following mods:
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829053332]Reputation Pop[/url]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611]Shop Convenience Upgrades: Backpack Hooks / Desktop Toolbox / NPC Appraisal[/url]
 [/list]
-Scavenging Expansion integration: bonus draws use the current area, and Keen Eye expands candidates within the matching supply category. Native XP capture and skill-loot/reputation ordering are integrated. Backpack and furnace features retain the native UI entry points. Furnace space is reserved only when Ground expansion is enabled and this mod has expanded the Ground. Third-party skill effects are not separately itemized on the loot notice board.
+Scavenging Expansion: bonus draws use the selected region, Insight expands matching supply categories, and native XP/reputation ordering is preserved. Backpack and furnace features keep their original UI. Furnace space is reserved only with Ground expansion enabled. Third-party skill effects are not itemized on the notice board.
 These mods are optional; this mod can also be used on its own.
 [h3]Saves & Game Version[/h3]
-This mod changes scavenging balance and saves reputation, event and reward progress. Keep a save backup; disabling it does not undo items or money already gained. Target game version: 1.0.x (the manifest declares 1.0.0, covering 1.0 revisions).
+This mod changes scavenging balance and saves reputation, event and reward progress. Keep a save backup; disabling it does not undo items or money already gained. Target game version: 1.0.x (the manifest declares 1.0.0, covering 1.0 revisions, and retains the historical 0.46D marker).
 
 [h3]Known Limitations[/h3]
 [list]
@@ -64,6 +76,9 @@ This mod changes scavenging balance and saves reputation, event and reward progr
 [*]UI placement follows the native layout and may need an update after a game hotfix or patch.
 [*]A local copy with the same ID takes precedence over the Workshop copy; move it away when both exist.
 [/list]
+
+[h2]Languages[/h2]
+Includes Simplified Chinese, English, Spanish, German, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese and Russian. Follows the game's selected language; reopen the UI after switching. The eight newly added languages were revised from AI drafts. Feedback on wording is welcome.
 
 [h2]Author & Artwork[/h2]
 Author: Cycbloom. Added scene artwork and cover are AI-assisted.

@@ -1,10 +1,10 @@
 # 垃圾场拓展 · Steam创意工坊发布
 
-作者：Cycbloom。当前模组版本1.0.11，清单目标游戏版本1.0.0（覆盖 1.0 修订）。保留内部ID `local.dumping_ground_map`；不因发布改动已有存档标识。
+作者：Cycbloom。当前模组版本1.0.12，清单目标游戏版本1.0.0（覆盖 1.0 修订）。保留内部ID `local.dumping_ground_map`；不因发布改动已有存档标识。
 
 ## 已准备的资料
 
-本地开发版增加经修订的西班牙语初稿，来源 Senpai（Steam 主页 FastWey）；致谢已加入中英文文案末尾，尚未上传。打包改为自动包含 Localization 全部 CSV，当前为 en/es/zh；下次发布需同时携带三份词条文件，并按通常流程递增发布版本。
+1.0.12 准备更新原条目 3840982832，尚未上传：乔治奥五档来访、20/40/60 独立带路选择、100 点信物与拾荒者便签、地图帮助状态，以及营业中强制保存与重复落款修复。包含 11 种语言，每种 405 条；保留 Senpai 的西班牙语贡献及主页致谢。包内语言目录必须完整安装。发布准备记录见 [RELEASE-1.0.12.md](RELEASE-1.0.12.md)。
 
 1.0.11 增加核废料委托交接纸条，仅垃圾场地面清运扣声望，店内装箱清运不扣。已解锁区域和已领取奖励保留，持续福利随当前声望变化，已付费同行保留。纸条改用原生正文字体，中文玩家文案统一称「垃圾场地面」。2026-11-22 作者确认文案与规则并授权发布；日志及实际核对边界见 `docs/TESTING.md`。
 
@@ -15,7 +15,7 @@
 1.0.9 起还必须包含 `LootTables/regions.json`；准备脚本校验、复制掉落表并核对构建副本。此版本新增原版音效反馈、空大奖修复、资源就绪诊断和 F9 开发工具。2026-11-18 作者已确认音效听感，日志核对到选区/大奖成功播放；完整验证范围见 `docs/TESTING.md`。
 
 - `description.zh-CN.txt`和`description.en.txt`：扩展后的中文版、英文版介绍，可分别粘贴到工坊对应语言栏。
-- `description.bilingual.txt`和`description.bbcode.txt`：中英合并归档备选；发布时使用独立语言文件，均使用真实换行。`description-short.txt`保留为旧版简短备选。
+- `description.bilingual.txt`和`description.bbcode.txt`：中英合并归档，超过 Steam 单字段长度限制，不直接上传；发布时使用独立语言文件，均使用真实换行。`description-short.txt`保留为旧版简短备选。
 - `title.zh-CN.txt`和`title.en.txt`：对应的中英文标题。
 - `assets/preview.png`：以电子垃圾坡场景为底图，加入「垃圾场拓展」「分区拾荒 · 声望成长」和Cycbloom署名的封面，同时放进模组内容作为离线预览。
 - `assets/preview.jpg`：小于1MB的上传封面，与PNG内容相同，仅做格式压缩。
@@ -41,7 +41,7 @@ Set-Location 'D:\Steam\steamapps\common\Probably Stolen\_moddev\DumpingGroundMap
 .\Prepare-Workshop.ps1
 ```
 
-脚本构建并运行规则检查和扫描，按明确文件列表打包：本模组DLL、manifest、LICENSE、两种语言CSV、掉落JSON、12张贴图、封面及玩家说明。不会把src、obj、.git、备份、个人配置、游戏DLL或旧根目录Paper带入上传目录。每次生成新目录，不清空旧发布包。记录每个内容文件的SHA-256。
+脚本构建并运行规则检查和扫描，按明确文件列表打包：本模组DLL、manifest、LICENSE、全部 11 种语言 CSV、掉落JSON、12张贴图、封面及玩家说明。不会把src、obj、.git、备份、个人配置、游戏DLL或旧根目录Paper带入上传目录。每次生成新目录，不清空旧发布包。记录每个内容文件的SHA-256。
 
 ## 已有条目的推荐发布方式
 

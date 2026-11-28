@@ -1,3 +1,5 @@
+1.0.12：乔治奥声望来访、20/40/60 一次性带路、100 点信物与便签，支持 11 种语言。
+
 将垃圾场扩展为8个可选拾荒区域，各有物资倾向和场景，按需要寻找材料、药品、电子零件与水处理用品。
 
 主要内容
@@ -13,3 +15,5 @@
 已知限制：与同样改写拾荒入口的模组组合仍需试玩；界面位置随游戏版本可能调整；本地同 ID 副本优先于工坊副本。
 
 作者：Cycbloom。新增场景美术与封面使用AI辅助制作。源码以 MIT 许可公开：[url]https://github.com/Cycbloom/probably-stolen-mod[/url]
+
+西班牙语翻译致谢：[url=https://steamcommunity.com/id/FastWey]Senpai[/url]。¡Muchas gracias!

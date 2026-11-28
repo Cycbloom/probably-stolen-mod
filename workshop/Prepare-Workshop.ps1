@@ -6,6 +6,21 @@ $metadata = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'workshop.json') -
 $manifest = [xml](Get-Content -LiteralPath (Join-Path $repo 'manifest.xml') -Raw)
 if ([string]$manifest.Manifest.Author -ne $metadata.author) { throw 'Author in manifest and workshop.json must match.' }
 if ([string]$manifest.Manifest.ID -ne 'local.dumping_ground_map') { throw 'Keep the existing persistent mod ID.' }
+# Steamworks' bundled SDK limits titles to 129 bytes and descriptions/change notes to 8000.
+# Leave room for the terminating null and validate each localized field before creating a package.
+foreach ($locale in 'en','zh-CN') {
+    foreach ($field in 'title','description') {
+        $path = Join-Path $PSScriptRoot "$field.$locale.txt"
+        $text = (Get-Content -LiteralPath $path -Raw -Encoding utf8).TrimEnd()
+        $limit = if ($field -eq 'title') { 129 } else { 8000 }
+        if ([string]::IsNullOrWhiteSpace($text) -or [Text.Encoding]::UTF8.GetByteCount($text) -ge $limit) {
+            throw "Steam metadata field is empty or too long: $field.$locale (limit $limit bytes including terminator)"
+        }
+    }
+}
+if ([string]::IsNullOrWhiteSpace($metadata.changeNote) -or [Text.Encoding]::UTF8.GetByteCount([string]$metadata.changeNote) -ge 8000) {
+    throw 'Steam change note is empty or too long (limit 8000 bytes including terminator).'
+}
 foreach ($asset in 'assets/preview.png','assets/preview.jpg','description.bbcode.txt','PLAYER-README.txt') {
     if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $asset))) { throw "Missing publishing asset: $asset" }
 }
