@@ -7,10 +7,11 @@ namespace DumpingGroundMap
     internal static class MilestoneDelivery
     {
         internal static bool Give<T>(bool includeToken, Func<T> createToken, Func<T> createNote,
-            Func<T, bool> place, Action<List<T>> rollback, Action markReceived) where T : class
+            Func<T, bool> place, Action<List<T>> rollback, Action markReceived, Action rollbackReceipt = null) where T : class
         {
             List<T> created = new List<T>();
             bool committed = false;
+            bool markingReceipt = false;
             try
             {
                 if (includeToken)
@@ -24,13 +25,18 @@ namespace DumpingGroundMap
                 if (note == null) return false;
                 created.Add(note);
                 if (!place(note)) return false;
+                markingReceipt = true;
                 markReceived();
                 committed = true;
                 return true;
             }
             finally
             {
-                if (!committed && created.Count > 0) rollback(created);
+                if (!committed && created.Count > 0)
+                {
+                    try { if (markingReceipt && rollbackReceipt != null) rollbackReceipt(); }
+                    finally { rollback(created); }
+                }
             }
         }
     }

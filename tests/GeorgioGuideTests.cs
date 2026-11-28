@@ -11,13 +11,14 @@ internal static class GeorgioGuideTests
     private static int checks, today = 5, saves, points = 20;
     private static bool hasStore = true, rejectVisitor;
     private static bool tokenSpace = true;
-    private static int tokens, dismissals;
+    private static int tokens, notes, dismissals;
     private static string run = "a", replacement;
     private static readonly Dictionary<string, string> data = new Dictionary<string, string>();
 
     internal static int Run()
     {
         BookingRules();
+        GiftRules();
         LootRules();
         LayoutRules();
         DialogueAndPersistence();
@@ -139,7 +140,7 @@ internal static class GeorgioGuideTests
             Prefix(harmony, typeof(ScavengerOuting), "Today", "Today");
             Prefix(harmony, typeof(GeorgioGuide), "SaveReservation", "Save");
             Prefix(harmony, typeof(GeorgioMilestones), "SaveVisit", "Save");
-            Body(harmony, AccessTools.Method(typeof(GeorgioMilestones), "HandOverToken"), "GiveToken");
+            Body(harmony, AccessTools.Method(typeof(GeorgioMilestones), "HandOverGift"), "GiveGift");
             Body(harmony, AccessTools.Method(typeof(GeorgioGuide), "Dismiss"), "Dismiss");
             Prefix(harmony, typeof(ModLog), "Log", "Ignore");
             Prefix(harmony, typeof(ModLog), "Warning", "Ignore");
@@ -166,6 +167,7 @@ internal static class GeorgioGuideTests
             QueueRules();
             MilestoneRules();
             LegacyGuideRules();
+            LegacyNoteRules();
             SavingRules();
             StoreClient client = StoreClientListDict.storeClientDict[GeorgioGuide.ClientId]();
             Check(client.identifier == GeorgioGuide.ClientId && client.sourceModId == Core.Id && client.spriteName == "george",
@@ -231,7 +233,7 @@ internal static class GeorgioGuideTests
 
     private static void MilestoneRules()
     {
-        run = "milestones"; today = 20; points = 100; tokens = 0;
+        run = "milestones"; today = 20; points = 100; tokens = 0; notes = 0;
         var manager = new StoreClientManager();
         var ordinary = new StoreClient { identifier = "ordinary" };
         manager.GetClientStack().Add(ordinary);
@@ -287,7 +289,7 @@ internal static class GeorgioGuideTests
             if (visit.Threshold != 100)
             {
                 GeorgioMilestones.Arrived(client);
-                Check(tokens == 0, "40/60/80 actual arrivals do not give token");
+                Check(tokens == 0 && notes == 0, "40/60/80 actual arrivals do not give token or milestone note");
                 end();
                 Check(ReadBool(Core.Id, visit.ReceiptKey, false), "actual dialogue ending records independent completion");
                 GeorgioMilestones.Queue(manager);
@@ -308,6 +310,8 @@ internal static class GeorgioGuideTests
                 GeorgioMilestones.Arrived(retry);
                 Check(tokens == 1 && ReadBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, false),
                     "actual 100-tier arrival hands over exactly one token using legacy receipt");
+                Check(notes == 1 && ReadBool(Core.Id, ScavengerMilestones.NoteGivenKey, false),
+                    "100-tier arrival includes exactly one scavenger note with the token");
                 Check(GeorgioMilestones.Finish(visit), "successful handover permits story completion");
                 GeorgioMilestones.Arrived(retry);
                 Check(tokens == 1 && GeorgioMilestones.Finish(visit), "repeated arrival or dialogue callbacks cannot duplicate token");
@@ -328,6 +332,7 @@ internal static class GeorgioGuideTests
             "legacy owner hears keep-your-token branch, without a second gift promise");
         GeorgioMilestones.Arrived(existingOwner);
         Check(tokens == 1 && GeorgioMilestones.Finish(last), "legacy token owner completes visit without receiving another token");
+        Check(notes == 2, "legacy token owner receives only the missing note");
         run = "other-visitors";
         GeorgioMilestones.Arrived(ordinary); GeorgioMilestones.Arrived(null);
         Check(!ReadBool(Core.Id, GeorgioMilestones.TokenVisitArrivedKey, false) && tokens == 1,
@@ -344,6 +349,8 @@ internal static class GeorgioGuideTests
         run = "legacy-story"; today = 30; points = 100;
         ModHelper.SetModData(Core.Id, GeorgioGuide.BookingKey, "scrap:3:20");
         foreach (MilestoneVisit visit in MilestoneVisits.All) WriteBool(Core.Id, visit.ReceiptKey, true);
+        WriteBool(Core.Id, ScavengerMilestones.NoteGivenKey, true);
+        WriteBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, true);
         var manager = new StoreClientManager();
         foreach (int tier in new[] { 40, 60 })
         {
@@ -401,6 +408,68 @@ internal static class GeorgioGuideTests
         Check(GeorgioGuide.Read(40).Status == 0 && GeorgioGuide.Read(60).Status == 0 && GeorgioGuide.Summary() == "",
             "new save does not inherit other runs' guide help");
         run = "a"; today = 5; points = 20; saves = 0;
+    }
+
+    private static void LegacyNoteRules()
+    {
+        run = "legacy-missing-note"; today = 40; points = 100;
+        foreach (MilestoneVisit visit in MilestoneVisits.All) WriteBool(Core.Id, visit.ReceiptKey, true);
+        ModHelper.SetModData(Core.Id, GeorgioGuide.KeyFor(20), "scrap:3:1");
+        ModHelper.SetModData(Core.Id, GeorgioGuide.KeyFor(40), "med:3:2");
+        ModHelper.SetModData(Core.Id, GeorgioGuide.KeyFor(60), "weapons:3:3");
+        WriteBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, true);
+        int tokensBefore = tokens, notesBefore = notes;
+        var manager = new StoreClientManager();
+        GeorgioMilestones.Queue(manager);
+        Check(manager.GetClientStack().Count == 1 && manager.GetClientStack()[0].identifier == MilestoneVisits.All[3].ClientId,
+            "completed 100-tier save with token but no note schedules a note-only visit");
+        StoreClient visitor = manager.GetClientStack()[0]; manager.GetClientStack().RemoveAt(0);
+        Check(tokens == tokensBefore && notes == notesBefore, "queueing note catch-up never delivers at opening");
+        GeorgioMilestones.Arrived(visitor); GeorgioMilestones.Arrived(visitor);
+        Check(tokens == tokensBefore && notes == notesBefore + 1 && ScavengerMilestones.NoteGiven,
+            "actual catch-up arrival gives one missing note and never a second token");
+        Check(GeorgioMilestones.Finish(MilestoneVisits.All[3]), "note catch-up can finish normally");
+        ++today; GeorgioMilestones.Queue(manager);
+        Check(manager.GetClientStack().Count == 0, "received note stops catch-up visits");
+        run = "a"; today = 5; points = 20; saves = 0;
+    }
+
+    private static void GiftRules()
+    {
+        foreach (bool hadToken in new[] { false, true })
+        foreach (bool hadNote in new[] { false, true })
+        {
+            bool tokenReceipt = hadToken, noteReceipt = hadNote;
+            var placed = new List<string>();
+            Check(ScavengerMilestones.Give(hadToken, hadNote,
+                () => { Check(!hadToken, "never create an already received token"); return "token"; },
+                () => { Check(!hadNote, "never create an already received note"); return "note"; },
+                item => { placed.Add(item); return true; }, items => placed.RemoveAll(items.Contains),
+                (token, note) => { tokenReceipt = token; noteReceipt = note; }), "missing gift parts can be delivered");
+            Check(tokenReceipt && noteReceipt && placed.Count == (hadToken ? 0 : 1) + (hadNote ? 0 : 1),
+                "all combinations deliver exactly the missing gift parts");
+        }
+        var partial = new List<string>();
+        bool tokenGiven = false, noteGiven = false;
+        Check(!ScavengerMilestones.Give(false, false, () => "token", () => "note",
+            item => { if (partial.Count == 1) return false; partial.Add(item); return true; },
+            items => partial.RemoveAll(items.Contains), (token, note) => { tokenGiven = token; noteGiven = note; })
+            && partial.Count == 0 && !tokenGiven && !noteGiven,
+            "room for token but not note rolls back both and retains pending receipts");
+        bool failOnce = true;
+        try
+        {
+            ScavengerMilestones.Give(false, false, () => "token", () => "note",
+                item => { partial.Add(item); return true; }, items => partial.RemoveAll(items.Contains),
+                (token, note) => {
+                    tokenGiven = token;
+                    if (failOnce) { failOnce = false; throw new Exception("partial receipt failure"); }
+                    noteGiven = note;
+                });
+            Check(false, "receipt failure must be observable");
+        }
+        catch (Exception error) { Check(error.Message == "partial receipt failure", "receipt error preserved"); }
+        Check(partial.Count == 0 && !tokenGiven && !noteGiven, "partial receipt writes and both items roll back together");
     }
 
     private static PlayerStore saveOwner;
@@ -543,11 +612,14 @@ internal static class GeorgioGuideTests
     private static bool ReadBool(string mod, string key, bool fallback)
     { bool value; return bool.TryParse(ReadData(mod, key, ""), out value) ? value : fallback; }
     private static void WriteBool(string mod, string key, bool value) { WriteData(mod, key, value.ToString()); }
-    private static bool GiveToken()
+    private static bool GiveGift()
     {
-        if (ReadBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, false)) return true;
-        if (!tokenSpace) return false;
-        ++tokens; WriteBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, true); return true;
+        return ScavengerMilestones.Give(ReadBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, false),
+            ReadBool(Core.Id, ScavengerMilestones.NoteGivenKey, false), () => "token", () => "note",
+            item => { if (!tokenSpace) return false; if (item == "token") ++tokens; else ++notes; return true; },
+            items => { foreach (string item in items) { if (item == "token" && tokenSpace) --tokens; else if (item == "note" && tokenSpace) --notes; } },
+            (token, note) => { WriteBool(Core.Id, ScavengerMilestones.LegacyTokenGivenKey, token);
+                WriteBool(Core.Id, ScavengerMilestones.NoteGivenKey, note); });
     }
     private static void Dismiss() { ++dismissals; }
     private static bool Blocked(StoreClient client) { return rejectVisitor; }

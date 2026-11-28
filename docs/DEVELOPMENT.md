@@ -8,7 +8,7 @@ Windows 环境需要游戏 Managed DLL、.NET Framework 4.7.2 引用程序集及
 ./build.ps1 -GameRoot 'D:/Steam/steamapps/common/Probably Stolen' -Check -Install
 ```
 
-源码自动收集自 src/**/*.cs，测试不会编进 Mod。编译先写 obj/release，规则检查成功后才更新 dist；部署前检查游戏已关闭。发布内容为 DLL、清单、LICENSE、Localization 中全部 CSV 与 Textures/Paper（源码素材目录为 Paper）。构建、安装和工坊准备均从源码语言目录发现文件，防止新增语言漏装；当前为 de/en/es/fr/it/ja/ko/pl/ptBR/ru/zh，每种 402 条。ModLoader.LoadTextures 先检查 Textures 目录，再从其中的 Paper 子目录载入，不能把 Paper 直接放在模组根目录。构建输出版本、Git 提交和 DLL SHA-256；程序集 FileVersion/InformationalVersion 来自清单与提交，程序集绑定版本继续保持原来的 0.0.0.0。
+源码自动收集自 src/**/*.cs，测试不会编进 Mod。编译先写 obj/release，规则检查成功后才更新 dist；部署前检查游戏已关闭。发布内容为 DLL、清单、LICENSE、Localization 中全部 CSV 与 Textures/Paper（源码素材目录为 Paper）。构建、安装和工坊准备均从源码语言目录发现文件，防止新增语言漏装；当前为 de/en/es/fr/it/ja/ko/pl/ptBR/ru/zh，每种 405 条。ModLoader.LoadTextures 先检查 Textures 目录，再从其中的 Paper 子目录载入，不能把 Paper 直接放在模组根目录。构建输出版本、Git 提交和 DLL SHA-256；程序集 FileVersion/InformationalVersion 来自清单与提交，程序集绑定版本继续保持原来的 0.0.0.0。
 
 语言 CSV 使用 UTF-8、无表头，每条词条一个物理行、值加双引号，换行写为字面 `\n`；原生加载器不支持标准 CSV 的真实多行字段。所有附带语言与英语键名及占位符一致，西语还检查拼接片段的前后空白。语言接入与署名记录见 [西班牙语本地化记录](SPANISH-LOCALIZATION.md)。
 
@@ -109,8 +109,8 @@ Core.Id 和 ScenarioId 是持久标识，移动文件时不改。声望仍使用
 
 ## 声望来访代替便签（2026-11-28）
 
-20/40/60 点分别使用 georgio_guide_20/40/60 收据，保持原 20 点编码格式与进度。每档仅在两个新地点中选一次，三档互不覆盖；地图、预览与搜索根据当前区域读取对应收据，取消搜索回滚同一档，离场仅结束已开始的帮助。80/100 不创建帮助收据。40/60/80/100 以独立工厂和 georgio_visit_<门槛>_done 记录完成；40/60 的完成判定还要求帮助已选择，让看过旧版剧情但未领帮助的档逐日补齐。统一调度每次开店至多一档，取客前置保持队首。旧便签钩子已移除，scav_note_* 仅保留旧存档记录，不再生成新便签。
+20/40/60 点分别使用 georgio_guide_20/40/60 收据，保持原 20 点编码格式与进度。每档仅在两个新地点中选一次，三档互不覆盖；地图、预览与搜索根据当前区域读取对应收据，取消搜索回滚同一档，离场仅结束已开始的帮助。80/100 不创建帮助收据。40/60/80/100 以独立工厂和 georgio_visit_<门槛>_done 记录完成；40/60 的完成判定还要求帮助已选择，让看过旧版剧情但未领帮助的档逐日补齐。统一调度每次开店至多一档，取客前置保持队首。旧开店便签钩子已移除，20/40 不再生成。100 点便签随信物在来访时交付，沿用 scav_note_100_given 及 scav_medal_given 独立判定缺失部分。
 
-100 点信物在 StoreClientMono.OnArrived 的当前蓝图确认为专属来访后才交付，沿用 scav_medal_given 防重复；满柜台不记完成，留待到访重试。实际放置仍走原生库存 API 和事务回滚，独立 CLR 测试隔离此 Unity 边界。完整台词与验收见 GEORGIO-STORY.md，新八语审阅及原始哈希见 LOCALIZATION-AUDIT-2026-11-28.md。
+100 点信物与便签在 StoreClientMono.OnArrived 的当前蓝图确认为专属来访后才交付，沿用旧领取标记防重复，已领信物只补便签；满柜台整组回滚，不记完成，留待到访重试。实际放置仍走原生库存 API 和事务回滚，独立 CLR 测试隔离此 Unity 边界。完整台词与验收见 GEORGIO-STORY.md，新八语审阅及原始哈希见 LOCALIZATION-AUDIT-2026-11-28.md。
 
 原生 PlayerStore 的存档不序列化当天 clientStack 或 currentClientInstance。营业中调用 SaveGame 会留下 storeState=OPEN、队列空的可重现坏状态。DeferredSave 入队和 Reputation.SaveNow 执行时通过 SaveTiming 仅允许 MORNING/CLOSED；OPEN 下只保留内存中的 modData，等游戏正常保存。不能用延后一帧代替阶段检查，也不能为掩盖此问题在读档时重新 GenerateClient，否则可能重复剧情和奖励。已有营业中存档需要选择可用的开店前或正常日终存档恢复。

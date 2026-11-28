@@ -24,7 +24,8 @@ namespace DumpingGroundMap
         private static bool Done(MilestoneVisit visit)
         {
             return ModHelper.GetModDataBool(Core.Id, visit.ReceiptKey, false)
-                && (!visit.HasGuide || GeorgioGuide.Read(visit.Threshold).Status != 0);
+                && (!visit.HasGuide || GeorgioGuide.Read(visit.Threshold).Status != 0)
+                && (visit.Threshold != 100 || (ScavengerMilestones.TokenGiven && ScavengerMilestones.NoteGiven));
         }
         private static bool Pending(StoreClient client)
         {
@@ -99,8 +100,8 @@ namespace DumpingGroundMap
             MilestoneVisit visit = MilestoneVisits.For(client.identifier);
             if (visit == null || visit.Threshold != 100) return;
             ModHelper.SetModDataBool(Core.Id, TokenVisitArrivedKey, true);
-            if (HandOverToken()) ModLogger.Info("Georgio token handover confirmed");
-            else ModLogger.Info("Georgio token handover pending: retry during this or next visit");
+            if (HandOverGift()) ModLogger.Info("Georgio gift handover confirmed: token and note");
+            else ModLogger.Info("Georgio gift handover pending: retry during this or next visit");
         }
         internal static bool Finish(MilestoneVisit visit)
         {
@@ -108,7 +109,7 @@ namespace DumpingGroundMap
             if (Done(visit)) return true;
             if (visit.HasGuide && GeorgioGuide.Read(visit.Threshold).Status == 0) return false;
             if (visit.Threshold == 100 && (!ModHelper.GetModDataBool(Core.Id, TokenVisitArrivedKey, false)
-                || !HandOverToken())) return false;
+                || !HandOverGift())) return false;
             ModHelper.SetModDataBool(Core.Id, visit.ReceiptKey, true);
             SaveVisit();
             ModLogger.Info("Georgio milestone completed: tier=" + visit.Threshold);
@@ -116,6 +117,6 @@ namespace DumpingGroundMap
         }
         private static void SaveVisit() { DeferredSave.Run("Georgio milestone completed"); }
         // Keep the Unity inventory boundary separate from visit scheduling and receipts.
-        private static bool HandOverToken() { return ScavengerMilestones.TryGiveToken(); }
+        private static bool HandOverGift() { return ScavengerMilestones.TryGiveGift(); }
     }
 }
