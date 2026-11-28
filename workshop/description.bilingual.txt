@@ -1,6 +1,6 @@
 [h1]垃圾场拓展：分区拾荒与声望成长[/h1]
 
-[b]1.0.12 更新：乔治奥来访与多语言支持[/b] 声望成长由乔治奥上门串联，20、40、60 点各可选择一次带路，100 点由他交付信物和拾荒者便签。支持 11 种语言，改进地图按钮与帮助提示，并修复对话保存导致读档后客人为 0 的问题。
+[b]1.0.12 更新：多语言支持与界面优化[/b] 支持 11 种语言，改善长文本按钮的显示。感谢 Senpai 提供西班牙语翻译。
 
 把垃圾场变成可以按需求探索的地方。在八个特色区域中选择目的地，寻找材料、工具、食品、药品、电子零件或水处理用品，并通过拾荒积累声望。
 
@@ -30,19 +30,6 @@
 [h3]基础收益与同行服务[/h3]
 20/40/60声望时，所有已开放区域的基础收益目标分别累计提高10%/20%/30%，大小奖另算。旧地点会同步成长，可以继续按物资需求选择区域。
 100声望的同行服务每次花费20信用点：次日增加2次拾荒，并免受拾荒轻伤和重伤。
-
-[h2]乔治奥的来访与带路[/h2]
-声望达到 20、40、60、80、100 时，乔治奥会陆续来店。每个开店日至多安排一档；已有存档会从尚未完成的一档开始，逐日补齐。
-[list]
-[*]20：拆解堆与废泵站，选一个地方让乔治奥带路。
-[*]40：报废车场与医疗废弃点，再选一次。
-[*]60：电子垃圾坡与废武器堆，再选一次。
-[*]80：聊聊在垃圾场挑好货的眼力，不要求提交物品，也不赠送带路。
-[*]100：到店后交付拾荒者信物和拾荒者们写的便签，不赠送带路；已领过的不会重复发放。
-[/list]
-每次带路同时减少普通垃圾权重 30%、降低拾荒受伤概率 50%，增加 1 次拾荒。预约独立保留，首次在选定地点有效拾荒后开始，离开本次停留后结束；预览、取消及没拾荒就离开不消耗。地图地点下方与摘要显示帮助状态，可与当天区域活动同时生效。
-垃圾权重是抽取比例，并非直接扣除最终概率：例如原来垃圾占 50%，权重减少 30% 后约为 41.18%。
-20、40 点不再发成长便签；100 点的便签随信物由乔治奥送达。旧纸条保留，已经解锁的玩法和原有付费服务照常使用。
 
 [h2]核废料清运[/h2]
 接收核废料委托后，企业负责人会随废料附上一张《核废料清运须知》，说明废料的危险性和搬运注意事项，并提醒：把废料丢到垃圾场，会降低当地拾荒者对你的好感。
@@ -79,7 +66,20 @@
 [/list]
 
 [h2]语言[/h2]
-支持简体中文、英语、西班牙语、德语、法语、意大利语、日语、韩语、波兰语、巴西葡萄牙语和俄语，共 11 种语言。跟随游戏语言显示；切换后重新打开界面。新增八种语言基于 AI 初稿修订，欢迎反馈不自然的表达。
+[list]
+[*]简体中文
+[*]English
+[*]Español
+[*]Deutsch
+[*]Français
+[*]Italiano
+[*]日本語
+[*]한국어
+[*]Polski
+[*]Português (Brasil)
+[*]Русский
+[/list]
+跟随游戏语言显示，切换后重新打开界面。新增八种语言基于 AI 初稿修订，欢迎反馈不自然的表达。
 
 [h2]作者与美术[/h2]
 作者：Cycbloom。新增场景美术与封面使用AI辅助制作。
@@ -93,7 +93,7 @@
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.12 Update: Georgio Visits & More Languages[/b] Georgio now visits as your scrapyard reputation grows. Choose a guided trip at 20, 40 and 60 reputation; at 100, he brings a token and a note from the scavengers. Includes 11 languages, improved map buttons and guide indicators, and a fix for forced dialogue saves leaving no customers after reloading.
+[b]1.0.12 Update: More Languages & UI Improvements[/b] Includes 11 languages and improved button layouts for longer text. Thanks to Senpai for contributing the Spanish translation.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
@@ -123,19 +123,6 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 [h3]Base Rewards & Outing Service[/h3]
 At 20/40/60 reputation, all open areas gain cumulative base-reward targets of +10%/+20%/+30%. Jackpots and minor rewards are separate. Earlier areas improve alongside progression, so you can keep choosing destinations for the supplies you need.
 At 100 reputation, the outing service costs 20 credits for two extra searches and protection from minor and major scavenging wounds on the following day.
-
-[h2]Georgio Visits & Guided Trips[/h2]
-Georgio visits at 20, 40, 60, 80 and 100 reputation. At most one episode is scheduled per opening day; existing saves catch up on unfinished episodes over successive days.
-[list]
-[*]20: Choose the Scrap Pile or Abandoned Pump Station for a guided trip.
-[*]40: Choose the Vehicle Graveyard or Medical Waste area for another guided trip.
-[*]60: Choose the E-Waste Slope or Weapon Dump for another guided trip.
-[*]80: A conversation about spotting good finds. No item hand-in and no guided-trip reward.
-[*]100: Georgio brings a Scavenger's Token and a note from the scavengers when he arrives. No guided-trip reward; previously received gifts are not duplicated.
-[/list]
-Each guided trip reduces ordinary junk weight by 30%, halves scavenging injury chances and adds 1 search. Reservations are saved independently. A trip starts with the first valid search in its chosen area and ends when you leave; previews, cancellations and visits without searching do not consume it. Map labels and the summary show your guide status, alongside any regional event.
-Weight is a relative roll weight, not a direct cut to the displayed probability: a 50% junk chance becomes about 41.18% after a 30% weight reduction.
-The old 20/40-reputation notes are no longer sent; the 100-reputation note arrives with Georgio's gift. Existing notes, unlocked features and paid services remain available.
 
 [h2]Nuclear Waste Disposal[/h2]
 Contracts include a handover note from the corporate waste manager. The original customer's dialogue, barrel quantities and fees are unchanged.
@@ -171,7 +158,20 @@ This mod changes scavenging balance and saves reputation, event and reward progr
 [/list]
 
 [h2]Languages[/h2]
-Includes Simplified Chinese, English, Spanish, German, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese and Russian. Follows the game's selected language; reopen the UI after switching. The eight newly added languages were revised from AI drafts. Feedback on wording is welcome.
+[list]
+[*]简体中文
+[*]English
+[*]Español
+[*]Deutsch
+[*]Français
+[*]Italiano
+[*]日本語
+[*]한국어
+[*]Polski
+[*]Português (Brasil)
+[*]Русский
+[/list]
+Follows the game language; reopen the UI after switching. Eight newly added languages were revised from AI drafts. Feedback on wording is welcome.
 
 [h2]Author & Artwork[/h2]
 Author: Cycbloom. Added scene artwork and cover are AI-assisted.

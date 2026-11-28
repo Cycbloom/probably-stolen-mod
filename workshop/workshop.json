@@ -4,7 +4,7 @@
   "title": "垃圾场拓展：分区拾荒与声望成长 / Scrapyard Expansion",
   "author": "Cycbloom",
   "visibility": 2,
-  "changeNote": "1.0.12：乔治奥声望来访与多语言支持\n• 声望 20/40/60 各在两个新地点中选择一次带路；80/100 只保留剧情，100 点到店交付信物及拾荒者便签。\n• 地图显示带路状态，改善西语等长文本按钮；新增并修订多语言，现支持 11 种语言。感谢 Senpai 的西班牙语翻译。\n• 修复营业中强制保存导致读档后客人为 0，以及便签重复落款；已有便签也可正常显示单一落款。\n• 保留旧存档进度，缺少的来访和礼物逐日补齐，已领取的不重复发放；清单补齐 0.46D 历史标记。\n\n1.0.12: Georgio Visits & More Languages\n• Choose one guided trip at each of 20/40/60 reputation. 80/100 are story visits; at 100, Georgio brings the token and scavenger note on arrival.\n• Map guide indicators, better long-text buttons and 11 supported languages. Thanks to Senpai for the Spanish translation.\n• Fixed forced saves during business hours leaving no customers after reload, plus duplicate note signatures, including existing notes.\n• Existing-save progress and gift receipts are retained; missing visits and gifts catch up without duplicates. Added the historical 0.46D manifest marker.",
+  "changeNote": "1.0.12：多语言支持与界面优化\n• 支持 11 种语言，补齐并修订本地化文本。\n• 优化长文本按钮显示，改善不同语言下的界面布局。\n• 补充 0.46D 历史版本标记，继续支持当前 1.0.0.x。\n• 感谢 Senpai 提供西班牙语翻译。¡Muchas gracias!\n\n1.0.12: More Languages & UI Improvements\n• Includes 11 languages with added and revised localization.\n• Improved long-text buttons and UI layouts across languages.\n• Added the historical 0.46D version marker; current 1.0.0.x support continues.\n• Thanks to Senpai for contributing the Spanish translation. ¡Muchas gracias!\n\n简体中文 / English / Español / Deutsch / Français / Italiano / 日本語 / 한국어 / Polski / Português (Brasil) / Русский",
   "tags": [
     "Mod",
     "Gameplay",
