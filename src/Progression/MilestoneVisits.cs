@@ -7,6 +7,7 @@ namespace DumpingGroundMap
         internal readonly int Threshold;
         internal readonly string ClientId, ReceiptKey;
         internal readonly Func<StoreClient> Factory;
+        internal bool HasGuide { get { return Threshold == 40 || Threshold == 60; } }
         internal MilestoneVisit(int threshold)
         {
             Threshold = threshold;
@@ -16,10 +17,18 @@ namespace DumpingGroundMap
         }
         internal string Text(int line, string name, bool tokenGiven)
         {
-            string key = Threshold == 100 && line == 2 && tokenGiven ? "visit_100_token_kept"
+            string key = Threshold == 100 && tokenGiven && line == 1 ? "visit_100_intro_kept"
+                : Threshold == 100 && tokenGiven && line == 2 ? "visit_100_token_kept"
                 : "visit_" + Threshold + "_line_" + line;
             return Copy.Get(key, name);
         }
+        internal string Acknowledgement(bool tokenGiven)
+        {
+            return Copy.Get(Threshold == 100 && tokenGiven ? "visit_100_ack_kept"
+                : HasGuide ? "visit_ack" : "visit_" + Threshold + "_ack");
+        }
+        internal string Goodbye(string name)
+        { return Copy.Get(HasGuide ? "visit_goodbye" : "visit_" + Threshold + "_goodbye", name); }
     }
 
     internal static class MilestoneVisits

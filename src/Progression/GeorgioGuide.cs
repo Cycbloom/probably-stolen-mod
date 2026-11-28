@@ -8,6 +8,7 @@ namespace DumpingGroundMap
         internal const string ClientId = Core.Id + ".georgio_guide_20";
         internal const string BookingKey = "georgio_guide_20";
         internal const string VisitDayKey = "georgio_guide_offer_day";
+        internal static readonly int[] Tiers = { 20, 40, 60 };
         private static readonly Func<StoreClient> factory = CreateClient;
 
         internal static void Register() { StoreClientListDict.storeClientDict[ClientId] = factory; }
@@ -18,20 +19,29 @@ namespace DumpingGroundMap
                 StoreClientListDict.storeClientDict.Remove(ClientId);
         }
 
-        internal static GuideBooking Read()
+        internal static string KeyFor(int tier) { return "georgio_guide_" + tier; }
+        internal static GuideBooking Read(int tier = 20)
         {
-            return !Core.Enabled || !PlayerStore.HasInstance ? new GuideBooking()
-                : GuideBooking.Parse(ModHelper.GetModData(Core.Id, BookingKey, ""));
+            return !Core.Enabled || !PlayerStore.HasInstance ? new GuideBooking(tier: tier)
+                : GuideBooking.Parse(ModHelper.GetModData(Core.Id, KeyFor(tier), ""), tier);
         }
         private static void Write(GuideBooking booking)
-        { ModHelper.SetModData(Core.Id, BookingKey, booking.Encode()); }
+        { ModHelper.SetModData(Core.Id, KeyFor(booking.Tier), booking.Encode()); }
+
+        internal static GuideBooking ForRegion(Region region)
+        {
+            if (!Core.Enabled || !PlayerStore.HasInstance || region == null) return null;
+            foreach (int tier in Tiers)
+            {
+                GuideBooking booking = Read(tier);
+                if (booking.Applies(region.Id, ScavengerOuting.Today())) return booking;
+            }
+            return null;
+        }
 
         internal static bool PreviewFor(Region region)
         {
-            if (!Core.Enabled || !PlayerStore.HasInstance || region == null) return false;
-            GuideBooking booking = Read();
-            return (booking.Status == 1 || booking.Status == 2)
-                && booking.Applies(region.Id, ScavengerOuting.Today());
+            return ForRegion(region) != null;
         }
         internal static bool Here
         {
@@ -40,29 +50,31 @@ namespace DumpingGroundMap
         }
         internal static string Details(Region region)
         {
-            return PreviewFor(region) ? Copy.Get(Read().Status == 1 ? "guide_reserved" : "guide_active", LocHelper.GetLocalizedClientName("name_georgio"))
+            GuideBooking booking = ForRegion(region);
+            return booking != null ? Copy.Get(booking.Status == 1 ? "guide_reserved" : "guide_active", LocHelper.GetLocalizedClientName("name_georgio"))
                 + "\n" + Copy.Get("guide_effects") : "";
         }
 
         internal static string Badge(Region region)
         {
-            return PreviewFor(region) ? Copy.Get(Read().Status == 1 ? "guide_badge_reserved" : "guide_badge_active",
+            GuideBooking booking = ForRegion(region);
+            return booking != null ? Copy.Get(booking.Status == 1 ? "guide_badge_reserved" : "guide_badge_active",
                 LocHelper.GetLocalizedClientName("name_georgio")) : "";
         }
 
         internal static string Summary()
         {
-            string regionId = Read().RegionId;
-            Region region = Array.Find(Region.All, r => r.Id == regionId);
-            string badge = Badge(region);
-            return badge.Length > 0 ? region.Name + " · " + badge : "";
+            string[] summaries = Region.All.Select(region => new { Region = region, Badge = Badge(region) })
+                .Where(entry => entry.Badge.Length > 0)
+                .Select(entry => entry.Region.Name + " · " + entry.Badge).ToArray();
+            return string.Join(" / ", summaries);
         }
 
         internal static GuideBooking BeginSearch()
         {
             if (!Here || !ScavHelper.CanScavenge()) return null;
-            GuideBooking before = Read();
-            if (before.Status != 1) return null;
+            GuideBooking before = ForRegion(Picker.ChosenRegion);
+            if (before == null || before.Status != 1) return null;
             Write(before.Begin(ScavengerOuting.Today()));
             ModLogger.Info("Georgio guide started: " + before.RegionId);
             return before;
@@ -72,10 +84,13 @@ namespace DumpingGroundMap
         internal static void Leave()
         {
             if (!Core.Enabled || !PlayerStore.HasInstance) return;
-            GuideBooking before = Read(), after = before.Finish();
-            if (after == before) return;
-            Write(after);
-            ModLogger.Info("Georgio guide completed: " + before.RegionId);
+            foreach (int tier in Tiers)
+            {
+                GuideBooking before = Read(tier), after = before.Finish();
+                if (after == before) continue;
+                Write(after);
+                ModLogger.Info("Georgio guide completed: tier=" + tier + " region=" + before.RegionId);
+            }
         }
 
         internal static bool CanOffer(int points, int status, int today, int lastOfferDay)
@@ -151,21 +166,26 @@ namespace DumpingGroundMap
             return client;
         }
 
-        private static void AddChoice(Dialogue line, string name, string regionId)
+        internal static void AddChoice(Dialogue line, string name, string regionId, int tier = 20, Action completed = null)
         {
             Dialogue choice = new Dialogue().SetText("PLAYER", Copy.Get("guide_choose_" + regionId));
-            choice.NextDialogue().SetText(name, Copy.Get("guide_accept", name)).SetEndAction(Dismiss);
+            string reply = tier == 20 ? "guide_accept" : "visit_" + tier + "_accept";
+            choice.NextDialogue().SetText(name, Copy.Get(reply, name)).SetEndAction(Dismiss);
             line.AddChoice(DirectoryMaster.Item("junk", true), "no choice", Copy.Get("guide_effects"), choice,
-                () => Accept(regionId), () => Core.Enabled && Read().Status == 0);
+                () => { if (Accept(regionId, tier) && completed != null) completed(); },
+                () => Core.Enabled && Read(tier).Status == 0);
         }
         internal static void Dismiss()
         { if (DialogUIManager.Instance != null) DialogUIManager.Instance.CurrentClientLeave(1f); }
-        internal static void Accept(string regionId)
+        internal static bool Accept(string regionId, int tier = 20)
         {
-            if (!Core.Enabled || !PlayerStore.HasInstance || !GuideBooking.ValidRegion(regionId) || Read().Status != 0) return;
-            Write(new GuideBooking(regionId, 1));
+            Region region = Array.Find(Region.All, r => r.Id == regionId);
+            if (!Core.Enabled || !PlayerStore.HasInstance || !GuideBooking.CanChoose(tier, regionId)
+                || region == null || !region.Unlocked || Read(tier).Status != 0) return false;
+            Write(new GuideBooking(regionId, 1, tier: tier));
             SaveReservation();
-            ModLogger.Info("Georgio guide reserved: " + regionId);
+            ModLogger.Info("Georgio guide reserved: tier=" + tier + " region=" + regionId);
+            return true;
         }
         private static void SaveReservation() { DeferredSave.Run("Georgio guide reservation"); }
     }

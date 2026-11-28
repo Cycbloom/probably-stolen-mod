@@ -27,9 +27,12 @@ internal static class GeorgioGuideTests
 
     private static void BookingRules()
     {
-        foreach (string id in new[] { "scrap", "water" })
+        foreach (int tier in GeorgioGuide.Tiers)
+        foreach (Region region in Region.All)
         {
-            var pending = new GuideBooking(id, 1);
+            string id = region.Id;
+            if (!GuideBooking.CanChoose(tier, id)) continue;
+            var pending = new GuideBooking(id, 1, tier: tier);
             Check(pending.Applies(id, 5) && pending.Applies(id, 100), "unused reservation has no daily expiry");
             Check(!pending.Applies(id == "scrap" ? "water" : "scrap", 5), "only chosen destination benefits");
             Check(pending.Finish() == pending, "leaving without searching keeps reservation");
@@ -40,12 +43,23 @@ internal static class GeorgioGuideTests
             Check(done.Status == 3 && !done.Applies(id, 5) && done.Begin(6) == done, "leave consumes once and cannot rearm");
             foreach (GuideBooking booking in new[] { pending, active, done })
             {
-                GuideBooking loaded = GuideBooking.Parse(booking.Encode());
-                Check(loaded.Status == booking.Status && loaded.Day == booking.Day && loaded.RegionId == id,
+                GuideBooking loaded = GuideBooking.Parse(booking.Encode(), tier);
+                Check(loaded.Status == booking.Status && loaded.Day == booking.Day && loaded.RegionId == id && loaded.Tier == tier,
                     "pending, active and consumed state survive save/reload");
             }
         }
         Check(GuideBooking.Parse("").Status == 0, "existing saves can receive new guide independently of letters");
+        foreach (Region region in Region.All)
+        {
+            Check(!GuideBooking.CanChoose(80, region.Id) && !GuideBooking.CanChoose(100, region.Id),
+                "80 and 100 never offer a guided trip");
+            foreach (int tier in GeorgioGuide.Tiers)
+                Check(GuideBooking.CanChoose(tier, region.Id) == (tier == 20 ? region.Id == "scrap" || region.Id == "water"
+                    : tier == 40 ? region.Id == "vehicles" || region.Id == "med" : region.Id == "electronics" || region.Id == "weapons"),
+                    "each guide tier is limited to its two newly opened destinations");
+        }
+        Check(GuideBooking.Parse("vehicles:1:-1", 40).Status == 1
+            && GuideBooking.Parse("vehicles:1:-1", 20).Status == 3, "receipts cannot migrate into a different tier");
         foreach (string bad in new[] { "bad", "gate:1:-1", "water:2:-1", "scrap:0:5", "water:4:7" })
             Check(GuideBooking.Parse(bad).Status == 3, "invalid/unknown receipt cannot duplicate rewards");
         Check(GuideBooking.Attempts(5, true) == 6 && GuideBooking.Attempts(10, true) == 11,
@@ -67,7 +81,7 @@ internal static class GeorgioGuideTests
 
     private static void LootRules()
     {
-        foreach (string id in new[] { "scrap", "water" })
+        foreach (string id in new[] { "scrap", "water", "vehicles", "med", "electronics", "weapons" })
         foreach (int points in new[] { 20, 80, 100 })
         foreach (float junk in new[] { 0f, 50f, 100f })
         foreach (bool weekly in new[] { false, true })
@@ -151,6 +165,7 @@ internal static class GeorgioGuideTests
             GeorgioMilestones.Register();
             QueueRules();
             MilestoneRules();
+            LegacyGuideRules();
             StoreClient client = StoreClientListDict.storeClientDict[GeorgioGuide.ClientId]();
             Check(client.identifier == GeorgioGuide.ClientId && client.sourceModId == Core.Id && client.spriteName == "george",
                 "native factory lookup restores dedicated mod client and original portrait");
@@ -245,10 +260,29 @@ internal static class GeorgioGuideTests
             Dialogue line = client.mainDialogue;
             int count = 1;
             while (line.nextDialogue != null) { line = line.nextDialogue; ++count; }
-            Check(count == 4 && line.choices.Count == 1 && line.choices[0].Item2.title == "PLAYER",
-                "each tier has four story lines, player acknowledgement and final NPC reply");
+            Check(count == 4 && line.choices.Count == (visit.HasGuide ? 2 : 1) && line.choices[0].Item2.title == "PLAYER",
+                "40/60 have two destinations; 80/100 only have a story acknowledgement");
             Action end = line.choices[0].Item2.nextDialogue.endAction;
             Check(end != null && !ReadBool(Core.Id, visit.ReceiptKey, false), "scheduling does not mark dialogue completed");
+            if (visit.HasGuide)
+            {
+                Check(!GeorgioMilestones.Finish(visit), "guide scene cannot finish without its location choice");
+                line.choices[0].Item3();
+                GuideBooking booking = GeorgioGuide.Read(visit.Threshold);
+                Check(booking.Status == 1 && booking.RegionId == (visit.Threshold == 40 ? "vehicles" : "electronics"),
+                    "native choice reserves the matching tier and chosen area");
+                line.choices[1].Item3();
+                Check(GeorgioGuide.Read(visit.Threshold).RegionId == booking.RegionId,
+                    "second choice callback cannot replace or duplicate the first reservation");
+                Check(GeorgioGuide.Read().RegionId == "water" && GeorgioGuide.Read().Status == 1,
+                    "later tiers preserve an unused 20-point reservation");
+                Check(!line.IsChoiceEnabledAt(0) && !line.IsChoiceEnabledAt(1), "claimed tier disables both choices");
+            }
+            else
+            {
+                Check(line.choices[0].Item3 == null && GeorgioGuide.Read(80).Status == 0 && GeorgioGuide.Read(100).Status == 0,
+                    "80/100 acknowledgement cannot grant guide help");
+            }
             if (visit.Threshold != 100)
             {
                 GeorgioMilestones.Arrived(client);
@@ -302,6 +336,70 @@ internal static class GeorgioGuideTests
         Check(tokens == 1, "disabled arrival cannot give a token");
         Core.Enabled = true;
         today = 5; points = 20; run = "a"; saves = 0;
+    }
+
+    private static void LegacyGuideRules()
+    {
+        run = "legacy-story"; today = 30; points = 100;
+        ModHelper.SetModData(Core.Id, GeorgioGuide.BookingKey, "scrap:3:20");
+        foreach (MilestoneVisit visit in MilestoneVisits.All) WriteBool(Core.Id, visit.ReceiptKey, true);
+        var manager = new StoreClientManager();
+        foreach (int tier in new[] { 40, 60 })
+        {
+            GeorgioMilestones.Queue(manager);
+            StoreClient visitor = manager.GetClientStack()[0];
+            Check(visitor.identifier == MilestoneVisits.All[tier == 40 ? 0 : 1].ClientId,
+                "legacy completed story without a reward receipt catches up in order");
+            manager.GetClientStack().RemoveAt(0);
+            Dialogue line = visitor.mainDialogue;
+            while (line.nextDialogue != null) line = line.nextDialogue;
+            Check(line.choices.Count == 2, "legacy story replay offers the missing guide choice");
+            line.choices[1].Item3(); line.choices[1].Item2.nextDialogue.endAction();
+            Check(GeorgioGuide.Read(tier).RegionId == (tier == 40 ? "med" : "weapons"),
+                "both alternative destinations can receive the guide reward");
+            ++today;
+        }
+        GeorgioMilestones.Queue(manager);
+        Check(manager.GetClientStack().Count == 0 && GeorgioGuide.Read(80).Status == 0 && GeorgioGuide.Read(100).Status == 0,
+            "legacy 80/100 stories are not replayed or given new help");
+        Region med = Array.Find(Region.All, r => r.Id == "med"), weapons = Array.Find(Region.All, r => r.Id == "weapons");
+        Check(GeorgioGuide.Summary().Contains(med.Name) && GeorgioGuide.Summary().Contains(weapons.Name),
+            "map summary includes independent pending reservations");
+        Check(GeorgioGuide.Badge(med).Length > 0 && GeorgioGuide.Details(weapons).Length > 0,
+            "later tiers use the existing map badges and effect descriptions");
+        GuideBooking before = GeorgioGuide.Read(40);
+        var search = new Harmony(Owner + ".search");
+        Region selectedBefore = Picker.ChosenRegion;
+        try
+        {
+            Prefix(search, typeof(GeorgioGuide), "get_Here", "AllowedSearch");
+            Prefix(search, typeof(ScavHelper), "CanScavenge", "AllowedSearch");
+            AccessTools.Property(typeof(Picker), "ChosenRegion").SetValue(null, med, null);
+            GuideBooking started = GeorgioGuide.BeginSearch();
+            Check(started != null && started.Tier == 40 && GeorgioGuide.ForRegion(med).Status == 2
+                && GeorgioGuide.Read(60).Status == 1, "real search hook starts only the selected tier");
+            Check(GeorgioGuide.BeginSearch() == null, "subsequent searches do not restart the guide visit");
+            GeorgioGuide.CancelSearch(started);
+            Check(GeorgioGuide.Read(40).Status == 1 && GeorgioGuide.Read().Status == 3,
+                "cancelled search restores its own tier without rearming the old 20-point gift");
+            GeorgioGuide.BeginSearch();
+        }
+        finally
+        {
+            AccessTools.Property(typeof(Picker), "ChosenRegion").SetValue(null, selectedBefore, null);
+            search.UnpatchAll(Owner + ".search");
+        }
+        GeorgioGuide.Leave();
+        Check(GeorgioGuide.Read(40).Status == 3 && GeorgioGuide.Read(60).Status == 1
+            && GeorgioGuide.Badge(med) == "" && GeorgioGuide.Badge(weapons).Length > 0,
+            "leaving consumes only started help and updates each region badge");
+        Check(!GeorgioGuide.Accept("med", 40) && !GeorgioGuide.Accept("weapons", 80)
+            && !GeorgioGuide.Accept("electronics", 100) && !GeorgioGuide.Accept("weapons", 40),
+            "used tiers, unsupported tiers and wrong destinations cannot grant rewards");
+        run = "independent-save";
+        Check(GeorgioGuide.Read(40).Status == 0 && GeorgioGuide.Read(60).Status == 0 && GeorgioGuide.Summary() == "",
+            "new save does not inherit other runs' guide help");
+        run = "a"; today = 5; points = 20; saves = 0;
     }
 
     private static void QueueRules()
@@ -407,6 +505,7 @@ internal static class GeorgioGuideTests
     private static bool Ignore() { return false; }
     private static bool HasStore(ref bool __result) { __result = hasStore; return false; }
     private static bool Today(ref int __result) { __result = today; return false; }
+    private static bool AllowedSearch(ref bool __result) { __result = true; return false; }
     private static bool Points(ref int __result) { __result = points; return false; }
     private static bool Save() { ++saves; return false; }
     private static string ReadData(string mod, string key, string fallback)

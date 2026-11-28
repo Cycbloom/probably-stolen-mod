@@ -22,7 +22,10 @@ namespace DumpingGroundMap
             }
         }
         private static bool Done(MilestoneVisit visit)
-        { return ModHelper.GetModDataBool(Core.Id, visit.ReceiptKey, false); }
+        {
+            return ModHelper.GetModDataBool(Core.Id, visit.ReceiptKey, false)
+                && (!visit.HasGuide || GeorgioGuide.Read(visit.Threshold).Status != 0);
+        }
         private static bool Pending(StoreClient client)
         {
             if (client == null) return false;
@@ -65,16 +68,27 @@ namespace DumpingGroundMap
         internal static StoreClient CreateClient(MilestoneVisit visit)
         {
             StoreClient client = GeorgioGuide.CreateVisitor(visit.ClientId);
+            bool tokenOwned = ScavengerMilestones.TokenGiven;
             Dialogue line = client.mainDialogue;
             for (int i = 1; i <= 4; ++i)
             {
-                line.SetText(client.displayName, visit.Text(i, client.displayName, ScavengerMilestones.TokenGiven));
+                line.SetText(client.displayName, visit.Text(i, client.displayName, tokenOwned));
                 if (i < 4) line = line.NextDialogue();
             }
-            Dialogue ack = new Dialogue().SetText("PLAYER", Copy.Get("visit_ack"));
-            ack.NextDialogue().SetText(client.displayName, Copy.Get("visit_goodbye", client.displayName))
-                .SetEndAction(() => { Finish(visit); GeorgioGuide.Dismiss(); });
-            line.AddChoice(DirectoryMaster.Item("junk", true), "no choice", "", ack, null, null);
+            if (visit.HasGuide && GeorgioGuide.Read(visit.Threshold).Status == 0)
+            {
+                string[] destinations = visit.Threshold == 40 ? new[] { "vehicles", "med" }
+                    : new[] { "electronics", "weapons" };
+                foreach (string regionId in destinations)
+                    GeorgioGuide.AddChoice(line, client.displayName, regionId, visit.Threshold, () => Finish(visit));
+            }
+            else
+            {
+                Dialogue ack = new Dialogue().SetText("PLAYER", visit.Acknowledgement(tokenOwned));
+                ack.NextDialogue().SetText(client.displayName, visit.Goodbye(client.displayName))
+                    .SetEndAction(() => { Finish(visit); GeorgioGuide.Dismiss(); });
+                line.AddChoice(DirectoryMaster.Item("junk", true), "no choice", "", ack, null, null);
+            }
             client.CompleteClientCreation(false);
             return client;
         }
@@ -92,6 +106,7 @@ namespace DumpingGroundMap
         {
             if (!Core.Enabled || !PlayerStore.HasInstance || visit == null) return false;
             if (Done(visit)) return true;
+            if (visit.HasGuide && GeorgioGuide.Read(visit.Threshold).Status == 0) return false;
             if (visit.Threshold == 100 && (!ModHelper.GetModDataBool(Core.Id, TokenVisitArrivedKey, false)
                 || !HandOverToken())) return false;
             ModHelper.SetModDataBool(Core.Id, visit.ReceiptKey, true);

@@ -115,12 +115,21 @@ internal sealed class LocalizationTests : IDisposable
             foreach (PerkDefinition item in PerkCatalog.All)
                 Check(item.Name.Length > 0 && item.Description.Length > 0, "perk text resolves");
             foreach (MilestoneVisit visit in MilestoneVisits.All)
+            {
+                Check(visit.Acknowledgement(false).Length > 0 && visit.Acknowledgement(true).Length > 0
+                    && visit.Goodbye("GEORGIO").Length > 0, "tier-specific acknowledgements and goodbyes resolve in every locale");
+                if (visit.HasGuide)
+                    Check(Copy.Get("visit_" + visit.Threshold + "_accept", "GEORGIO").Contains("GEORGIO"),
+                        "guide acceptance uses native localized actor name");
                 for (int line = 1; line <= 4; ++line)
                 {
                     string text = visit.Text(line, "GEORGIO", false);
                     Check(text.Length > 0 && !text.Contains("{0}"), "milestone dialogue resolves in every locale");
                     Check(visit.Text(line, "GEORGIO", true).Length > 0, "legacy token dialogue resolves in every locale");
                 }
+            }
+            foreach (string id in new[] { "scrap", "water", "vehicles", "med", "electronics", "weapons" })
+                Check(Copy.Get("guide_choose_" + id).Length > 0, "all six destination choices resolve in every locale");
             bool enabled = Core.Enabled;
             Core.Enabled = true;
             try
