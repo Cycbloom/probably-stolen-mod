@@ -546,6 +546,9 @@ namespace DumpingGroundMap
                 new MinorBox("refuse", "li_eat_snackbar", 17f),
                 new MinorBox("refuse", "cup_noodle", 20f),
                 new MinorBox("refuse", "galaxy_blend", 25f),
+                new MinorBox("refuse", "toothpaste", 15f),
+                new MinorBox("refuse", "caffeine_pill", 10f),
+                new MinorBox("refuse", "shampoo", 30f),
 
                 // 拆解堆：成批原料。
                 new MinorBox("scrap", "scrap_metal", 10f),
@@ -556,6 +559,7 @@ namespace DumpingGroundMap
                 new MinorBox("scrap", "common_electronic", 33f),
 
                 // 医疗废弃点：绷带 / 药 / 消毒 / 血袋 / 通用医疗
+                new MinorBox("med", "bandage_item", 8f),
                 new MinorBox("med", "hemostatic_bandage_item", 16f),
                 new MinorBox("med", "phagimycin_pill", 25f),
                 new MinorBox("med", "rubbing_alcohol", 35f),
