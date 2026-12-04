@@ -34,22 +34,22 @@ internal static class ScavengingCompatibilityTests
         int allowed = 2;
         Func<string, string, int, object> createPack = delegate(string output, string item, int size)
         {
-            Check(output == "artisan_workshop_printer_plastic_pack" && item == "printer_plastic",
+            Check(output == "artisan_workshop_" + item + "_pack",
                 "use the Artisan container for the actual reward item");
             sizes.Add(size);
             return allowed-- > 0 ? pack : null;
         };
 
-        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 8, createPack) == 8
-            && rewards.Count == 2 && sizes.Count == 2 && sizes[0] == 6 && sizes[1] == 2,
-            "split at recipe capacity while preserving the full reward");
+        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 9, createPack) == 9
+            && rewards.Count == 2 && sizes.Count == 2 && sizes[0] == 6 && sizes[1] == 3,
+            "a remainder at half capacity makes a second pack");
 
         rewards.Clear();
         sizes.Clear();
         allowed = 1;
-        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 8, createPack) == 6
+        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 9, createPack) == 6
             && rewards.Count == 1 && sizes.Count == 2,
-            "a failed second pack leaves two loose items to award");
+            "a failed second pack leaves three loose items to award");
 
         rewards.Clear();
         sizes.Clear();
@@ -59,14 +59,25 @@ internal static class ScavengingCompatibilityTests
 
         sizes.Clear();
         allowed = 1;
-        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 7, createPack) == 6
+        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 8, createPack) == 6
             && rewards.Count == 1 && sizes.Count == 1 && sizes[0] == 6,
-            "one item past the recipe capacity remains loose");
+            "two printer plastics past the recipe capacity remain loose");
 
         sizes.Clear();
-        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 1, createPack) == 0
+        allowed = 2;
+        Check(ArtisanRewardPacks.AddPacks(rewards, "scrap_metal", 3, createPack) == 0
+            && ArtisanRewardPacks.AddPacks(rewards, "scrap_metal", 4, createPack) == 4
+            && sizes.Count == 1 && sizes[0] == 4, "an eight-item recipe starts at four");
+
+        sizes.Clear();
+        Check(ArtisanRewardPacks.AddPacks(rewards, "energy_drink", 4, createPack) == 0
+            && ArtisanRewardPacks.AddPacks(rewards, "energy_drink", 5, createPack) == 5
+            && sizes.Count == 1 && sizes[0] == 5, "an odd recipe capacity rounds the halfway mark up");
+
+        sizes.Clear();
+        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 2, createPack) == 0
             && ArtisanRewardPacks.AddPacks(rewards, "water_filter", 4, createPack) == 0
-            && sizes.Count == 0, "single items and consuming recipes stay loose");
+            && sizes.Count == 0, "below-half batches and consuming recipes stay loose");
     }
 
     /// <summary>

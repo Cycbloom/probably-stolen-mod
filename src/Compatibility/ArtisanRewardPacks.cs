@@ -55,9 +55,10 @@ namespace DumpingGroundMap
             Func<string, string, int, T> createPack) where T : class
         {
             PackRecipe recipe;
-            if (count < 2 || !Recipes.TryGetValue(itemId, out recipe)) return 0;
+            if (!Recipes.TryGetValue(itemId, out recipe)) return 0;
+            int minimum = (recipe.Capacity + 1) / 2;
             int packed = 0;
-            while (count - packed >= 2)
+            while (count - packed >= minimum)
             {
                 int size = Math.Min(recipe.Capacity, count - packed);
                 T pack = createPack(recipe.OutputId, itemId, size);
