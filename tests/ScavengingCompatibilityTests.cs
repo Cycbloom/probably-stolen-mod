@@ -12,7 +12,6 @@ internal static class ScavengingCompatibilityTests
     private static bool cancel;
     private static List<LootEntry> captured;
     private const string Owner = "test.dumping-ground.compatibility";
-
     internal static int Run()
     {
         ProjectionRules();
@@ -20,9 +19,54 @@ internal static class ScavengingCompatibilityTests
         ScopeRules();
         FurnaceLayout();
         StoppedPartnerRules();
+        ArtisanRewardPackRules();
         foreach (bool partnerFirst in new[] { true, false }) PatchRules(partnerFirst);
-        Console.WriteLine("PASS: " + checks + " scavenging compatibility checks (regional snapshots, extra-draw filter, native hooks, both load orders)");
+        Console.WriteLine("PASS: " + checks + " scavenging compatibility checks (regional snapshots, reward packs, native hooks, both load orders)");
         return checks;
+    }
+
+    private static void ArtisanRewardPackRules()
+    {
+        // Unity inventory placement is isolated from the batch calculation.
+        var rewards = new List<object>();
+        var sizes = new List<int>();
+        var pack = new object();
+        int allowed = 2;
+        Func<string, string, int, object> createPack = delegate(string output, string item, int size)
+        {
+            Check(output == "artisan_workshop_printer_plastic_pack" && item == "printer_plastic",
+                "use the Artisan container for the actual reward item");
+            sizes.Add(size);
+            return allowed-- > 0 ? pack : null;
+        };
+
+        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 8, createPack) == 8
+            && rewards.Count == 2 && sizes.Count == 2 && sizes[0] == 6 && sizes[1] == 2,
+            "split at recipe capacity while preserving the full reward");
+
+        rewards.Clear();
+        sizes.Clear();
+        allowed = 1;
+        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 8, createPack) == 6
+            && rewards.Count == 1 && sizes.Count == 2,
+            "a failed second pack leaves two loose items to award");
+
+        rewards.Clear();
+        sizes.Clear();
+        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 5, createPack) == 0
+            && rewards.Count == 0 && sizes.Count == 1,
+            "a missing or unfillable first pack leaves the entire batch to award loose");
+
+        sizes.Clear();
+        allowed = 1;
+        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 7, createPack) == 6
+            && rewards.Count == 1 && sizes.Count == 1 && sizes[0] == 6,
+            "one item past the recipe capacity remains loose");
+
+        sizes.Clear();
+        Check(ArtisanRewardPacks.AddPacks(rewards, "printer_plastic", 1, createPack) == 0
+            && ArtisanRewardPacks.AddPacks(rewards, "water_filter", 4, createPack) == 0
+            && sizes.Count == 0, "single items and consuming recipes stay loose");
     }
 
     /// <summary>

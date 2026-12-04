@@ -383,6 +383,7 @@ namespace DumpingGroundMap
             if (groups == null || groups.Length == 0) return 0;
 
             int spawned = 0;
+            var packable = ArtisanRewardPacks.IsAvailable() ? new Dictionary<string, int>() : null;
             for (int g = 0; g < groups.Length; ++g)
             {
                 RewardGroup group = groups[g];
@@ -391,9 +392,29 @@ namespace DumpingGroundMap
                 for (int i = 0; i < count; ++i)
                 {
                     string id = group.Ids[UnityEngine.Random.Range(0, group.Ids.Length)];
-                    if (Spawn(items, id)) ++spawned;
+                    if (packable != null && ArtisanRewardPacks.CanPack(id))
+                    {
+                        int quantity;
+                        packable.TryGetValue(id, out quantity);
+                        packable[id] = quantity + 1;
+                    }
+                    else if (Spawn(items, id)) ++spawned;
                 }
             }
+            if (packable != null)
+                foreach (var batch in packable)
+                    spawned += SpawnBatch(items, batch.Key, batch.Value, true);
+            return spawned;
+        }
+
+        private static int SpawnBatch(List<GameItem> items, string id, int count, bool allowPacking)
+        {
+            int packed = allowPacking
+                ? ArtisanRewardPacks.AddPacks(items, id, count, ArtisanRewardPacks.CreateFilledPack)
+                : 0;
+            int spawned = packed;
+            for (int i = packed; i < count; ++i)
+                if (Spawn(items, id)) ++spawned;
             return spawned;
         }
 
@@ -452,28 +473,8 @@ namespace DumpingGroundMap
 
             int crateValue;
             int count = MinorCount(box, out crateValue);
-            int spawned = 0;
-            for (int i = 0; i < count; ++i)
-            {
-                try
-                {
-                    GameItem item = LootFactory.Create(box.ItemId);
-                    if (item != null)
-                    {
-                        items.Add(item);
-                        ++spawned;
-                    }
-                    else
-                    {
-                        ModLogger.Warning("stash: minor spawn failed " + box.ItemId);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ModLogger.Warning("stash: minor spawn failed "
-                        + box.ItemId + ": " + ex.Message);
-                }
-            }
+            int spawned = SpawnBatch(items, box.ItemId, count,
+                count >= 2 && ArtisanRewardPacks.CanPack(box.ItemId) && ArtisanRewardPacks.IsAvailable());
 
             if (spawned > 0) NotifyMinor(box, region.Id);
             ModLogger.Info("stash: minor region=" + region.Id
