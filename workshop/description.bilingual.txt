@@ -1,6 +1,6 @@
 [h1]垃圾场拓展：分区拾荒与声望成长[/h1]
 
-[b]1.0.12 更新：多语言支持与界面优化[/b] 支持 11 种语言，改善长文本按钮的显示。感谢 Senpai 提供西班牙语翻译。
+[b]1.0.13 更新[/b] 兼容匠作工坊：打包机。
 
 把垃圾场变成可以按需求探索的地方。在八个特色区域中选择目的地，寻找材料、工具、食品、药品、电子零件或水处理用品，并通过拾荒积累声望。
 
@@ -52,6 +52,7 @@
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832421605]更好的拾荒 Better Scavenging[/url]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829053332]声望增加显示 Reputation Pop[/url]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611]店铺便捷升级：背包挂钩/桌面工具箱/NPC鉴别[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844812991]匠作工坊：打包机[/url]
 [/list]
 拾荒拓展联动：技能加抽沿用当前区域；慧眼识珠按对应物资类别扩展候选。经验、技能追加物品与声望结算顺序已适配，背包与焚化炉沿用原生界面入口。仅在开启地面扩展、且地面由本模组扩展时预留炉体空间。告示板未单列第三方技能效果。
 以上模组均为可选安装，本模组可独立使用。
@@ -93,7 +94,7 @@
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.12 Update: More Languages & UI Improvements[/b] Includes 11 languages and improved button layouts for longer text. Thanks to Senpai for contributing the Spanish translation.
+[b]1.0.13 Update[/b] Compatible with Artisan Workshop: Packing Machine.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
@@ -144,6 +145,7 @@ Compatible with the following mods:
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832421605]Better Scavenging[/url]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829053332]Reputation Pop[/url]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611]Shop Convenience Upgrades: Backpack Hooks / Desktop Toolbox / NPC Appraisal[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844812991]Artisan Workshop: Packing Machine[/url]
 [/list]
 Scavenging Expansion: bonus draws use the selected region, Insight expands matching supply categories, and native XP/reputation ordering is preserved. Backpack and furnace features keep their original UI. Furnace space is reserved only with Ground expansion enabled. Third-party skill effects are not itemized on the notice board.
 These mods are optional; this mod can also be used on its own.

@@ -1,6 +1,6 @@
 垃圾场拓展 / Scrapyard Expansion
 作者 / Author: Cycbloom
-版本 / Version: 1.0.12
+版本 / Version: 1.0.13
 清单目标游戏版本 / Manifest target game version: 1.0.0 (covers 1.0 revisions)
 
 订阅安装：等待Steam下载，在游戏模组菜单启用并重启。
@@ -20,6 +20,7 @@ Localization 目录中的全部 11 种语言 CSV 与 LootTables/regions.json 必
 无强制前置；使用原生加载器，无需MelonLoader。「更好的拾荒」为可选联动。
 兼容「店铺便捷升级：背包挂钩/桌面工具箱/NPC鉴别」：https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611
 兼容「拾荒拓展 / Scavenging Expansion」：https://steamcommunity.com/sharedfiles/filedetails/?id=3832768562
+兼容「匠作工坊：打包机」（可选）：https://steamcommunity.com/sharedfiles/filedetails/?id=3844812991
 技能加抽沿用当前区域；慧眼识珠在对应物资类别扩展候选，经验与追加物品结算接入原生流程。背包、焚化炉和暂存区沿用对方界面；仅在开启地面扩展且由本模组扩展地面时预留焚化炉空间。告示板不单列第三方技能效果。
 修改拾荒掉落、经济与声望，进度写入当前存档。卸载不会回滚已获得物品或金钱。
 当前游戏 1.0.0.x 已用于本地试玩；0.46D 仅为历史声明，不代表本次在旧分支重新测试。全部模组组合及最新工坊下载内容需另行验证。
@@ -32,6 +33,7 @@ Languages: 简体中文, English, Español, Deutsch, Français, Italiano, 日本
 Ground expansion is off by default, including upgrades. Enable it in the Ground settings if wanted, then apply and restart. Disabling leaves Ground size and position to the game or other mods; regional scavenging and reputation remain available.
 With Container Window Scale's Ground scaling enabled, that mod controls position and scale; this mod only optionally adds cells and does not realign the window.
 Compatible with Scavenging Expansion: regional skill draws, native XP accounting and category-specific Insight candidates. Third-party skill effects are not separately itemized on the notice board.
+Compatible with Artisan Workshop: Packing Machine (optional): https://steamcommunity.com/sharedfiles/filedetails/?id=3844812991
 Choose the dump at night, then select a scavenging area. Scavenger is an optional new-game start.
 Areas unlock at 0/20/40/60 reputation; valuables at 80; supply crates/keycards and outing at 100.
 Changes scavenging balance and stores progression in saves. Disabling does not undo existing gains.

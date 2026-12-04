@@ -4,7 +4,7 @@
   "title": "垃圾场拓展：分区拾荒与声望成长 / Scrapyard Expansion",
   "author": "Cycbloom",
   "visibility": 2,
-  "changeNote": "1.0.12：多语言支持与界面优化\n• 支持 11 种语言，补齐并修订本地化文本。\n• 优化长文本按钮显示，改善不同语言下的界面布局。\n• 补充 0.46D 历史版本标记，继续支持当前 1.0.0.x。\n• 感谢 Senpai 提供西班牙语翻译。\n\n1.0.12: More Languages & UI Improvements\n• Includes 11 languages with added and revised localization.\n• Improved long-text buttons and UI layouts across languages.\n• Added the historical 0.46D version marker; current 1.0.0.x support continues.\n• Thanks to Senpai for contributing the Spanish translation.\n\n简体中文 / English / Español / Deutsch / Français / Italiano / 日本語 / 한국어 / Polski / Português (Brasil) / Русский",
+  "changeNote": "1.0.13：兼容匠作工坊：打包机。\n\n1.0.13: Compatible with Artisan Workshop: Packing Machine.",
   "tags": [
     "Mod",
     "Gameplay",
