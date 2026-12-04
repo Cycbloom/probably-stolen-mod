@@ -96,12 +96,12 @@ namespace DumpingGroundMap
                 "stash_gate_news_body",
                 "stash_gate_display"),
 
-            // 拆解堆：整垛原材料为主，少量拆卸工具；贵重加工材料单独抽取。
+            // 拆解堆：整垛原材料、回收元件与少量拆卸工具；贵重加工材料单独抽取。
             new StashTemplate("scrap",
                 new[]
                 {
                     new RewardGroup(5, 7, "scrap_metal", "printer_plastic", "nuts_metal",
-                        "metal_ingot", "kotton_fabric"),
+                        "metal_ingot", "kotton_fabric", "common_electronic"),
                     new RewardGroup(1, 2, "screwdriver", "wire_cutter", "welder", "crowbar")
                 },
                 new[] { "printer_chip_combat_machete", "printer_chip_gun_part", "advanced_flux_agent" },
@@ -166,7 +166,7 @@ namespace DumpingGroundMap
                     new RewardGroup(3, 4, "small_pistol_ammo_nl", "small_pistol_ammo",
                         "heavy_pistol_ammo_nl", "small_pistol_ammo_p", "heavy_pistol_ammo",
                         "lou_etched_round", "heavy_pistol_ammo_p", "rds", "rds_makeshift"),
-                    new RewardGroup(2, 3, "mag_22", "silencer_makeshift", "laser_toy",
+                    new RewardGroup(2, 3, "gun_part", "mag_22", "silencer_makeshift", "laser_toy",
                         "internal_springs_improved", "mag_22_high", "mag_10mm", "short_stock",
                         "mag_22_ext", "grip", "internal_springs", "bipod", "mag_10mm_high",
                         "mag_10mm_ext", "compensator", "laser", "trigger_group", "stock",

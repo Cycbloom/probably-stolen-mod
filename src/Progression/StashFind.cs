@@ -535,6 +535,7 @@ namespace DumpingGroundMap
                 new MinorBox("gate", "bandage_item", 8f),
                 new MinorBox("gate", "printer_plastic", 12f),
                 new MinorBox("gate", "screwdriver", 25f),
+                new MinorBox("gate", "shampoo", 30f),
 
                 // 生活废料带：食品 / 饮品 / 零食 / 纸品 / 医疗
                 new MinorBox("refuse", "processed_meat", 25f),
@@ -543,6 +544,8 @@ namespace DumpingGroundMap
                 new MinorBox("refuse", "toilet_paper", 25f),
                 new MinorBox("refuse", "paper_towel", 35f),
                 new MinorBox("refuse", "li_eat_snackbar", 17f),
+                new MinorBox("refuse", "cup_noodle", 20f),
+                new MinorBox("refuse", "galaxy_blend", 25f),
 
                 // 拆解堆：成批原料。
                 new MinorBox("scrap", "scrap_metal", 10f),
@@ -550,6 +553,7 @@ namespace DumpingGroundMap
                 new MinorBox("scrap", "nuts_metal", 14f),
                 new MinorBox("scrap", "metal_ingot", 50f),
                 new MinorBox("scrap", "kotton_fabric", 65f),
+                new MinorBox("scrap", "common_electronic", 33f),
 
                 // 医疗废弃点：绷带 / 药 / 消毒 / 血袋 / 通用医疗
                 new MinorBox("med", "hemostatic_bandage_item", 16f),
@@ -557,6 +561,8 @@ namespace DumpingGroundMap
                 new MinorBox("med", "rubbing_alcohol", 35f),
                 new MinorBox("med", "blood_bag", 33f),
                 new MinorBox("med", "common_medical", 40f),
+                new MinorBox("med", "topical_bandage_item", 16f),
+                new MinorBox("med", "smelling_salt", 15f),
 
                 // 废武器堆：弹药 / 弹匣 / 近战 / 枪械
                 new MinorBox("weapons", "small_pistol_ammo", 20f),
@@ -565,6 +571,7 @@ namespace DumpingGroundMap
                 new MinorBox("weapons", "box_cutter", 28f),
                 new MinorBox("weapons", "kitchen_knife", 45f),
                 new MinorBox("weapons", "printed_gun", 40f),
+                new MinorBox("weapons", "gun_part", 25f),
 
                 // 电子垃圾坡：电子件 / 元件 / 模组 / 工具
                 new MinorBox("electronics", "common_electronic", 33f),
@@ -580,6 +587,7 @@ namespace DumpingGroundMap
                 new MinorBox("vehicles", "box_cutter", 28f),
                 new MinorBox("vehicles", "turbo_booster", 35f),
                 new MinorBox("vehicles", "crowbar", 75f),
+                new MinorBox("vehicles", "nuts_metal", 14f),
 
                 // 废泵站：批量奖励只给净水设备和耗材，不给瓶、桶或饮水包。
                 new MinorBox("water", "hydroreed_filter", 20f),

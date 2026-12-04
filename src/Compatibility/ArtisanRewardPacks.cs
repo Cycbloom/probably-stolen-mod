@@ -20,18 +20,22 @@ namespace DumpingGroundMap
             { "common_electronic", new PackRecipe("common_electronic_pack", 8) },
             { "metal_ingot", new PackRecipe("metal_ingot_pack", 8) },
             { "processed_meat", new PackRecipe("processed_meat_pack", 6) },
+            { "cup_noodle", new PackRecipe("cup_noodle_pack", 6) },
+            { "galaxy_blend", new PackRecipe("galaxy_blend_pack", 6) },
             { "energy_drink", new PackRecipe("energy_drink_pack", 9) },
             { "beis_icecream", new PackRecipe("beis_icecream_pack", 4) },
             { "toilet_paper", new PackRecipe("toilet_paper_pack_v2", 6) },
             { "paper_towel", new PackRecipe("paper_towel_pack", 6) },
             { "li_eat_snackbar", new PackRecipe("li_eat_snackbar_pack", 6) },
             { "toothpaste", new PackRecipe("toothpaste_pack", 9) },
+            { "shampoo", new PackRecipe("shampoo_pack", 6) },
             { "caffeine_pill", new PackRecipe("caffeine_pack_v2", 8) },
             { "bandage_item", new PackRecipe("bandage_item_pack", 9) },
             { "hemostatic_bandage_item", new PackRecipe("hemostatic_bandage_item_pack", 9) },
             { "topical_bandage_item", new PackRecipe("topical_bandage_item_pack", 9) },
             { "blood_bag", new PackRecipe("blood_bag_pack", 5) },
             { "phagimycin_pill", new PackRecipe("phagimycin_pill_pack", 8) },
+            { "smelling_salt", new PackRecipe("smelling_salt_pack", 8) },
             { "salve", new PackRecipe("salve_pack", 6) }
         };
 
