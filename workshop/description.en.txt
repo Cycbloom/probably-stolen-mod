@@ -1,6 +1,6 @@
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.13 Update[/b] Compatible with Artisan Workshop: Packing Machine.
+[b]1.0.14 Update[/b] Scavenger reputation is capped at 200. Existing saves above 200 are adjusted on load. Unlocked areas and claimed rewards are kept.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 

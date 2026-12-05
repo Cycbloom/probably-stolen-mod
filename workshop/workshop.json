@@ -4,7 +4,7 @@
   "title": "垃圾场拓展：分区拾荒与声望成长 / Scrapyard Expansion",
   "author": "Cycbloom",
   "visibility": 2,
-  "changeNote": "1.0.13：兼容匠作工坊：打包机。\n\n1.0.13: Compatible with Artisan Workshop: Packing Machine.",
+  "changeNote": "1.0.14：拾荒声望上限为 200 点。旧档超过 200 点时，读档后按 200 点计算，已解锁区域和已领取奖励保留。\n\n1.0.14: Scavenger reputation is capped at 200. Existing saves above 200 are adjusted on load. Unlocked areas and claimed rewards are kept.",
   "tags": [
     "Mod",
     "Gameplay",
