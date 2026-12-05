@@ -10,6 +10,7 @@ internal static class NuclearWasteTests
     private const string Owner = "test.dumping-ground.nuclear-waste";
     private static int checks, notices, notes, audio;
     private static bool hasStore = true, failWrite;
+    private static int valuePerPoint = 100;
     private static string run = "a";
     private static DifficultyRules rules;
     private static readonly Dictionary<string, int> data = new Dictionary<string, int>();
@@ -31,6 +32,7 @@ internal static class NuclearWasteTests
             Prefix(harmony, typeof(Reputation), "ApplyPendingDebugPoints", "Ignore");
             Prefix(harmony, typeof(Reputation), "ReadGainMultiplier", "GainMultiplier");
             Prefix(harmony, typeof(Reputation), "get_HasStore", "HasStore");
+            Prefix(harmony, typeof(Tuning), "get_ReputationValuePerPoint", "ReputationCost");
             Prefix(harmony, typeof(PlayerStore), "get_HasInstance", "HasStore");
             Body(harmony, typeof(ModHelper), "SetModDataInt", "WriteInt");
             Body(harmony, typeof(ModHelper), "SetModDataBool", "WriteBool");
@@ -129,7 +131,8 @@ internal static class NuclearWasteTests
             Core.Enabled = true; hasStore = false;
             Check(Reputation.Remove(100) == 0, "no loaded save cannot initialize a PlayerStore for a penalty");
             ReputationLimitRules();
-            Console.WriteLine("PASS: " + checks + " nuclear-waste and reputation checks (difficulty, disposal, notes, saved area protection and cap)");
+            ReputationRateRules();
+            Console.WriteLine("PASS: " + checks + " nuclear-waste and reputation checks (difficulty, disposal, cap and configurable gain)");
             return checks;
         }
         finally
@@ -137,6 +140,26 @@ internal static class NuclearWasteTests
             harmony.UnpatchAll(Owner); Core.Enabled = enabled;
             foreach (var pair in backup) pair.Key.SetValue(null, pair.Value);
         }
+    }
+
+    private static void ReputationRateRules()
+    {
+        Load("custom-reputation-rate", 1000);
+        rules.reputationGainMultiplier = 1f;
+        Check(Reputation.Add(100) == 100 && Reputation.TotalValue == 1100,
+            "the default rate preserves a point for each 100 credits on normal difficulty");
+        valuePerPoint = 250;
+        Check(Reputation.Add(250) == 100 && Reputation.TotalValue == 1200,
+            "changing the cost affects future gain without recomputing existing points");
+        rules.reputationGainMultiplier = 0.5f;
+        Check(Reputation.Add(250) == 50 && Reputation.TotalValue == 1250,
+            "the configured cost preserves the game's difficulty multiplier");
+        valuePerPoint = 50;
+        Check(Reputation.Add(250) == 250 && Reputation.TotalValue == 1500,
+            "reducing the cost makes future reputation gain faster");
+        Check(Reputation.Remove(100) == 200 && Reputation.TotalValue == 1300,
+            "the required value for earnings does not change waste penalties");
+        valuePerPoint = 100;
     }
 
     private static void ReputationLimitRules()
@@ -197,6 +220,7 @@ internal static class NuclearWasteTests
         __result = rules.reputationGainMultiplier;
         return false;
     }
+    private static bool ReputationCost(ref int __result) { __result = valuePerPoint; return false; }
     private static void WriteInt(string mod, string key, int value)
     {
         if (failWrite) throw new InvalidOperationException("test save-data failure");

@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace DumpingGroundMap
 {
     /// <summary>
-    /// 声望。每趟拾荒捡到的东西按当前金币价值累计，每 100 点价值记 1 点声望，上限 200。
+    /// 声望。每趟拾荒捡到的东西按当前金币价值累计，默认每 100 价值记 1 点声望，上限 200。
     /// 难度会乘在「本次新增的累计价值」上：倍率直接读游戏的
     /// Difficulty.Rules.reputationGainMultiplier（原生 Difficulty.Vanilla 里
     /// cozy 1.5 / normal 1 / hard 0.75 / challenge 0.5），因此最高难度
@@ -138,18 +138,17 @@ namespace DumpingGroundMap
             }
         }
 
-        /// <summary>按难度倍率折算本次新增的累计价值；四舍五入到整数价值（远离零）。</summary>
-        private static long ScaleValue(long value, float multiplier, long available)
+        /// <summary>把本次所得折算为既有存档单位（百分之一点声望），再四舍五入。</summary>
+        private static long ScaleValue(long value, float multiplier, int requiredValue, long available)
         {
-            if (multiplier == 1f) return Math.Min(value, available);
-            double scaled = Math.Min(value * (double)multiplier, available);
+            if (multiplier == 1f && requiredValue == ValuePerPoint) return Math.Min(value, available);
+            double scaled = Math.Min(value * (double)multiplier * (ValuePerPoint / (double)requiredValue), available);
             return scaled <= 0d ? 0L : (long)Math.Round(scaled, MidpointRounding.AwayFromZero);
         }
 
         /// <summary>
         /// 把一趟拾荒的总价值折成声望；难度倍率乘在「本次新增的累计价值」上，
-        /// 已累计的旧值不追溯（不会因为换难度/读旧档而重算）。
-        /// 返回实际计入的累计价值（已乘倍率），供飘字与日志使用。
+        /// 当前每点所需价值和难度只影响新增声望。返回实际入账的百分之一点数，供飘字与日志使用。
         /// 不足 100 的部分留在 modData 里继续累计。
         /// </summary>
         internal static long Add(long value)
@@ -173,17 +172,19 @@ namespace DumpingGroundMap
 
             string difficultyId;
             float multiplier = ReadGainMultiplier(out difficultyId);
-            long scaled = ScaleValue(value, multiplier, available);
+            int requiredValue = Tuning.ReputationValuePerPoint;
+            long scaled = ScaleValue(value, multiplier, requiredValue, available);
             if (scaled <= 0L) return 0L;
             int before = RegionPoints;
             long previous = totalValue;
             totalValue = WriteStored(totalValue + scaled);
             long gained = totalValue - previous;
             SoundFeedback.ReputationGained(before, RegionPoints);
-            if (multiplier != 1f)
+            if (multiplier != 1f || requiredValue != Tuning.DefaultReputationValuePerPoint)
             {
                 ModLogger.Info("reputation: difficulty=" + difficultyId
                     + " multiplier=" + multiplier.ToString("0.###", CultureInfo.InvariantCulture)
+                    + " value_per_point=" + requiredValue
                     + " value=" + value + " -> " + gained);
             }
             return gained;

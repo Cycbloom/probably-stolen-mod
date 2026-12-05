@@ -42,6 +42,18 @@ internal static class GroundOptionTests
                 "native toggle uses localized label and safety instructions");
             Check(Tuning.GroundWidth == 19 && Tuning.GroundHeight == 31,
                 "upgrade retains old dimension preferences without enabling expansion");
+            var reputation = (ConfigEntry<int>)config.Get(Tuning.ReputationValuePerPointKey);
+            Check(reputation != null && !reputation.HasRange && !reputation.RequiresRestart
+                && reputation.Default == 100 && Tuning.ReputationValuePerPoint == 100,
+                "missing reputation key defaults to 100 with native exact integer input");
+            reputation.Set(375);
+            Check(Tuning.ReputationValuePerPoint == 375 && reputation.Serialize() == "375",
+                "native Apply can persist an exact custom cost");
+            reputation.Set(0);
+            Check(Tuning.ReputationValuePerPoint == 100 && reputation.Value == 100,
+                "non-positive input falls back to 100");
+            option = Load(null, "250");
+            Check(Tuning.ReputationValuePerPoint == 250, "a custom cost survives reloading the native config");
             option.Set(true);
             Check(Tuning.GroundEnabled, "native Set applies explicit opt-in");
             string serialized = option.Serialize();
@@ -96,13 +108,14 @@ internal static class GroundOptionTests
         }
     }
 
-    private static ConfigEntry<bool> Load(string saved)
+    private static ConfigEntry<bool> Load(string saved, string reputationCost = null)
     {
         config = (ModConfig)Activator.CreateInstance(typeof(ModConfig), BindingFlags.Instance | BindingFlags.Public
             | BindingFlags.NonPublic, null, new object[] { Core.Id }, null);
         var raw = (Dictionary<string, string>)AccessTools.Field(typeof(ModConfig), "rawValues").GetValue(config);
         raw[Tuning.GroundWidthKey] = "19"; raw[Tuning.GroundHeightKey] = "31";
         if (saved != null) raw[Tuning.GroundEnabledKey] = saved;
+        if (reputationCost != null) raw[Tuning.ReputationValuePerPointKey] = reputationCost;
         AccessTools.Field(typeof(Tuning), "initialized").SetValue(null, false);
         AccessTools.Field(typeof(Tuning), "hasLive").SetValue(null, false);
         Tuning.Init();

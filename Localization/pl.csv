@@ -403,3 +403,5 @@ visit_100_goodbye,"Dobrze! Przekażę im. Do zobaczenia na śmietnisku, przyjaci
 georgio_token_note_title,"Kartka dla kogoś z naszych"
 georgio_token_note_author,"Złomiarze ze śmietniska"
 georgio_token_note_body,"Sklepikarzu,\n\nTen żeton jest od nas wszystkich. Teraz jesteś jednym z nas. Jeśli potrzebujesz pomocy, daj znać.\n\nPilnuj go. Nie sprzedaj go razem ze złomem."
+tuning_reputation_value_per_point,"Wartość łupu za punkt reputacji"
+tuning_reputation_value_per_point_tooltip,"Podaj dodatnią liczbę całkowitą. Domyślnie: 100 kredytów. Wyższa wartość spowalnia zdobywanie reputacji podczas zbierania. Mnożnik poziomu trudności nadal obowiązuje. Zmiana dotyczy tylko przyszłych przyrostów."

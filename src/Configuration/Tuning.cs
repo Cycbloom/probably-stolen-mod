@@ -69,6 +69,8 @@ namespace DumpingGroundMap
         internal const bool DefaultForeignVanilla = false;
 
         private const string SectionName = "dgm_settings_section_loot";
+        internal const string ReputationValuePerPointKey = "reputation_value_per_point";
+        internal const int DefaultReputationValuePerPoint = 100;
         private const string IntegrationSection = "dgm_settings_section_integration";
         private const string DebugSection = "dgm_settings_section_debug";
 
@@ -147,6 +149,7 @@ namespace DumpingGroundMap
         private static ConfigEntry<float> foreignPercentEntry;
         private static ConfigEntry<bool> foreignVanillaEntry;
         private static ConfigEntry<string> specialtyEntry;
+        private static ConfigEntry<int> reputationValuePerPointEntry;
         private static ConfigEntry<bool> reputationPopEntry;
         private static ConfigEntry<bool> debugEnabledEntry;
         private static ConfigEntry<bool> perfLogEntry;
@@ -314,6 +317,15 @@ namespace DumpingGroundMap
         }
 
         /// <summary>声望飘字开关；配置项没注册成功时按默认（开）处理。</summary>
+        internal static int ReputationValuePerPoint
+        {
+            get
+            {
+                int value = reputationValuePerPointEntry == null ? DefaultReputationValuePerPoint : reputationValuePerPointEntry.Value;
+                return value > 0 ? value : DefaultReputationValuePerPoint;
+            }
+        }
+
         internal static bool ReputationPopEnabled
         {
             get { return reputationPopEntry == null ? DefaultReputationPop : reputationPopEntry.Value; }
@@ -679,6 +691,15 @@ namespace DumpingGroundMap
                         return Copy.Get("tuning_off_by_default_only_entries_added_by");
                     },
                     false);
+
+                // An unbounded integer entry uses the native text box for exact input.
+                reputationValuePerPointEntry = config.Define(ReputationValuePerPointKey, DefaultReputationValuePerPoint,
+                    SectionName, delegate { return Copy.Get("tuning_reputation_value_per_point"); }, null, null,
+                    delegate { return Copy.Get("tuning_reputation_value_per_point_tooltip"); }, false);
+                reputationValuePerPointEntry.OnChanged += delegate(int value)
+                {
+                    if (value <= 0) reputationValuePerPointEntry.Set(DefaultReputationValuePerPoint);
+                };
 
                 specialtyEntry = config.Define(SpecialtyKey, SpecialtyLabels[DefaultSpecialtyTier],
                     SectionName,

@@ -403,3 +403,5 @@ visit_100_goodbye,"Good! I'll pass that along. See you at the scrapyard, friend!
 georgio_token_note_title,"A Note for One of Us"
 georgio_token_note_author,"The Scrapyard Scavengers"
 georgio_token_note_body,"Shopkeeper,\n\nThis token is from all of us. You’re one of us now. Give us a shout if you need a hand.\n\nKeep it safe. Don’t sell it with the scrap."
+tuning_reputation_value_per_point,"Loot value per reputation point"
+tuning_reputation_value_per_point_tooltip,"Enter a positive whole number. Default: 100 credits. Higher values slow scavenger reputation gain. The game difficulty multiplier still applies. Changes only affect future gains."

@@ -403,3 +403,5 @@ visit_100_goodbye,"よし！そう伝えておく。ゴミ捨て場で会おう�
 georgio_token_note_title,"仲間への書き置き"
 georgio_token_note_author,"ゴミ捨て場の漁り屋たち"
 georgio_token_note_body,"店主へ\n\nこのトークンは、俺たちみんなからだ。お前も仲間だ。困ったときは声をかけろよ。\n\n大事にしろ。鉄くずと一緒に売るなよ。"
+tuning_reputation_value_per_point,"評判1ポイントに必要な拾得品の価値"
+tuning_reputation_value_per_point_tooltip,"正の整数を入力してください。既定値は100クレジットです。値を上げると拾い物で評判が上がる速度が遅くなります。難易度の倍率は引き続き適用されます。変更は今後の獲得分にのみ反映されます。"

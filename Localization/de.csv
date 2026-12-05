@@ -403,3 +403,5 @@ visit_100_goodbye,"Gut! Das richte ich aus. Wir sehen uns auf der Müllhalde, Fr
 georgio_token_note_title,"Eine Notiz für einen von uns"
 georgio_token_note_author,"Die Recycler von der Müllhalde"
 georgio_token_note_body,"Ladenbesitzer,\n\nDieses Symbol kommt von uns allen. Du gehörst jetzt zu uns. Wenn du Hilfe brauchst, sag Bescheid.\n\nBewahr es gut auf. Verkauf es nicht mit dem Schrott."
+tuning_reputation_value_per_point,"Beutewert pro Rufpunkt"
+tuning_reputation_value_per_point_tooltip,"Gib eine positive ganze Zahl ein. Standard: 100 Credits. Höhere Werte verlangsamen den Rufgewinn beim Plündern. Der Schwierigkeitsmultiplikator gilt weiterhin. Die Einstellung wirkt sich nur auf künftigen Rufgewinn aus."
