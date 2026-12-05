@@ -1,6 +1,6 @@
 垃圾场拓展 / Scrapyard Expansion
 作者 / Author: Cycbloom
-版本 / Version: 1.0.14
+版本 / Version: 1.0.15
 清单目标游戏版本 / Manifest target game version: 1.0.0 (covers 1.0 revisions)
 
 订阅安装：等待Steam下载，在游戏模组菜单启用并重启。
@@ -16,6 +16,7 @@ Localization 目录中的全部 11 种语言 CSV 与 LootTables/regions.json 必
 夜间外出选择垃圾场，再选择区域。新档可选「拾荒客」，配标准储藏区（可放容器和机器）；更新不替换旧档开局物品。已有存档无需重开即可使用选区与声望系统。
 开放节点：0入口/生活，20拆解/泵站，40车场/医疗，60电子/武器，80贵重品，100补给箱/钥匙卡及同行服务。
 设置中的单件收益按声望档显示；地点告示牌显示当天实际概率与收益。大小奖单独结算。
+新增「每点拾荒声望所需价值」设置，位于「拾荒掉落」。默认 100 信用点，填 200 可将获取速度减半。游戏难度倍率照常生效，调整只影响之后获得的声望。
 拾荒声望上限为 200 点。旧档超过 200 点时，读档后按 200 点计算，已解锁区域和已领取奖励保留。
 
 无强制前置；使用原生加载器，无需MelonLoader。「更好的拾荒」为可选联动。
@@ -37,6 +38,7 @@ Compatible with Scavenging Expansion: regional skill draws, native XP accounting
 Compatible with Artisan Workshop: Packing Machine (optional): https://steamcommunity.com/sharedfiles/filedetails/?id=3844812991
 Choose the dump at night, then select a scavenging area. Scavenger is an optional new-game start.
 Areas unlock at 0/20/40/60 reputation; valuables at 80; supply crates/keycards and outing at 100.
+Added “Loot value per reputation point” in the Loot section. The default is 100 credits. Enter 200 to halve the gain rate. The difficulty multiplier still applies, and changes affect only future gains.
 Scavenger reputation is capped at 200. Existing saves above 200 are adjusted on load. Unlocked areas and claimed rewards are kept.
 Changes scavenging balance and stores progression in saves. Disabling does not undo existing gains.
 Local playtesting used game 1.0.0.x. The historical 0.46D declaration is not a fresh test of that branch. Other mod combinations and the final Workshop download require separate verification.

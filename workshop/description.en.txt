@@ -1,6 +1,6 @@
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.14 Update[/b] Scavenger reputation is capped at 200. Existing saves above 200 are adjusted on load. Unlocked areas and claimed rewards are kept.
+[b]1.0.15 Update[/b] Added “Loot value per reputation point” in the Loot section. The default is 100 credits. Enter 200 to halve the gain rate. The difficulty multiplier still applies, and changes affect only future gains.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 

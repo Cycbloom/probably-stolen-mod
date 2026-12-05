@@ -1,6 +1,6 @@
 [h1]垃圾场拓展：分区拾荒与声望成长[/h1]
 
-[b]1.0.14 更新[/b] 拾荒声望上限为 200 点。旧档超过 200 点时，读档后按 200 点计算，已解锁区域和已领取奖励保留。
+[b]1.0.15 更新[/b] 新增「每点拾荒声望所需价值」设置，位于「拾荒掉落」。默认 100 信用点，填 200 可将获取速度减半。游戏难度倍率照常生效，调整只影响之后获得的声望。
 
 把垃圾场变成可以按需求探索的地方。在八个特色区域中选择目的地，寻找材料、工具、食品、药品、电子零件或水处理用品，并通过拾荒积累声望。
 
@@ -94,7 +94,7 @@
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.14 Update[/b] Scavenger reputation is capped at 200. Existing saves above 200 are adjusted on load. Unlocked areas and claimed rewards are kept.
+[b]1.0.15 Update[/b] Added “Loot value per reputation point” in the Loot section. The default is 100 credits. Enter 200 to halve the gain rate. The difficulty multiplier still applies, and changes affect only future gains.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
