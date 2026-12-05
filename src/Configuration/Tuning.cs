@@ -80,7 +80,7 @@ namespace DumpingGroundMap
         internal const string DebugEnabledKey = "debug_enabled";
         internal const string DebugPointsKey = "debug_points";
         internal const float DebugPointsMin = 0f;
-        internal const float DebugPointsMax = 200f;
+        internal const float DebugPointsMax = Reputation.MaxPoints;
 
         /// <summary>性能日志。默认关闭；关闭时调用点只有一次布尔判断。</summary>
         private const string PerfSection = "dgm_settings_section_performance";

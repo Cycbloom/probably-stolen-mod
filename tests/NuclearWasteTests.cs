@@ -29,6 +29,8 @@ internal static class NuclearWasteTests
             Prefix(harmony, typeof(Reputation), "StoredValue", "ReadTotal");
             Prefix(harmony, typeof(Reputation), "StoredRegionPeak", "ReadPeak");
             Prefix(harmony, typeof(Reputation), "ApplyPendingDebugPoints", "Ignore");
+            Prefix(harmony, typeof(Reputation), "ReadGainMultiplier", "GainMultiplier");
+            Prefix(harmony, typeof(Reputation), "get_HasStore", "HasStore");
             Prefix(harmony, typeof(PlayerStore), "get_HasInstance", "HasStore");
             Body(harmony, typeof(ModHelper), "SetModDataInt", "WriteInt");
             Body(harmony, typeof(ModHelper), "SetModDataBool", "WriteBool");
@@ -126,7 +128,8 @@ internal static class NuclearWasteTests
             Check(Reputation.Points == 40 && notes == 1, "disabled callbacks do not read game objects, charge or issue notes");
             Core.Enabled = true; hasStore = false;
             Check(Reputation.Remove(100) == 0, "no loaded save cannot initialize a PlayerStore for a penalty");
-            Console.WriteLine("PASS: " + checks + " nuclear-waste checks (native difficulty, disposal deltas, note request, saved area protection and lifecycle)");
+            ReputationLimitRules();
+            Console.WriteLine("PASS: " + checks + " nuclear-waste and reputation checks (difficulty, disposal, notes, saved area protection and cap)");
             return checks;
         }
         finally
@@ -134,6 +137,35 @@ internal static class NuclearWasteTests
             harmony.UnpatchAll(Owner); Core.Enabled = enabled;
             foreach (var pair in backup) pair.Key.SetValue(null, pair.Value);
         }
+    }
+
+    private static void ReputationLimitRules()
+    {
+        hasStore = true;
+        rules = new DifficultyRules { reputationGainMultiplier = 1.5f, reputationLossMultiplier = 2f };
+        Load("legacy-over-cap", 60001);
+        Check(Reputation.Points == 200 && Reputation.ExactPoints == 200f && totals[run] == 20000,
+            "loading reputation above 200 normalizes the stored value for native saving");
+        int beforeAudio = audio;
+        Check(Reputation.Add(1000) == 0 && totals[run] == 20000 && audio == beforeAudio,
+            "searches at the cap cannot add reputation or announce a gain");
+        Check(Reputation.Remove(100) == 200 && Reputation.Points == 198 && Region.All[4].Unlocked,
+            "nuclear-waste loss takes effect immediately and preserves the open region");
+        long gained = Reputation.Add(125);
+        Check(gained == 188 && totals[run] == 19988,
+            "earnings below the cap preserve difficulty scaling and fractional points: gain="
+                + gained + ", total=" + totals[run]);
+        Check(Reputation.Add(long.MaxValue) == 12 && totals[run] == 20000,
+            "a large gain reports exactly the amount that fits");
+        Reputation.ResetSession(); Reputation.Reload();
+        Check(Reputation.Points == 200 && Region.All[4].Unlocked, "the cap and open areas survive a reload");
+        Check(Reputation.SetPoints(250f) == 20000 && Reputation.TotalValue == 20000,
+            "direct point setters honor the same cap");
+
+        run = "legacy-lazy-switch";
+        totals[run] = 60000;
+        Check(Reputation.Remove(100) == 200 && totals[run] == 19800,
+            "a first deduction after a save switch uses the capped total");
     }
 
     private static void Load(string id, long total)
@@ -159,6 +191,12 @@ internal static class NuclearWasteTests
     private static bool StoreKey(ref string __result) { __result = hasStore ? run : null; return false; }
     private static bool ReadTotal(ref long __result) { __result = totals[run]; return false; }
     private static bool ReadPeak(ref int __result) { data.TryGetValue(run + ":" + Reputation.RegionPeakKey, out __result); return false; }
+    private static bool GainMultiplier(ref string difficultyId, ref float __result)
+    {
+        difficultyId = "test";
+        __result = rules.reputationGainMultiplier;
+        return false;
+    }
     private static void WriteInt(string mod, string key, int value)
     {
         if (failWrite) throw new InvalidOperationException("test save-data failure");

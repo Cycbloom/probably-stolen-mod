@@ -306,7 +306,8 @@ namespace DumpingGroundMap
         /// </summary>
         private static string NumberText()
         {
-            return Reputation.ExactPoints.ToString("F2", CultureInfo.InvariantCulture) + "/200";
+            return Reputation.ExactPoints.ToString("F2", CultureInfo.InvariantCulture)
+                + "/" + Reputation.MaxPoints.ToString(CultureInfo.InvariantCulture);
         }
 
         /// <summary>原生 layout 若有布局组就重建；没有就按上一行的高度手动往下排。</summary>

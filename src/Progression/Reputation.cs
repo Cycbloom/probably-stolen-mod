@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace DumpingGroundMap
 {
     /// <summary>
-    /// 声望。每趟拾荒捡到的东西按当前金币价值累计，每 100 点价值记 1 点声望。
+    /// 声望。每趟拾荒捡到的东西按当前金币价值累计，每 100 点价值记 1 点声望，上限 200。
     /// 难度会乘在「本次新增的累计价值」上：倍率直接读游戏的
     /// Difficulty.Rules.reputationGainMultiplier（原生 Difficulty.Vanilla 里
     /// cozy 1.5 / normal 1 / hard 0.75 / challenge 0.5），因此最高难度
@@ -31,6 +31,8 @@ namespace DumpingGroundMap
     internal static class Reputation
     {
         internal const long ValuePerPoint = 100L;
+        internal const int MaxPoints = 200;
+        private const long MaxValue = MaxPoints * ValuePerPoint;
         internal const string DataKey = "rep_total_value";
         internal const string RegionPeakKey = "rep_region_peak";
         private static int protectedRegionPoints;
@@ -86,7 +88,7 @@ namespace DumpingGroundMap
             }
             long previous = totalValue;
             loadedStore = store;
-            totalValue = StoredValue();
+            totalValue = LoadTotal();
             protectedRegionPoints = StoredRegionPeak();
             ScavengerPerkPatch.ResetCache();
             ModLogger.Info("reputation load: id=" + Core.Id + " key=" + DataKey
@@ -137,10 +139,10 @@ namespace DumpingGroundMap
         }
 
         /// <summary>按难度倍率折算本次新增的累计价值；四舍五入到整数价值（远离零）。</summary>
-        private static long ScaleValue(long value, float multiplier)
+        private static long ScaleValue(long value, float multiplier, long available)
         {
-            if (multiplier == 1f) return value;
-            double scaled = value * (double)multiplier;
+            if (multiplier == 1f) return Math.Min(value, available);
+            double scaled = Math.Min(value * (double)multiplier, available);
             return scaled <= 0d ? 0L : (long)Math.Round(scaled, MidpointRounding.AwayFromZero);
         }
 
@@ -163,22 +165,28 @@ namespace DumpingGroundMap
             if (store != loadedStore)
             {
                 loadedStore = store;
-                totalValue = StoredValue();
+                totalValue = LoadTotal();
                 protectedRegionPoints = StoredRegionPeak();
             }
+            long available = MaxValue - totalValue;
+            if (available <= 0L) return 0L;
+
             string difficultyId;
             float multiplier = ReadGainMultiplier(out difficultyId);
-            long scaled = ScaleValue(value, multiplier);
+            long scaled = ScaleValue(value, multiplier, available);
+            if (scaled <= 0L) return 0L;
             int before = RegionPoints;
+            long previous = totalValue;
             totalValue = WriteStored(totalValue + scaled);
+            long gained = totalValue - previous;
             SoundFeedback.ReputationGained(before, RegionPoints);
             if (multiplier != 1f)
             {
                 ModLogger.Info("reputation: difficulty=" + difficultyId
                     + " multiplier=" + multiplier.ToString("0.###", CultureInfo.InvariantCulture)
-                    + " value=" + value + " -> " + scaled);
+                    + " value=" + value + " -> " + gained);
             }
-            return scaled;
+            return gained;
         }
 
         /// <summary>
@@ -341,10 +349,8 @@ namespace DumpingGroundMap
 
         private static long ToStored(float points)
         {
-            if (points < 0f) points = 0f;
-            double raw = points * (double)ValuePerPoint;
-            long value = raw >= (double)int.MaxValue ? (long)int.MaxValue : (long)Math.Round(raw);
-            return value < 0L ? 0L : value;
+            if (!(points > 0f)) return 0L;
+            return (long)Math.Round(Math.Min(points, MaxPoints) * (double)ValuePerPoint);
         }
 
         private static string StoreKey()
@@ -371,6 +377,13 @@ namespace DumpingGroundMap
                 ModLogger.Warning("could not read reputation mod data: " + ex.Message);
                 return 0L;
             }
+        }
+
+        private static long LoadTotal()
+        {
+            long stored = StoredValue();
+            // Normalize modData so the next native save persists the cap.
+            return stored > MaxValue ? WriteStored(MaxValue) : stored;
         }
 
         private static int StoredRegionPeak()
@@ -411,7 +424,7 @@ namespace DumpingGroundMap
             if (store != loadedStore)
             {
                 loadedStore = store;
-                totalValue = StoredValue();
+                totalValue = LoadTotal();
                 protectedRegionPoints = StoredRegionPeak();
             }
             string difficulty;
@@ -431,11 +444,10 @@ namespace DumpingGroundMap
             return before - totalValue;
         }
 
-        /// <summary>写入 PlayerStore.modData，返回实际写入（int 范围内）的累计价值。</summary>
+        /// <summary>按声望范围写入 PlayerStore.modData，返回用于缓存的累计价值。</summary>
         private static long WriteStored(long value)
         {
-            if (value < 0L) value = 0L;
-            if (value > int.MaxValue) value = int.MaxValue;
+            value = Math.Max(0L, Math.Min(value, MaxValue));
             try
             {
                 ModHelper.SetModDataInt(Core.Id, DataKey, (int)value);
