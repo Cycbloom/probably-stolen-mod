@@ -27,8 +27,9 @@ foreach ($asset in 'assets/preview.png','assets/preview.jpg','description.bbcode
 if ((Get-Item -LiteralPath (Join-Path $PSScriptRoot 'assets/preview.jpg')).Length -ge 1MB) { throw 'Upload preview must be below 1 MB.' }
 if (-not $SkipBuild) {
     & (Join-Path $repo 'build.ps1') -Check
+} else {
+    & (Join-Path $repo 'tools/verify.ps1') -Scan
 }
-& (Join-Path $repo 'tools/verify.ps1') -Scan
 
 # A fresh immutable directory avoids stale files without recursively deleting anything.
 $release = Join-Path $PSScriptRoot ('releases/' + $manifest.Manifest.ModVersion + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))

@@ -89,6 +89,10 @@ foreach ($key in $artKeys) {
 }
 Write-Output ('PASS: ' + $artKeys.Count + ' scene/map textures packaged in Textures/Paper (native ModLoader path)')
 
+if ($Check) {
+    & (Join-Path $PSScriptRoot 'tools/verify.ps1') -GameRoot $root -Scan
+}
+
 if ($Install) {
     $destination = Join-Path $root 'Mods/DumpingGroundMap'
     $destinationPaper = Join-Path $destination 'Textures/Paper'

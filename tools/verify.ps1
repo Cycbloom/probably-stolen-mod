@@ -20,10 +20,11 @@ if ($Scan) {
         ForEach-Object { ([string]$_).Trim().ToLowerInvariant() } |
         Where-Object { $_ })
     $undeclared = @([ModCapability]::Undeclared([string[]]@($result.Capabilities),[string[]]$declared))
-    if ($result.Refused -or $result.Capabilities.Count -gt 0 -or $declared.Count -gt 0 -or $undeclared.Count -gt 0) {
+    if ($result.Refused -or $result.HardFlags.Count -gt 0 -or $result.Capabilities.Count -gt 0 -or $declared.Count -gt 0 -or $undeclared.Count -gt 0) {
         throw "ModScanner: $($result.Error) $($result.FormatFindings(30))"
     }
-    Write-Output "PASS: game ModScanner ($($result.MethodsScanned) methods, $($result.HardFlags.Count) hard flags, $($result.Capabilities.Count) capabilities; $($result.Pending.Count) guarded game-API calls)"
+    Write-Output "PASS: game ModScanner ($($result.MethodsScanned) methods, zero hard flags or capabilities; $($result.Pending.Count) pending findings)"
+    if ($result.Pending.Count -gt 0) { Write-Warning ($result.FormatFindings(30)) }
     return
 }
 $out = Join-Path $repo 'obj/tests'

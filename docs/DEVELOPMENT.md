@@ -4,7 +4,6 @@ Windows 环境需要游戏 Managed DLL、.NET Framework 4.7.2 引用程序集及
 
 ```powershell
 ./build.ps1 -Check
-./tools/verify.ps1 -Scan
 ./build.ps1 -GameRoot 'D:/Steam/steamapps/common/Probably Stolen' -Check -Install
 ```
 
@@ -12,7 +11,7 @@ Windows 环境需要游戏 Managed DLL、.NET Framework 4.7.2 引用程序集及
 
 语言 CSV 使用 UTF-8、无表头，每条词条一个物理行、值加双引号，换行写为字面 `\n`；原生加载器不支持标准 CSV 的真实多行字段。所有附带语言与英语键名及占位符一致，西语还检查拼接片段的前后空白。语言接入与署名记录见 [西班牙语本地化记录](SPANISH-LOCALIZATION.md)。
 
-游戏 ModScanner 在 Unity 外没有已初始化的游戏程序集目录，因此检查工具从实际 Managed 目录建立引用白名单。扫描器的 Pending 是受游戏运行时保护的 API 调用，不等于拒绝项；本项目要求拒绝项、未声明能力均为零。
+`-Check` 用目标游戏的 ModScanner 扫描打包后的 DLL。也可用 `./tools/verify.ps1 -Scan` 单独扫描已有的 `dist`。检查工具从目标游戏的 Managed 目录初始化扫描器的程序集引用列表。拒绝项和能力请求必须为零，待生效的扫描结果会以警告列出。
 
 ## 提交与版本
 
