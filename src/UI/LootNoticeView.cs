@@ -112,6 +112,24 @@ namespace DumpingGroundMap
 
             b.BeginScroll(228);
 
+            float[] machineChances = RuinedMachineFindPatch.UnlockedChances();
+            if (machineChances != null && machineChances.Length > 0)
+            {
+                b.AddLabel(Copy.Get("lootnoticeview_ruined_machines_per_search"), "board_ruined_machines");
+                b.Last.SetTextColor(Picker.Accent);
+                Picker.Size(b.Last, -1, RowHeight);
+                ConfigureText(b.Last, 18, false);
+                b.BeginGrid(2, 270, RowHeight, 8);
+                for (int i = 0; i < machineChances.Length && i < RuinedMachineFindPatch.ItemIds.Length; ++i)
+                {
+                    BoardRow row = AddRow(b, "board_machine_" + i);
+                    row.SetText(Picker.ItemName(RuinedMachineFindPatch.ItemIds[i]),
+                        BoardPercentValue(RuinedMachineFindPatch.ChanceFor(region.Id, i, machineChances[i])));
+                }
+                b.End();
+                b.AddSpace(4);
+            }
+
             EffectiveTable table = Tuning.TableFor(region);
             foreach (LootNoticeGroup source in LootNoticeModel.Groups(table))
             {

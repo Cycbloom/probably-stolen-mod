@@ -406,3 +406,4 @@ georgio_token_note_body,"가게 주인에게,\n\n이 증표는 우리 모두의 
 tuning_reputation_value_per_point,"평판 1점에 필요한 수집품 가치"
 tuning_reputation_value_per_point_tooltip,"양의 정수를 입력하세요. 기본값은 100 크레딧입니다. 값을 높이면 수집으로 평판을 얻는 속도가 느려집니다. 난이도 배율은 계속 적용되며, 변경 사항은 이후 획득분에만 반영됩니다."
 scavengerstart_title,"폐기장 수집가"
+lootnoticeview_ruined_machines_per_search,"수색 성공 시 폐기 기계"

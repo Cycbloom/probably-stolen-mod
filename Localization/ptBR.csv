@@ -406,3 +406,4 @@ georgio_token_note_body,"Dono da loja,\n\nEste emblema é de todos nós. Agora v
 tuning_reputation_value_per_point,"Valor do saque por ponto de reputação"
 tuning_reputation_value_per_point_tooltip,"Digite um número inteiro positivo. Padrão: 100 créditos. Valores maiores tornam mais lento o ganho de reputação ao vasculhar. O multiplicador de dificuldade continua valendo. A mudança só afeta ganhos futuros."
 scavengerstart_title,"Catador do ferro-velho"
+lootnoticeview_ruined_machines_per_search,"Máquinas avariadas por busca bem-sucedida"

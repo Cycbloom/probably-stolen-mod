@@ -95,6 +95,7 @@ internal static class RulesTests
     {
         assertions += LoggingTests.Run();
         DataAndProbabilityRules();
+        RuinedMachineProbabilityRules();
         CacheRules();
         EventAdjustedLootRules();
         EventRules();
@@ -126,6 +127,22 @@ internal static class RulesTests
     {
         ++assertions;
         if (!condition) throw new Exception(message);
+    }
+
+    private static void RuinedMachineProbabilityRules()
+    {
+        float[] baseline = { 3f, 1f, 0.5f };
+        float[][] expected = {
+            new[] { 6f, 1.5f, 0.5f }, new[] { 4.5f, 3f, 0.75f },
+            new[] { 3f, 2f, 2f }, baseline, baseline
+        };
+        string[] regions = { "scrap", "electronics", "vehicles", "gate", null };
+        for (int i = 0; i < regions.Length; ++i)
+            for (int size = 0; size < baseline.Length; ++size)
+                Check(RuinedMachineFindPatch.ChanceFor(regions[i], size, baseline[size]) == expected[i][size],
+                    "Ruined machine chances use the selected region and size");
+        Check(RuinedMachineFindPatch.ChanceFor("vehicles", 2, 30f) == 100f,
+            "Regional ruined machine bonuses cap at 100 percent");
     }
 
     private static void ForeignRegistryRules()

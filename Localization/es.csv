@@ -406,3 +406,4 @@ georgio_token_note_body,"Tendero:\n\nEsta medalla es de parte de todos. Ya eres 
 tuning_reputation_value_per_point,"Valor del botín por punto de reputación"
 tuning_reputation_value_per_point_tooltip,"Introduce un número entero positivo. Valor predeterminado: 100 créditos. Un valor mayor ralentiza la obtención de reputación al rebuscar. Se mantiene el multiplicador de dificultad. Solo afecta a las ganancias futuras."
 scavengerstart_title,"Recolector del vertedero"
+lootnoticeview_ruined_machines_per_search,"Máquinas averiadas por búsqueda exitosa"
