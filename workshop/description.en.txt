@@ -1,6 +1,6 @@
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.16 Update[/b] The Junker update is supported. The mod's start is now called Dumping Ground Scavenger, and the vanilla Specialist trait treats Junker network upgrades as its own profession. Hauling helpers leave the vanilla Hidden Stash at the dump and can still carry ruined machines.
+[b]1.0.20 Update[/b] At 80 scavenging reputation, once ruined machines are unlocked, the Scrap Pile, E-Waste Slope and Vehicle Graveyard replace valuables with unlocked machine sizes. The three areas favor small, medium and large machines respectively. Odds scale with the valuable chance setting and preserve the old pool's expected value under normal conditions. The reputation rewards, settings and loot board explain the new rule.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
