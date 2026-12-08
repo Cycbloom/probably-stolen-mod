@@ -8,6 +8,9 @@ namespace DumpingGroundMap
         internal const string Medium = "ruined_machine_medium";
         internal const string Large = "ruined_machine_large";
         internal static readonly string[] ItemIds = { Small, Medium, Large };
+        private static readonly int[] ScrapWeights = { 60, 25, 15 };
+        private static readonly int[] ElectronicsWeights = { 25, 60, 15 };
+        private static readonly int[] VehicleWeights = { 15, 25, 60 };
 
         internal static int UnlockedTier()
         {
@@ -18,12 +21,15 @@ namespace DumpingGroundMap
                 NetworkUpgrade.IsUnlocked("RUINED_MACHINE_UNLOCK") ? 1 : 0;
         }
 
-        internal static string ReplacementFor(string region, int tier)
+        internal static int[] WeightsFor(string region)
         {
-            if (region == "scrap" && tier >= 1) return Small;
-            if (region == "electronics" && tier >= 2) return Medium;
-            if (region == "vehicles" && tier >= 3) return Large;
-            return null;
+            switch (region)
+            {
+                case "scrap": return ScrapWeights;
+                case "electronics": return ElectronicsWeights;
+                case "vehicles": return VehicleWeights;
+                default: return null;
+            }
         }
 
         internal static float[] NativeChances()

@@ -134,28 +134,54 @@ internal static class RulesTests
         int[] regionIndices = { 1, 5, 6 };
         var settings = new LootSettings(100f, 3f, 75f, 1f, 1f);
         var cache = new LootTableCache();
-        for (int size = 0; size < regionIndices.Length; ++size)
+        foreach (int regionIndex in regionIndices)
         {
-            Region region = Region.All[regionIndices[size]];
-            string machine = RuinedMachineLoot.ItemIds[size];
-            EffectiveTable below80 = cache.Get(region, settings, false, reputation: 79, unlockedMachineTier: size + 1);
-            Check(below80.HighChance == 0f && !Array.Exists(below80.Items, id => id == machine),
+            Region region = Region.All[regionIndex];
+            EffectiveTable below80 = cache.Get(region, settings, false, reputation: 79, unlockedMachineTier: 3);
+            Check(below80.HighChance == 0f && !Array.Exists(below80.Items, id => id == RuinedMachineLoot.Small),
                 "No machine substitution before 80 reputation");
-            EffectiveTable original = cache.Get(region, settings, true, reputation: 100, unlockedMachineTier: size);
-            Check(!Array.Exists(original.Items, id => id == machine), "A locked size keeps the valuable pool");
-            EffectiveTable replacement = cache.Get(region, settings, true, reputation: 100, unlockedMachineTier: size + 1);
-            Check(replacement.Items[replacement.HighStart] == machine, "The themed machine uses the valuable slot");
-            for (int i = 1; i < replacement.HighCount; ++i)
-                Check(replacement.Probs[replacement.HighStart + i] == 0f, "The old valuable pool does not stack");
-            Near(replacement.Ev, original.Ev, "The replacement preserves the existing main drop expected value");
-            Near(replacement.ProbabilityOf(LootKind.SupplyCrate), original.ProbabilityOf(LootKind.SupplyCrate),
+            EffectiveTable original = cache.Get(region, settings, true, reputation: 80);
+            Check(!Array.Exists(original.Items, id => id == RuinedMachineLoot.Small), "A locked machine pool keeps the valuables");
+            var noValuables = new LootSettings(100f, 0f, 75f, 1f, 1f);
+            EffectiveTable baseline = cache.Get(region, noValuables, true, reputation: 80);
+            int[] preferences = RuinedMachineLoot.WeightsFor(region.Id);
+            for (int tier = 1; tier <= 3; ++tier)
+            {
+                EffectiveTable replacement = cache.Get(region, settings, true, reputation: 80, unlockedMachineTier: tier);
+                int weight = 0;
+                for (int i = 0; i < tier; ++i) weight += preferences[i];
+                for (int i = 0; i < tier; ++i)
+                {
+                    Check(replacement.Items[replacement.HighStart + i] == RuinedMachineLoot.ItemIds[i],
+                        "Each unlocked size is in this area's machine pool");
+                    Near(replacement.Probs[replacement.HighStart + i], replacement.HighChance * preferences[i] / weight,
+                        "Machine odds are weighted over unlocked sizes");
+                }
+                for (int i = tier; i < replacement.HighCount; ++i)
+                    Check(replacement.Probs[replacement.HighStart + i] == 0f, "The old valuable pool does not stack");
+                Near(replacement.Ev, original.Ev, "The replacement preserves the existing main drop expected value");
+                Check(ReferenceEquals(cache.Get(region, settings, true, reputation: 80, unlockedMachineTier: tier), replacement),
+                    "The machine tier is tracked by the loot cache");
+            }
+            EffectiveTable full = cache.Get(region, settings, true, reputation: 80, unlockedMachineTier: 3);
+            var doubled = new LootSettings(100f, 6f, 75f, 1f, 1f);
+            EffectiveTable more = cache.Get(region, doubled, true, reputation: 80, unlockedMachineTier: 3);
+            Near(more.HighChance, 2f * full.HighChance, "Doubling the slider doubles machine odds without clipping");
+            EffectiveTable originalSupplies = cache.Get(region, settings, true, reputation: 100);
+            EffectiveTable machineSupplies = cache.Get(region, settings, true, reputation: 100, unlockedMachineTier: 3);
+            Near(machineSupplies.ProbabilityOf(LootKind.SupplyCrate), originalSupplies.ProbabilityOf(LootKind.SupplyCrate),
                 "The replacement leaves crate odds unchanged at default settings");
-            Near(replacement.ProbabilityOf(LootKind.Keycard), original.ProbabilityOf(LootKind.Keycard),
+            Near(machineSupplies.ProbabilityOf(LootKind.Keycard), originalSupplies.ProbabilityOf(LootKind.Keycard),
                 "The replacement leaves keycard odds unchanged at default settings");
-            Check(ReferenceEquals(cache.Get(region, settings, true, reputation: 100, unlockedMachineTier: size + 1), replacement),
-                "The machine tier is tracked by the loot cache");
-            Console.WriteLine("Machine replacement at 3% setting: " + region.Id + " " +
-                (replacement.HighChance * 100f).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "%");
+            var parts = MainExpectation.From(original, region.Id);
+            Near(parts.Valuable, original.Ev - baseline.Ev, "The valuable premium matches the net rise over ordinary loot");
+            float gross = 0f;
+            for (int i = original.HighStart; i < original.HighStart + original.HighCount; ++i)
+                gross += original.Probs[i] * LootCatalog.ExpectedValueOf(original.Items[i], region.Id);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "Ruined machine EV {0}: each {1:F2}/{2:F2}/{3:F2}%, total {4:F2}%, gross {5:F2}, net {6:F2}",
+                region.Id, full.Probs[full.HighStart] * 100f, full.Probs[full.HighStart + 1] * 100f,
+                full.Probs[full.HighStart + 2] * 100f, full.HighChance * 100f, gross, parts.Valuable));
         }
         EffectiveTable otherArea = cache.Get(Region.All[0], settings, true, reputation: 80, unlockedMachineTier: 3);
         Near(otherArea.HighChance, 0.03f, "Other areas retain their valuable pool");

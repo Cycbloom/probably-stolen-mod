@@ -69,7 +69,9 @@ namespace DumpingGroundMap
             bool supplyUnlocked = perk80 && reputation >= PerkCatalog.Perk100Threshold;
             float crateChance = withCrate && supplyUnlocked ? ProbabilityMath.Clamp(settings.CratePercent, 0f, 5f) / 100f : 0f;
             float cardChance = withCard && supplyUnlocked ? ProbabilityMath.Clamp(settings.KeycardPercent, 0f, 5f) / 100f : 0f;
-            string machine = highChance > 0f ? RuinedMachineLoot.ReplacementFor(region.Id, machineTier) : null;
+            int[] machineWeights = highChance > 0f && machineTier > 0 ? RuinedMachineLoot.WeightsFor(region.Id) : null;
+            int machineCount = machineWeights == null ? 0 : Math.Min(machineTier, machineWeights.Length);
+            int machineWeight = 0;
             float reserved = highChance + crateChance + cardChance;
             if (reserved > 0.995f - junkProb)
             {
@@ -79,7 +81,7 @@ namespace DumpingGroundMap
                 cardChance *= scale;
                 reserved = highChance + crateChance + cardChance;
             }
-            if (machine != null)
+            if (machineCount > 0)
             {
                 // Keep the valuable premium over the ordinary item the roll replaces.
                 float ordinaryValue = 0f;
@@ -95,7 +97,13 @@ namespace DumpingGroundMap
                     rareValue += weight * LootCatalog.ExpectedValueOf(entry.Id, region.Id);
                     rareWeight += weight;
                 }
-                float machinePremium = LootCatalog.ValueOf(machine) - ordinaryValue;
+                float machineValue = 0f;
+                for (int i = 0; i < machineCount; ++i)
+                {
+                    machineWeight += machineWeights[i];
+                    machineValue += machineWeights[i] * LootCatalog.ValueOf(RuinedMachineLoot.ItemIds[i]);
+                }
+                float machinePremium = machineValue / machineWeight - ordinaryValue;
                 float rarePremium = rareWeight > 0f ? rareValue / rareWeight - ordinaryValue : 0f;
                 if (machinePremium > 0f && rarePremium > 0f)
                 {
@@ -103,7 +111,7 @@ namespace DumpingGroundMap
                     highChance = Math.Min(available, highChance * rarePremium / machinePremium);
                     reserved = highChance + crateChance + cardChance;
                 }
-                else machine = null;
+                else machineCount = 0;
             }
             // 3b) 外来条目：设置值是上限，实际份额取「上限」与「这些条目在原版组
             //     里自然占的比例」中的较小值。池空时份额归零，概率不留空洞。
@@ -187,14 +195,15 @@ namespace DumpingGroundMap
 
             {
                 float highTotal = 0f;
-                for (int j = 0; j < highCount; ++j) highTotal += LootCatalog.Valuables[j].WeightFor(region.Id);
+                if (machineCount == 0)
+                    for (int j = 0; j < highCount; ++j) highTotal += LootCatalog.Valuables[j].WeightFor(region.Id);
                 if (highTotal <= 0f) highTotal = 1f;
                 for (int j = 0; j < highCount; ++j)
                 {
                     int slot = count + j;
-                    items[slot] = j == 0 && machine != null ? machine : LootCatalog.Valuables[j].Id;
-                    probs[slot] = machine == null ? highChance * LootCatalog.Valuables[j].WeightFor(region.Id) / highTotal
-                        : j == 0 ? highChance : 0f;
+                    items[slot] = j < machineCount ? RuinedMachineLoot.ItemIds[j] : LootCatalog.Valuables[j].Id;
+                    probs[slot] = machineCount == 0 ? highChance * LootCatalog.Valuables[j].WeightFor(region.Id) / highTotal
+                        : j < machineCount ? highChance * machineWeights[j] / machineWeight : 0f;
                     isHigh[slot] = true;
                 }
             }
