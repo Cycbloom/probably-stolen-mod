@@ -155,6 +155,9 @@ internal static class GeorgioGuideTests
             Body(harmony, AccessTools.Method(typeof(ModHelper), "SetModDataBool"), "WriteBool");
             Body(harmony, AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedByKnownSnitch"), "Blocked");
             Body(harmony, AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedByBannedCommissary"), "Allowed");
+            // The beta's specialist filter reads scene-owned PlayerStore state.
+            var specialistFilter = AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedBySpecialist");
+            if (specialistFilter != null) Body(harmony, specialistFilter, "Allowed");
             Body(harmony, AccessTools.Method(typeof(StoreClientManager), "IsClientBlockedByPopCulture"), "Allowed");
             Body(harmony, AccessTools.Method(typeof(LocHelper), "GetLocalizedClientName"), "ClientName");
             Body(harmony, AccessTools.Method(typeof(DirectoryMaster), "Item", new[] { typeof(string), typeof(bool) }), "Item");

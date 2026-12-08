@@ -33,7 +33,7 @@ namespace DumpingGroundMap
         /// <summary>垃圾场（AfterhourLocation.DumpingGroundLocation.Id）。</summary>
         internal const string DumpingGroundId = "dumping_ground";
 
-        /// <summary>沿用原生 junker（未开放的拾荒者开局）的图标，避免新增美术资源。</summary>
+        /// <summary>沿用原生 Junker 的专精图标。</summary>
         private const string IconKey = "icons_junker";
 
         /// <summary>初始拾荒客声望。</summary>
@@ -107,7 +107,7 @@ namespace DumpingGroundMap
             scenario.startType = NewGameData.StartType.MODDED;
             scenario.source = Core.Id;
             scenario.iconKey = IconKey;
-            scenario.titleProvider = delegate { return Copy.Get("reputation_title"); };
+            scenario.titleProvider = delegate { return Copy.Get("scavengerstart_title"); };
             scenario.descriptionProvider = delegate
             {
                 return Copy.Get("scavengerstart_before_the_mentor_found_you_you_were");

@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using DumpingGroundMap;
+using HarmonyLib;
 
 internal static class RulesTests
 {
@@ -1239,6 +1240,38 @@ internal static class RulesTests
         Check(!ScavengerTrafficRules.ProtectsMorning(stayedHome, 2), "Staying home does not add a second exemption");
         Check(!ScavengerTrafficRules.ProtectsMorning(null, 2)
             && !ScavengerTrafficRules.ProtectsNightReport(null, 1), "No save means no exemption");
+
+        FieldInfo singleton = AccessTools.Field(typeof(PlayerStore), "instance");
+        object previous = singleton.GetValue(null);
+        bool enabled = Core.Enabled;
+        try
+        {
+            Core.Enabled = true;
+            PlayerStore player = TrafficSave(1);
+            singleton.SetValue(null, player);
+            MethodInfo specialist = AccessTools.Method(typeof(ScavengerSpecialistPatch), "Postfix");
+            foreach (string start in new[] { ScavengerStart.ScenarioId, "junker", "another_start" })
+            {
+                player.startScenarioId = start;
+                object[] junker = { "junker", false };
+                object[] water = { "water", false };
+                specialist.Invoke(null, junker);
+                specialist.Invoke(null, water);
+                Check((bool)junker[1] == (start == ScavengerStart.ScenarioId) && !(bool)water[1],
+                    "The mod start only adds the Junker specialization group to its own profession");
+                if (start == "junker")
+                    Check(!ScavengerTrafficRules.ProtectsMorning(player, 2),
+                        "Native Junker keeps its own next-day customer rules");
+            }
+        }
+        finally
+        {
+            singleton.SetValue(null, previous);
+            Core.Enabled = enabled;
+        }
+
+        Check(!ScavHelperService.CanCarry("dumping_ground_stash"), "The helper leaves the native persistent stash for the game");
+        Check(ScavHelperService.CanCarry("ruined_machine_small"), "A Junker ruined machine find can be carried like normal loot");
     }
 
     private static void JackpotNewsRules()

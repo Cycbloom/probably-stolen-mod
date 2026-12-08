@@ -1,11 +1,30 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 
 namespace DumpingGroundMap
 {
+    [HarmonyPatch]
+    internal static class ScavengerSpecialistPatch
+    {
+        private static bool Prepare() { return TargetMethod() != null; }
+
+        private static MethodBase TargetMethod()
+        {
+            Type specialist = typeof(PlayerStore).Assembly.GetType("SpecialistHelper");
+            return specialist == null ? null : AccessTools.Method(specialist, "IsOwnGroup", new[] { typeof(string) });
+        }
+
+        private static void Postfix(string __0, ref bool __result)
+        {
+            if (Core.Enabled && __0 == "junker" && ScavengerStart.Active)
+                __result = true;
+        }
+    }
+
     /// <summary>拾荒次数 +2。只在当前存档用「拾荒客」开局时生效。</summary>
     [HarmonyPatch(typeof(ScavHelper), "GetMaxScavAttempts")]
     internal static class ScavengerAttemptPatch

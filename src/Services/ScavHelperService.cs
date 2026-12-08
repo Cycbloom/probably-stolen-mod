@@ -83,7 +83,7 @@ namespace DumpingGroundMap
             if (entry == null || map == null) return;
             if (!(map.Current is DumpingGroundLocation)) return;
             GameGridInventory ground = entry.afterhourInventory;
-            if (ground == null || ground.childItems == null || ground.childItems.Count == 0) return;
+            if (ground == null || ground.childItems == null || !ground.childItems.Exists(CanCarry)) return;
             armed = true;
         }
 
@@ -257,12 +257,19 @@ namespace DumpingGroundMap
         /// 地面物品走原版博士离场时的 EmporiumTryAdd：后场窗口 → 漏斗 → 后场 → 柜台 →
         /// 展示柜 → 前台；全部满了就把东西留在原地，由原版离场逻辑销毁。
         /// </summary>
+        internal static bool CanCarry(string identifier)
+        {
+            return identifier != null && identifier != "dumping_ground_stash";
+        }
+
+        private static bool CanCarry(GameItem item) { return item != null && CanCarry(item.identifier); }
+
         private static int CarryBack()
         {
             EmporiumEntry entry = EmporiumEntry.Instance;
             if (entry == null) return 0;
             GameGridInventory ground = entry.afterhourInventory;
-            int before = ground == null || ground.childItems == null ? 0 : ground.childItems.Count;
+            int carried = 0;
 
             // 装了背包挂钩：背包留在口袋里，让原版离场流程把它挂到墙上。
             // 这样它不占店内格子，帮手搬地面时也不用替它留位置。
@@ -280,6 +287,7 @@ namespace DumpingGroundMap
             if (ground != null && ground.childItems != null)
             {
                 List<GameItem> items = new List<GameItem>(ground.childItems);
+                items.RemoveAll(item => !CanCarry(item));
                 items.Sort(delegate(GameItem a, GameItem b)
                 {
                     return ItemValue(b).CompareTo(ItemValue(a));
@@ -287,20 +295,20 @@ namespace DumpingGroundMap
                 for (int i = 0; i < items.Count; ++i)
                 {
                     GameItem item = items[i];
-                    if (item == null || !ReferenceEquals(item.parentInventory, ground)) continue;
+                    if (!ReferenceEquals(item.parentInventory, ground)) continue;
                     GraphUtils.EmporiumTryAdd(entry.backInvWindow, item);
+                    if (!ReferenceEquals(item.parentInventory, ground)) ++carried;
                 }
             }
 
-            int after = ground == null || ground.childItems == null ? 0 : ground.childItems.Count;
-            return before - after;
+            return carried;
         }
 
         private static void MoveCarried(EmporiumEntry entry, GameSlotInventory slot)
         {
             if (slot == null) return;
             GameItem item = slot.childItem;
-            if (item == null) return;
+            if (!CanCarry(item)) return;
             if (GraphUtils.TryAccept(entry.backInvinvElement, item) != -1) return;
             if (GraphUtils.TryAccept(entry.invElement, item) != -1) return;
             GraphUtils.TryAccept(entry.showcaseElement, item);
