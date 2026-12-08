@@ -24,7 +24,7 @@
 20：拆解堆、废泵站。
 40：报废车场、医疗废弃点。
 60：电子垃圾坡、废武器堆。
-80：开放贵重品掉落。
+80：开放贵重品。解锁废旧机器后，拆解堆、电子垃圾坡和报废车场的贵重品槽改出已解锁尺寸的机器。
 100：开放补给箱、对应钥匙卡及次日同行服务。
 
 [h3]基础收益与同行服务[/h3]
@@ -118,7 +118,7 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 20: Scrap Pile and Abandoned Pump Station.
 40: Vehicle Graveyard and Medical Waste.
 60: E-Waste Slope and Weapon Dump.
-80: Valuable drops unlock.
+80: Valuable drops unlock. With ruined machines unlocked, the Scrap Pile, E-Waste Slope and Vehicle Graveyard roll for unlocked machine sizes in place of valuables.
 100: Supply crates, matching keycards and the next-day outing service unlock.
 
 [h3]Base Rewards & Outing Service[/h3]

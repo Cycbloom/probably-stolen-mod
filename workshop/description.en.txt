@@ -24,7 +24,7 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 20: Scrap Pile and Abandoned Pump Station.
 40: Vehicle Graveyard and Medical Waste.
 60: E-Waste Slope and Weapon Dump.
-80: Valuable drops unlock.
+80: Valuable drops unlock. With ruined machines unlocked, the Scrap Pile, E-Waste Slope and Vehicle Graveyard roll for unlocked machine sizes in place of valuables.
 100: Supply crates, matching keycards and the next-day outing service unlock.
 
 [h3]Base Rewards & Outing Service[/h3]
