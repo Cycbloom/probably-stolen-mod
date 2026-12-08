@@ -406,4 +406,4 @@ georgio_token_note_body,"店主：\n\n这枚信物是大伙儿的心意。往后
 tuning_reputation_value_per_point,"每点拾荒声望所需价值"
 tuning_reputation_value_per_point_tooltip,"输入正整数，默认 100 信用点。数字越大，拾荒声望涨得越慢。游戏难度倍率照常生效，改动只影响之后获得的声望。"
 scavengerstart_title,"垃圾场拾荒客"
-lootnoticeview_ruined_machines_per_search,"废旧机器（每次成功搜索）"
+lootnoticeview_ruined_machines_per_search,"额外废旧机器（每次成功搜索）"

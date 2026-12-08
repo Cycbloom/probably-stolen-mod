@@ -406,4 +406,4 @@ georgio_token_note_body,"Ladenbesitzer,\n\nDieses Symbol kommt von uns allen. Du
 tuning_reputation_value_per_point,"Beutewert pro Rufpunkt"
 tuning_reputation_value_per_point_tooltip,"Gib eine positive ganze Zahl ein. Standard: 100 Credits. Höhere Werte verlangsamen den Rufgewinn beim Plündern. Der Schwierigkeitsmultiplikator gilt weiterhin. Die Einstellung wirkt sich nur auf künftigen Rufgewinn aus."
 scavengerstart_title,"Schrottplatzsammler"
-lootnoticeview_ruined_machines_per_search,"Defekte Maschinen pro erfolgreicher Suche"
+lootnoticeview_ruined_machines_per_search,"Zusätzliche defekte Maschinen pro erfolgreicher Suche"

@@ -598,6 +598,7 @@ namespace DumpingGroundMap
             ForeignLootTable foreign = preview.ForeignPercent > 0f
                 ? ForeignLoot.Snapshot(Tuning.ForeignVanilla) : ForeignLootTable.Empty;
             int currentTier = 0;
+            int machineTier = RuinedMachineLoot.UnlockedTier();
             for (int i = 1; i < ReputationExpectationPreview.Milestones.Length; ++i)
                 if (Reputation.Points >= ReputationExpectationPreview.Milestones[i]) currentTier = i;
             for (int i = 0; i < evLabels.Length; ++i)
@@ -607,7 +608,7 @@ namespace DumpingGroundMap
                     Copy.Get("nativesettings_reputation_0_1_area_average"),
                     points, ReputationExpectationPreview.OpenCount(points));
                 if (i == currentTier) name += Copy.Get("nativesettings_current_tier");
-                SetEvLine(evLabels[i], name, reputationPreview.Get(i, preview, foreign));
+                SetEvLine(evLabels[i], name, reputationPreview.Get(i, preview, foreign, machineTier));
                 evLabels[i].SetTextColor(i == currentTier ? Picker.Accent : Picker.Ink);
             }
 

@@ -406,4 +406,4 @@ georgio_token_note_body,"店主へ\n\nこのトークンは、俺たちみんな
 tuning_reputation_value_per_point,"評判1ポイントに必要な拾得品の価値"
 tuning_reputation_value_per_point_tooltip,"正の整数を入力してください。既定値は100クレジットです。値を上げると拾い物で評判が上がる速度が遅くなります。難易度の倍率は引き続き適用されます。変更は今後の獲得分にのみ反映されます。"
 scavengerstart_title,"廃棄場のスカベンジャー"
-lootnoticeview_ruined_machines_per_search,"探索成功時の廃棄機械"
+lootnoticeview_ruined_machines_per_search,"探索成功時に追加で見つかる廃棄機械"

@@ -112,7 +112,8 @@ namespace DumpingGroundMap
 
             b.BeginScroll(228);
 
-            float[] machineChances = RuinedMachineFindPatch.UnlockedChances();
+            int machineTier = RuinedMachineLoot.UnlockedTier();
+            float[] machineChances = machineTier > 0 ? RuinedMachineLoot.NativeChances() : null;
             if (machineChances != null && machineChances.Length > 0)
             {
                 b.AddLabel(Copy.Get("lootnoticeview_ruined_machines_per_search"), "board_ruined_machines");
@@ -120,11 +121,10 @@ namespace DumpingGroundMap
                 Picker.Size(b.Last, -1, RowHeight);
                 ConfigureText(b.Last, 18, false);
                 b.BeginGrid(2, 270, RowHeight, 8);
-                for (int i = 0; i < machineChances.Length && i < RuinedMachineFindPatch.ItemIds.Length; ++i)
+                for (int i = 0; i < machineTier && i < machineChances.Length && i < RuinedMachineLoot.ItemIds.Length; ++i)
                 {
                     BoardRow row = AddRow(b, "board_machine_" + i);
-                    row.SetText(Picker.ItemName(RuinedMachineFindPatch.ItemIds[i]),
-                        BoardPercentValue(RuinedMachineFindPatch.ChanceFor(region.Id, i, machineChances[i])));
+                    row.SetText(Picker.ItemName(RuinedMachineLoot.ItemIds[i]), BoardPercentValue(machineChances[i]));
                 }
                 b.End();
                 b.AddSpace(4);
@@ -143,7 +143,6 @@ namespace DumpingGroundMap
                 foreach (int slot in source.Slots)
                 {
                     BoardItem item = new BoardItem();
-                    item.Id = table.Slots[slot].ItemId;
                     item.Slot = slot;
                     group.Items.Add(item);
                 }
@@ -291,7 +290,11 @@ namespace DumpingGroundMap
                     float probability = table.Probs[item.Slot];
                     sum += probability;
                     if (item.Row != null)
-                        item.Row.SetText(BoardItemName(item.Id), BoardPercent(probability));
+                    {
+                        if (group.High) item.Row.SetVisible(probability > 0f);
+                        if (!group.High || probability > 0f)
+                            item.Row.SetText(BoardItemName(table.Items[item.Slot]), BoardPercent(probability));
+                    }
                 }
                 if (group.Row != null)
                 {

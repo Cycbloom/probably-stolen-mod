@@ -13,6 +13,7 @@ namespace DumpingGroundMap
         private int lootRevision = -1;
         private float junkScale;
         private int stage;
+        private int machineTier;
         private ForeignLootTable foreign;
 
         /// <summary>是否已经构建过表；用于性能日志区分首次构建与重建。</summary>
@@ -26,13 +27,14 @@ namespace DumpingGroundMap
         }
 
         internal EffectiveTable Get(Region region, LootSettings snapshot, bool perk80, float eventJunkScale = 1f, int reputation = 0,
-            RegionalEvent regionalEvent = null, ForeignLootTable foreignLoot = null, bool guideBonus = false)
+            RegionalEvent regionalEvent = null, ForeignLootTable foreignLoot = null, bool guideBonus = false, int unlockedMachineTier = 0)
         {
             eventJunkScale = ProbabilityMath.NormalizeJunkScale(eventJunkScale);
             int nextStage = LootBalance.Stage(reputation);
             bool nextSupplyUnlocked = perk80 && reputation >= PerkCatalog.Perk100Threshold;
             bool reset = !initialized || lootRevision != ScavLoot.Revision || !snapshot.Equals(settings) || unlocked != perk80 || junkScale != eventJunkScale || stage != nextStage
                 || supplyUnlocked != nextSupplyUnlocked
+                || machineTier != unlockedMachineTier
                 || !ReferenceEquals(foreignLoot, foreign);
             if (reset)
             {
@@ -52,6 +54,7 @@ namespace DumpingGroundMap
                 supplyUnlocked = nextSupplyUnlocked;
                 junkScale = eventJunkScale;
                 stage = nextStage;
+                machineTier = unlockedMachineTier;
                 foreign = foreignLoot;
                 initialized = true;
                 lootRevision = ScavLoot.Revision;
@@ -61,7 +64,7 @@ namespace DumpingGroundMap
             {
                 bool perf = PerfLog.Enabled;
                 long startedAt = perf ? Stopwatch.GetTimestamp() : 0L;
-                table = LootCalculator.Build(region, snapshot, perk80, junkScale, reputation, foreignLoot);
+                table = LootCalculator.Build(region, snapshot, perk80, junkScale, reputation, foreignLoot, unlockedMachineTier);
                 table = RegionalEventRules.Apply(region, table, regionalEvent);
                 table = GuideLootRules.Apply(region, table, guideBonus);
                 tables[region.Id] = table;

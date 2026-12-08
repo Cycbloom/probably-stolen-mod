@@ -131,18 +131,38 @@ internal static class RulesTests
 
     private static void RuinedMachineProbabilityRules()
     {
-        float[] baseline = { 3f, 1f, 0.5f };
-        float[][] expected = {
-            new[] { 6f, 1.5f, 0.5f }, new[] { 4.5f, 3f, 0.75f },
-            new[] { 3f, 2f, 2f }, baseline, baseline
-        };
-        string[] regions = { "scrap", "electronics", "vehicles", "gate", null };
-        for (int i = 0; i < regions.Length; ++i)
-            for (int size = 0; size < baseline.Length; ++size)
-                Check(RuinedMachineFindPatch.ChanceFor(regions[i], size, baseline[size]) == expected[i][size],
-                    "Ruined machine chances use the selected region and size");
-        Check(RuinedMachineFindPatch.ChanceFor("vehicles", 2, 30f) == 100f,
-            "Regional ruined machine bonuses cap at 100 percent");
+        int[] regionIndices = { 1, 5, 6 };
+        var settings = new LootSettings(100f, 3f, 75f, 1f, 1f);
+        var cache = new LootTableCache();
+        for (int size = 0; size < regionIndices.Length; ++size)
+        {
+            Region region = Region.All[regionIndices[size]];
+            string machine = RuinedMachineLoot.ItemIds[size];
+            EffectiveTable below80 = cache.Get(region, settings, false, reputation: 79, unlockedMachineTier: size + 1);
+            Check(below80.HighChance == 0f && !Array.Exists(below80.Items, id => id == machine),
+                "No machine substitution before 80 reputation");
+            EffectiveTable original = cache.Get(region, settings, true, reputation: 100, unlockedMachineTier: size);
+            Check(!Array.Exists(original.Items, id => id == machine), "A locked size keeps the valuable pool");
+            EffectiveTable replacement = cache.Get(region, settings, true, reputation: 100, unlockedMachineTier: size + 1);
+            Check(replacement.Items[replacement.HighStart] == machine, "The themed machine uses the valuable slot");
+            for (int i = 1; i < replacement.HighCount; ++i)
+                Check(replacement.Probs[replacement.HighStart + i] == 0f, "The old valuable pool does not stack");
+            Near(replacement.Ev, original.Ev, "The replacement preserves the existing main drop expected value");
+            Near(replacement.ProbabilityOf(LootKind.SupplyCrate), original.ProbabilityOf(LootKind.SupplyCrate),
+                "The replacement leaves crate odds unchanged at default settings");
+            Near(replacement.ProbabilityOf(LootKind.Keycard), original.ProbabilityOf(LootKind.Keycard),
+                "The replacement leaves keycard odds unchanged at default settings");
+            Check(ReferenceEquals(cache.Get(region, settings, true, reputation: 100, unlockedMachineTier: size + 1), replacement),
+                "The machine tier is tracked by the loot cache");
+            Console.WriteLine("Machine replacement at 3% setting: " + region.Id + " " +
+                (replacement.HighChance * 100f).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "%");
+        }
+        EffectiveTable otherArea = cache.Get(Region.All[0], settings, true, reputation: 80, unlockedMachineTier: 3);
+        Near(otherArea.HighChance, 0.03f, "Other areas retain their valuable pool");
+        Check(!Array.Exists(otherArea.Items, id => id == RuinedMachineLoot.Small), "The replacement is limited to themed areas");
+        var disabled = new LootSettings(100f, 0f, 75f, 1f, 1f);
+        Check(cache.Get(Region.All[1], disabled, true, reputation: 80, unlockedMachineTier: 3).HighChance == 0f,
+            "The valuable chance slider can disable machine substitution");
     }
 
     private static void ForeignRegistryRules()

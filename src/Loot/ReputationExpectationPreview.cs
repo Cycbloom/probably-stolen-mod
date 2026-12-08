@@ -8,6 +8,7 @@ namespace DumpingGroundMap
         internal static readonly int[] Milestones = { 0, 20, 40, 60, 80, 100 };
         private LootSettings settings;
         private ForeignLootTable foreign;
+        private int machineTier;
         private MainExpectation[] averages;
 
         internal static int OpenCount(int points)
@@ -18,13 +19,14 @@ namespace DumpingGroundMap
             return count;
         }
 
-        internal MainExpectation Get(int index, LootSettings snapshot, ForeignLootTable foreignLoot = null)
+        internal MainExpectation Get(int index, LootSettings snapshot, ForeignLootTable foreignLoot = null, int unlockedMachineTier = 0)
         {
             if (index < 0 || index >= Milestones.Length) throw new ArgumentOutOfRangeException("index");
-            if (averages == null || !settings.Equals(snapshot) || !ReferenceEquals(foreign, foreignLoot))
+            if (averages == null || !settings.Equals(snapshot) || !ReferenceEquals(foreign, foreignLoot) || machineTier != unlockedMachineTier)
             {
                 settings = snapshot;
                 foreign = foreignLoot;
+                machineTier = unlockedMachineTier;
                 averages = new MainExpectation[Milestones.Length];
                 for (int i = 0; i < Milestones.Length; ++i)
                 {
@@ -34,7 +36,7 @@ namespace DumpingGroundMap
                     {
                         if (region.RequiredReputation > points) continue;
                         EffectiveTable table = LootCalculator.Build(region, snapshot,
-                            points >= PerkCatalog.Perk80Threshold, 1f, points, foreignLoot);
+                            points >= PerkCatalog.Perk80Threshold, 1f, points, foreignLoot, machineTier);
                         MainExpectation parts = MainExpectation.From(table, region.Id);
                         sum.Base += parts.Base;
                         sum.Valuable += parts.Valuable;
