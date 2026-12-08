@@ -1,7 +1,7 @@
 垃圾场拓展 / Scrapyard Expansion
 作者 / Author: Cycbloom
-版本 / Version: 1.0.15
-清单目标游戏版本 / Manifest target game version: 1.0.0 (covers 1.0 revisions)
+版本 / Version: 1.0.16
+清单目标游戏版本 / Game versions in the manifest: 1.0.* / 0.46D
 
 订阅安装：等待Steam下载，在游戏模组菜单启用并重启。
 手动安装：将本文件所在的content目录重命名为DumpingGroundMap，放进游戏Mods目录。
@@ -13,7 +13,7 @@ Localization 目录中的全部 11 种语言 CSV 与 LootTables/regions.json 必
 与「储物窗口拖动缩放 / Container Window Scale」联用时，对方启用地面缩放则由它管理拖动位置与缩放，本模组暂停对齐及焚化炉避让；格子数量仍可由本模组扩展。
 工坊版与手动版不要同时保留；本地同ID版本会优先加载。
 
-夜间外出选择垃圾场，再选择区域。新档可选「拾荒客」，配标准储藏区（可放容器和机器）；更新不替换旧档开局物品。已有存档无需重开即可使用选区与声望系统。
+夜间外出选择垃圾场，再选择区域。新档可选「垃圾场拾荒客」，配标准储藏区，可放容器和机器。已有存档可继续使用选区与声望系统，保留原有开局物品。
 开放节点：0入口/生活，20拆解/泵站，40车场/医疗，60电子/武器，80贵重品，100补给箱/钥匙卡及同行服务。
 设置中的单件收益按声望档显示；地点告示牌显示当天实际概率与收益。大小奖单独结算。
 新增「每点拾荒声望所需价值」设置，位于「拾荒掉落」。默认 100 信用点，填 200 可将获取速度减半。游戏难度倍率照常生效，调整只影响之后获得的声望。
@@ -25,7 +25,7 @@ Localization 目录中的全部 11 种语言 CSV 与 LootTables/regions.json 必
 兼容「匠作工坊：打包机」（可选）：https://steamcommunity.com/sharedfiles/filedetails/?id=3844812991
 技能加抽沿用当前区域；慧眼识珠在对应物资类别扩展候选，经验与追加物品结算接入原生流程。背包、焚化炉和暂存区沿用对方界面；仅在开启地面扩展且由本模组扩展地面时预留焚化炉空间。告示板不单列第三方技能效果。
 修改拾荒掉落、经济与声望，进度写入当前存档。卸载不会回滚已获得物品或金钱。
-当前游戏 1.0.0.x 已用于本地试玩；0.46D 仅为历史声明，不代表本次在旧分支重新测试。全部模组组合及最新工坊下载内容需另行验证。
+本地构建和规则检查覆盖 1.0.1.2 贝塔版。0.46D 为保留的历史标记。模组组合及最新工坊下载内容需另行验证。
 新增场景美术及封面使用AI辅助生成。
 
 Native mod loader; enable in the Mods menu and restart. No required mods.
@@ -36,12 +36,12 @@ Ground expansion is off by default, including upgrades. Enable it in the Ground 
 With Container Window Scale's Ground scaling enabled, that mod controls position and scale; this mod only optionally adds cells and does not realign the window.
 Compatible with Scavenging Expansion: regional skill draws, native XP accounting and category-specific Insight candidates. Third-party skill effects are not separately itemized on the notice board.
 Compatible with Artisan Workshop: Packing Machine (optional): https://steamcommunity.com/sharedfiles/filedetails/?id=3844812991
-Choose the dump at night, then select a scavenging area. Scavenger is an optional new-game start.
+Choose the dump at night, then select a scavenging area. Dumping Ground Scavenger is an optional new-game start.
 Areas unlock at 0/20/40/60 reputation; valuables at 80; supply crates/keycards and outing at 100.
 Added “Loot value per reputation point” in the Loot section. The default is 100 credits. Enter 200 to halve the gain rate. The difficulty multiplier still applies, and changes affect only future gains.
 Scavenger reputation is capped at 200. Existing saves above 200 are adjusted on load. Unlocked areas and claimed rewards are kept.
 Changes scavenging balance and stores progression in saves. Disabling does not undo existing gains.
-Local playtesting used game 1.0.0.x. The historical 0.46D declaration is not a fresh test of that branch. Other mod combinations and the final Workshop download require separate verification.
+Build and rule checks covered the 1.0.1.2 beta. The manifest retains the historical 0.46D marker. Other mod combinations and the final Workshop download require separate verification.
 Added scene art and cover are AI-assisted.
 
 致谢 / Acknowledgements / Agradecimientos

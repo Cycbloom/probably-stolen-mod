@@ -1,6 +1,6 @@
 [h1]垃圾场拓展：分区拾荒与声望成长[/h1]
 
-[b]1.0.15 更新[/b] 新增「每点拾荒声望所需价值」设置，位于「拾荒掉落」。默认 100 信用点，填 200 可将获取速度减半。游戏难度倍率照常生效，调整只影响之后获得的声望。
+[b]1.0.16 更新[/b] 适配拾荒客更新。模组的开局现在叫「垃圾场拾荒客」，原版「专精」会把拾荒客的人脉项目视为本职。搬运帮手会把原版隐藏藏箱留在垃圾场，废旧机器仍可搬运。
 
 把垃圾场变成可以按需求探索的地方。在八个特色区域中选择目的地，寻找材料、工具、食品、药品、电子零件或水处理用品，并通过拾荒积累声望。
 
@@ -13,7 +13,7 @@
 [*]大奖与小奖使用独立的动态概率：大奖按天增长，小奖按搜索增长，中奖后降低。
 [*]告示牌可查看物品概率，以及基础、贵重品、箱卡、事件和大小奖的期望收益拆分。
 [*]废泵站可找到带水的储水容器，水量、水质和设备剩余使用量各有差异。
-[*]可选「拾荒客」开局，附标准储藏区与工具，每趟增加2次拾荒。
+[*]可选「垃圾场拾荒客」开局，附标准储藏区与工具，每趟增加2次拾荒。
 [*]提供默认/加强预设，支持调整掉落、奖励与区域专精。
 [*]核废料委托附带企业交接纸条，处理地点会影响垃圾场声望。
 [/list]
@@ -42,7 +42,7 @@
 原版客人的对话、接收数量和处理费保持原样。纸条改用更清晰的字体，方便阅读，已有纸条重新打开后也会应用。
 
 [h2]使用方法[/h2]
-订阅下载完成后，在游戏模组菜单启用并重启。夜间前往垃圾场，选择本次作业区域即可。新开局可选「拾荒客」；已有存档也可使用选区和声望系统。
+订阅下载完成后，在游戏模组菜单启用并重启。夜间前往垃圾场，选择本次作业区域即可。新开局可选「垃圾场拾荒客」；已有存档也可使用选区和声望系统。
 使用原生模组加载器，无强制前置。曾手动安装的玩家请移开本地同ID副本，避免覆盖工坊版。
 
 [h2]兼容性[/h2]
@@ -57,7 +57,7 @@
 拾荒拓展联动：技能加抽沿用当前区域；慧眼识珠按对应物资类别扩展候选。经验、技能追加物品与声望结算顺序已适配，背包与焚化炉沿用原生界面入口。仅在开启地面扩展、且地面由本模组扩展时预留炉体空间。告示板未单列第三方技能效果。
 以上模组均为可选安装，本模组可独立使用。
 [h3]存档与游戏版本[/h3]
-本模组改变拾荒经济并保存声望、事件和奖励进度，建议保留存档备份；卸载不会回滚已有物品或金钱。目标游戏版本：1.0.x（清单声明 1.0.0，覆盖 1.0 的修订；另保留历史标记 0.46D）。
+本模组改变拾荒经济并保存声望、事件和奖励进度，建议保留存档备份；卸载不会回滚已有物品或金钱。目标游戏版本：1.0.x（清单声明 1.0.*；另保留历史标记 0.46D）。
 
 [h3]已知限制[/h3]
 [list]
@@ -94,7 +94,7 @@
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.15 Update[/b] Added “Loot value per reputation point” in the Loot section. The default is 100 credits. Enter 200 to halve the gain rate. The difficulty multiplier still applies, and changes affect only future gains.
+[b]1.0.16 Update[/b] The Junker update is supported. The mod's start is now called Dumping Ground Scavenger, and the vanilla Specialist trait treats Junker network upgrades as its own profession. Hauling helpers leave the vanilla Hidden Stash at the dump and can still carry ruined machines.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
@@ -107,7 +107,7 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 [*]Jackpots and minor rewards have separate adaptive odds: jackpots grow by day, minor rewards by search, and wins reduce their odds.
 [*]The notice board shows item probabilities and separate expected-value contributions from basic loot, valuables, crates/keycards, events and rewards.
 [*]Find water-filled containers at the Abandoned Pump Station, with varied fill levels, water quality and remaining equipment uses.
-[*]Optional Scavenger starting scenario with a standard Storage Bay, tools and two extra searches per visit.
+[*]Optional Dumping Ground Scavenger starting scenario with a standard Storage Bay, tools and two extra searches per visit.
 [*]Default/Enhanced presets and configurable loot, rewards and regional specialization.
 [*]Nuclear waste contracts include a corporate handover note, and disposal location affects scrapyard reputation.
 [/list]
@@ -135,7 +135,7 @@ Contracts include a handover note from the corporate waste manager. The original
 Disposal notes use a clearer body font, including notes you already own when reopened.
 
 [h2]How to Play[/h2]
-After subscribing and downloading, enable the mod in the game's Mods menu and restart. Visit the dump at night and select your area. Scavenger is an optional new-game start; existing saves can use area selection and reputation progression.
+After subscribing and downloading, enable the mod in the game's Mods menu and restart. Visit the dump at night and select your area. Dumping Ground Scavenger is an optional new-game start; existing saves can use area selection and reputation progression.
 Uses the native mod loader. No required mods. Remove a manually installed copy with the same mod ID so it does not override the Workshop version.
 
 [h2]Compatibility[/h2]
@@ -150,7 +150,7 @@ Compatible with the following mods:
 Scavenging Expansion: bonus draws use the selected region, Insight expands matching supply categories, and native XP/reputation ordering is preserved. Backpack and furnace features keep their original UI. Furnace space is reserved only with Ground expansion enabled. Third-party skill effects are not itemized on the notice board.
 These mods are optional; this mod can also be used on its own.
 [h3]Saves & Game Version[/h3]
-This mod changes scavenging balance and saves reputation, event and reward progress. Keep a save backup; disabling it does not undo items or money already gained. Target game version: 1.0.x (the manifest declares 1.0.0, covering 1.0 revisions, and retains the historical 0.46D marker).
+This mod changes scavenging balance and saves reputation, event and reward progress. Keep a save backup; disabling it does not undo items or money already gained. Target game version: 1.0.x (the manifest declares 1.0.* and retains the historical 0.46D marker).
 
 [h3]Known Limitations[/h3]
 [list]

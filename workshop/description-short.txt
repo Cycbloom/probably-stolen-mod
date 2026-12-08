@@ -1,4 +1,4 @@
-1.0.15：新增「每点拾荒声望所需价值」设置，位于「拾荒掉落」。默认 100 信用点，填 200 可将获取速度减半。游戏难度倍率照常生效，调整只影响之后获得的声望。
+1.0.16 · 适配拾荒客更新。模组的开局现在叫「垃圾场拾荒客」，原版「专精」会把拾荒客的人脉项目视为本职。搬运帮手会把原版隐藏藏箱留在垃圾场，废旧机器仍可搬运。
 
 将垃圾场扩展为8个可选拾荒区域，各有物资倾向和场景，按需要寻找材料、药品、电子零件与水处理用品。
 
@@ -7,10 +7,10 @@
 • 声望逐步解锁地点，已开放区域的基础收益同步成长。
 • 80声望开放贵重品，100声望开放补给箱、钥匙卡和次日同行服务。
 • 独立区域事件、大奖与小奖，可查看物品概率和收益拆分。
-• 可选「拾荒客」开局，附标准储藏区；提供默认/加强设置。
+• 可选「垃圾场拾荒客」开局，附标准储藏区；提供默认/加强设置。
 
 使用方法：订阅后在模组菜单启用并重启，夜间前往垃圾场选区。
-无强制前置。已兼容 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832421605]更好的拾荒 Better Scavenging[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829053332]声望增加显示 Reputation Pop[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611]店铺便捷升级：背包挂钩/桌面工具箱/NPC鉴别[/url]（均为可选安装）。目标游戏版本：1.0.x（清单声明 1.0.0）。涉及存档与经济调整，建议保留备份。
+无强制前置。已兼容 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832421605]更好的拾荒 Better Scavenging[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829053332]声望增加显示 Reputation Pop[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611]店铺便捷升级：背包挂钩/桌面工具箱/NPC鉴别[/url]（均为可选安装）。目标游戏版本：1.0.x（清单声明 1.0.*）。涉及存档与经济调整，建议保留备份。
 
 已知限制：与同样改写拾荒入口的模组组合仍需试玩；界面位置随游戏版本可能调整；本地同 ID 副本优先于工坊副本。
 
