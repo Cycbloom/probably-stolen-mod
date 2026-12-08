@@ -14,8 +14,8 @@ namespace DumpingGroundMap
 
         private static MethodBase TargetMethod()
         {
-            Type specialist = typeof(PlayerStore).Assembly.GetType("SpecialistHelper");
-            return specialist == null ? null : AccessTools.Method(specialist, "IsOwnGroup", new[] { typeof(string) });
+            Type specialist = ModReflect.FindType("SpecialistHelper");
+            return specialist == null ? null : ModReflect.Target(specialist, "IsOwnGroup", new[] { typeof(string) });
         }
 
         private static void Postfix(string __0, ref bool __result)
