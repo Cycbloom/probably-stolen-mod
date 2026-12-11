@@ -96,6 +96,7 @@ internal static class RulesTests
         assertions += LoggingTests.Run();
         DataAndProbabilityRules();
         RuinedMachineProbabilityRules();
+        RuinedMachineSignRules();
         CacheRules();
         EventAdjustedLootRules();
         EventRules();
@@ -127,6 +128,37 @@ internal static class RulesTests
     {
         ++assertions;
         if (!condition) throw new Exception(message);
+    }
+
+    private static void RuinedMachineSignRules()
+    {
+        for (int points = 0; points <= Reputation.MaxPoints + 1; points++)
+        {
+            var predictions = new List<ValueTuple<string, int, string>>
+            {
+                ValueTuple.Create("rm_scav", 45, "sign_ruined_machine"),
+                ValueTuple.Create("scavGeneral", 20, "scav_token"),
+                ValueTuple.Create("supplier", 75, "sign_water")
+            };
+            var ordinaryScavenger = predictions[1];
+            var waterSupplier = predictions[2];
+            int expected = Math.Min(75, 45 + 3 * (points / 20));
+
+            RuinedMachineSignPatch.ApplyReputation(predictions, points);
+
+            Check(predictions.Count == 3 &&
+                predictions[0].Equals(ValueTuple.Create("rm_scav", expected, "sign_ruined_machine")) &&
+                predictions[1].Equals(ordinaryScavenger) && predictions[2].Equals(waterSupplier),
+                "Only the ruined machine sign scales with reputation at " + points);
+        }
+
+        var withoutSign = new List<ValueTuple<string, int, string>>
+        {
+            ValueTuple.Create("rm_scav", 45, "another_source")
+        };
+        RuinedMachineSignPatch.ApplyReputation(withoutSign, Reputation.MaxPoints);
+        Check(withoutSign.Count == 1 && withoutSign[0].Item2 == 45,
+            "Reputation does not add predictions or boost the same customer from another source");
     }
 
     private static void RuinedMachineProbabilityRules()
