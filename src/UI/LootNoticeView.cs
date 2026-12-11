@@ -79,8 +79,9 @@ namespace DumpingGroundMap
             b.SetSize(620, 640).Center().SetDraggable(false).SetCloseOnEscape(true).OnClose(BoardClosed);
 
             boardRegion = region;
+            string[] minorItems = StashFind.MinorBox.ItemsFor(region.Id);
             List<string> minorNames = new List<string>();
-            foreach (string id in StashFind.MinorBox.ItemsFor(region.Id)) minorNames.Add(Picker.ItemName(id));
+            foreach (string id in minorItems) minorNames.Add(BoardItemName(id));
             boardMinorContents = string.Join(Copy.Get("lootnoticeview_"), minorNames.ToArray());
             boardGroups.Clear();
             boardSupplyItems.Clear();
@@ -200,11 +201,64 @@ namespace DumpingGroundMap
                 ConfigureText(b.Last, 16, true);
                 b.Last.SetTooltip(b.Last.GetText());
             }
+            AddRewardPools(b, StashTemplate.For(region.Id), minorItems);
             b.End();
 
             b.Show();
 
             RefreshBoard();
+        }
+
+        private static void AddRewardPools(CustomUIBuilder b, StashTemplate jackpot, string[] minorItems)
+        {
+            if (jackpot != null)
+            {
+                b.AddSpace(8);
+                b.AddLabel(Copy.Get("lootnoticeview_jackpot"), "board_jackpot_contents");
+                b.Last.SetTextColor(Picker.Accent);
+                Picker.Size(b.Last, -1, RowHeight);
+                ConfigureText(b.Last, 18, false);
+
+                for (int i = 0; i < jackpot.Groups.Length; ++i)
+                {
+                    RewardGroup group = jackpot.Groups[i];
+                    string count = group.Min.ToString(CultureInfo.InvariantCulture);
+                    if (group.Min != group.Max) count += "–" + group.Max.ToString(CultureInfo.InvariantCulture);
+                    AddRewardItems(b, "board_jackpot_group_" + i,
+                        Copy.Get("lootnoticeview_jackpot_group_draw", count), group.Ids);
+                }
+                AddRewardItems(b, "board_jackpot_valuables",
+                    Copy.Get("lootnoticeview_jackpot_extra_valuable"), jackpot.ValuableIds);
+            }
+
+            if (minorItems.Length > 0)
+            {
+                b.AddSpace(8);
+                AddRewardItems(b, "board_minor_contents", Copy.Get("lootnoticeview_minor_crate_draw"),
+                    minorItems, true);
+            }
+        }
+
+        private static void AddRewardItems(CustomUIBuilder b, string id, string heading, string[] items,
+            bool accent = false)
+        {
+            if (items == null || items.Length == 0) return;
+            b.AddLabel(heading, id);
+            Picker.Size(b.Last, -1, RowHeight);
+            ConfigureText(b.Last, accent ? 18 : 16, false);
+            if (accent) b.Last.SetTextColor(Picker.Accent);
+            b.Last.SetTooltip(heading);
+
+            b.BeginGrid(2, 270, RowHeight, 8);
+            for (int i = 0; i < items.Length; ++i)
+            {
+                string name = BoardItemName(items[i]);
+                b.AddLabel(name, id + "_" + i);
+                ConfigureText(b.Last, 18, false);
+                b.Last.SetTooltip(name);
+            }
+            b.End();
+            b.AddSpace(4);
         }
 
         private static BoardRow AddRow(CustomUIBuilder b, string id)
