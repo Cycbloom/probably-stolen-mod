@@ -1,6 +1,6 @@
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.20 Update[/b] At 80 scavenging reputation, once ruined machines are unlocked, the Scrap Pile, E-Waste Slope and Vehicle Graveyard replace valuables with unlocked machine sizes. The three areas favor small, medium and large machines respectively. Odds scale with the valuable chance setting and preserve the old pool's expected value under normal conditions. The reputation rewards, settings and loot board explain the new rule.
+[b]1.0.23 Update[/b] The vanilla Junker Neon Sign now scales with scavenger reputation. Its chance of attracting a ruined machine seller starts at 45%, gains 3 percentage points per 20 reputation, and reaches 75% at 200 reputation. The Loot settings now offer a reputation curve, off by default. The fixed rate defaults to 100 credits per point. With the curve enabled, the default cost rises from 80 to 200 credits per point across reputation tiers. The existing cost setting applies in both modes.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 

@@ -4,7 +4,7 @@
   "title": "垃圾场拓展：分区拾荒与声望成长 / Scrapyard Expansion",
   "author": "Cycbloom",
   "visibility": 2,
-  "changeNote": "1.0.20 · 达到 80 拾荒声望并解锁废旧机器后，拆解堆、电子垃圾坡和报废车场的贵重品槽会改出已解锁尺寸的机器。三区分别偏重小、中、大型。出率随贵重品设置调整，并按原贵重品池的期望收益折算。声望奖励界面、设置和告示板已同步说明。\n\n1.0.20 · At 80 scavenging reputation, once ruined machines are unlocked, the Scrap Pile, E-Waste Slope and Vehicle Graveyard replace valuables with unlocked machine sizes. The three areas favor small, medium and large machines respectively. Odds scale with the valuable chance setting and preserve the old pool's expected value under normal conditions. The reputation rewards, settings and loot board explain the new rule.",
+  "changeNote": "1.0.23 · 展示柜里的原版废旧机器灯牌现在受拾荒声望加成。基础招客率为 45%，每满 20 声望增加 3 个百分点，200 声望时达到 75%。「拾荒掉落」新增默认关闭的声望曲线选项。关闭时默认每 100 信用点增加 1 声望，开启后每点成本随声望分档从 80 增至 200 信用点。原有成本设置在两种模式下均生效。\n\n1.0.23 · The vanilla Junker Neon Sign now scales with scavenger reputation. Its chance of attracting a ruined machine seller starts at 45%, gains 3 percentage points per 20 reputation, and reaches 75% at 200 reputation. The Loot settings now offer a reputation curve, off by default. The fixed rate defaults to 100 credits per point. With the curve enabled, the default cost rises from 80 to 200 credits per point across reputation tiers. The existing cost setting applies in both modes.",
   "tags": [
     "Mod",
     "Gameplay",
