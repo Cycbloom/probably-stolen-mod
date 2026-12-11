@@ -83,7 +83,7 @@ internal static class SoundFeedbackTests
             stored = 6000; Reputation.Reload();
             Check(played.Count == 2 && Reputation.Points == 60, "debug changes and reload do not announce unlocks");
             loaded.SetValue(null, "another-save"); total.SetValue(null, 0L); stored = 6400;
-            Reputation.Add(120);
+            Reputation.Add(100);
             Check(played.Count == 2 && Reputation.Points == 65, "lazy save switch measures growth after reading the save");
 
             Region prizeRegion = null;

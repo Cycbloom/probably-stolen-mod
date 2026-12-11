@@ -9,7 +9,7 @@ internal static class NuclearWasteTests
 {
     private const string Owner = "test.dumping-ground.nuclear-waste";
     private static int checks, notices, notes, audio;
-    private static bool hasStore = true, failWrite;
+    private static bool hasStore = true, failWrite, reputationCurve;
     private static int valuePerPoint = 100;
     private static string run = "a";
     private static DifficultyRules rules;
@@ -33,6 +33,7 @@ internal static class NuclearWasteTests
             Prefix(harmony, typeof(Reputation), "ReadGainMultiplier", "GainMultiplier");
             Prefix(harmony, typeof(Reputation), "get_HasStore", "HasStore");
             Prefix(harmony, typeof(Tuning), "get_ReputationValuePerPoint", "ReputationCost");
+            Prefix(harmony, typeof(Tuning), "get_ReputationCurveEnabled", "ReputationCurveEnabled");
             Prefix(harmony, typeof(PlayerStore), "get_HasInstance", "HasStore");
             Body(harmony, typeof(ModHelper), "SetModDataInt", "WriteInt");
             Body(harmony, typeof(ModHelper), "SetModDataBool", "WriteBool");
@@ -144,6 +145,15 @@ internal static class NuclearWasteTests
 
     private static void ReputationRateRules()
     {
+        Load("fixed-reputation-rate", 8000);
+        rules.reputationGainMultiplier = 1f;
+        Check(Reputation.Add(100) == 100 && Reputation.TotalValue == 8100,
+            "default fixed rate costs 100 credits even after reaching 80 reputation");
+        valuePerPoint = 250;
+        Check(Reputation.Add(250) == 100 && Reputation.TotalValue == 8200,
+            "with the curve off, a custom cost is used directly at every tier");
+        valuePerPoint = 100;
+        reputationCurve = true;
         Load("custom-reputation-rate", 1000);
         rules.reputationGainMultiplier = 1f;
         Check(Reputation.Add(80) == 100 && Reputation.TotalValue == 1100,
@@ -170,6 +180,12 @@ internal static class NuclearWasteTests
         Load("curve-fresh", 0);
         Check(Reputation.Add(30998) == 19999 && Reputation.Add(2) == 1 && Reputation.Points == 200,
             "all six tiers cost 31000 credits in total at the default rate");
+        Load("curve-toggled-off", 10000);
+        Check(Reputation.Add(100) == 50 && Reputation.TotalValue == 10050,
+            "enabling the curve changes only the newly earned reputation");
+        reputationCurve = false;
+        Check(Reputation.Add(100) == 100 && Reputation.TotalValue == 10150,
+            "disabling the curve immediately applies fixed pricing to future gain");
     }
 
     private static void ReputationLimitRules()
@@ -185,10 +201,10 @@ internal static class NuclearWasteTests
         Check(Reputation.Remove(100) == 200 && Reputation.Points == 198 && Region.All[4].Unlocked,
             "nuclear-waste loss takes effect immediately and preserves the open region");
         long gained = Reputation.Add(125);
-        Check(gained == 94 && totals[run] == 19894,
+        Check(gained == 188 && totals[run] == 19988,
             "earnings below the cap preserve difficulty scaling and fractional points: gain="
                 + gained + ", total=" + totals[run]);
-        Check(Reputation.Add(long.MaxValue) == 106 && totals[run] == 20000,
+        Check(Reputation.Add(long.MaxValue) == 12 && totals[run] == 20000,
             "a large gain reports exactly the amount that fits");
         Reputation.ResetSession(); Reputation.Reload();
         Check(Reputation.Points == 200 && Region.All[4].Unlocked, "the cap and open areas survive a reload");
@@ -231,6 +247,7 @@ internal static class NuclearWasteTests
         return false;
     }
     private static bool ReputationCost(ref int __result) { __result = valuePerPoint; return false; }
+    private static bool ReputationCurveEnabled(ref bool __result) { __result = reputationCurve; return false; }
     private static void WriteInt(string mod, string key, int value)
     {
         if (failWrite) throw new InvalidOperationException("test save-data failure");

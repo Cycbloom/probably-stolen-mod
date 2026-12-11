@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace DumpingGroundMap
 {
     /// <summary>
-    /// 声望。按拾荒所得价值与当前声望档位计算新增点数，上限 200。
+    /// 声望。按拾荒所得价值计算新增点数，可选分档折算，上限 200。
     /// 难度会乘在本次所得价值上，倍率直接读游戏的
     /// Difficulty.Rules.reputationGainMultiplier（原生 Difficulty.Vanilla 里
     /// cozy 1.5 / normal 1 / hard 0.75 / challenge 0.5）。
@@ -142,7 +142,7 @@ namespace DumpingGroundMap
         }
 
         /// <summary>把本次所得折算为既有存档单位（百分之一点声望），再四舍五入。</summary>
-        private static long ScaleValue(long value, float multiplier, int baseCost, long current)
+        private static long ScaleByTier(long value, float multiplier, int baseCost, long current)
         {
             double budget = value * (double)multiplier * ValuePerPoint
                 * Tuning.DefaultReputationValuePerPoint / baseCost;
@@ -165,7 +165,7 @@ namespace DumpingGroundMap
         }
 
         /// <summary>
-        /// 按声望档分段结算拾荒所得。基础成本设置和难度只影响新增声望。
+        /// 按固定成本或声望档位结算拾荒所得。设置和难度只影响新增声望。
         /// 返回实际入账的百分之一点数，供飘字与日志使用。
         /// </summary>
         internal static long Add(long value)
@@ -189,7 +189,16 @@ namespace DumpingGroundMap
             string difficultyId;
             float multiplier = ReadGainMultiplier(out difficultyId);
             int baseCost = Tuning.ReputationValuePerPoint;
-            long scaled = ScaleValue(value, multiplier, baseCost, totalValue);
+            long scaled;
+            if (Tuning.ReputationCurveEnabled)
+            {
+                scaled = ScaleByTier(value, multiplier, baseCost, totalValue);
+            }
+            else
+            {
+                double adjusted = value * (double)multiplier * (ValuePerPoint / (double)baseCost);
+                scaled = (long)Math.Round(Math.Min(adjusted, MaxValue - totalValue), MidpointRounding.AwayFromZero);
+            }
             if (scaled <= 0L) return 0L;
             int before = RegionPoints;
             long previous = totalValue;

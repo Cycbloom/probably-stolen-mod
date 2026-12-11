@@ -54,6 +54,19 @@ internal static class GroundOptionTests
                 "non-positive input falls back to 100");
             option = Load(null, "250");
             Check(Tuning.ReputationValuePerPoint == 250, "a custom cost survives reloading the native config");
+            var curve = (ConfigEntry<bool>)config.Get(Tuning.ReputationCurveKey);
+            Check(!curve.Default && !Tuning.ReputationCurveEnabled && !curve.RequiresRestart
+                && curve.Section == reputation.Section && curve.Label() == Copy.Get("tuning_reputation_curve"),
+                "the reputation curve is an opt-in toggle under loot settings without restart");
+            curve.Set(true);
+            Check(Tuning.ReputationCurveEnabled && Tuning.ReputationValuePerPoint == 250,
+                "native Apply enables the curve and preserves the existing cost");
+            string savedCurve = curve.Serialize();
+            curve.Reset();
+            Check(!Tuning.ReputationCurveEnabled, "native Reset disables the curve");
+            Load(null, "250", savedCurve);
+            Check(Tuning.ReputationCurveEnabled, "explicit opt-in survives native config reload");
+            option = Load(null, "250");
             option.Set(true);
             Check(Tuning.GroundEnabled, "native Set applies explicit opt-in");
             string serialized = option.Serialize();
@@ -108,7 +121,7 @@ internal static class GroundOptionTests
         }
     }
 
-    private static ConfigEntry<bool> Load(string saved, string reputationCost = null)
+    private static ConfigEntry<bool> Load(string saved, string reputationCost = null, string reputationCurve = null)
     {
         config = (ModConfig)Activator.CreateInstance(typeof(ModConfig), BindingFlags.Instance | BindingFlags.Public
             | BindingFlags.NonPublic, null, new object[] { Core.Id }, null);
@@ -116,6 +129,7 @@ internal static class GroundOptionTests
         raw[Tuning.GroundWidthKey] = "19"; raw[Tuning.GroundHeightKey] = "31";
         if (saved != null) raw[Tuning.GroundEnabledKey] = saved;
         if (reputationCost != null) raw[Tuning.ReputationValuePerPointKey] = reputationCost;
+        if (reputationCurve != null) raw[Tuning.ReputationCurveKey] = reputationCurve;
         AccessTools.Field(typeof(Tuning), "initialized").SetValue(null, false);
         AccessTools.Field(typeof(Tuning), "hasLive").SetValue(null, false);
         Tuning.Init();
