@@ -234,20 +234,27 @@ namespace DumpingGroundMap
             if (minorItems.Length > 0)
             {
                 b.AddSpace(8);
-                AddRewardItems(b, "board_minor_contents", Copy.Get("lootnoticeview_minor_crate_draw"),
-                    minorItems, true);
+                AddRewardItems(b, "board_minor_contents", Copy.Get("lootnoticeview_minor_find"),
+                    minorItems, Copy.Get("lootnoticeview_minor_reward_quantity"));
             }
         }
 
         private static void AddRewardItems(CustomUIBuilder b, string id, string heading, string[] items,
-            bool accent = false)
+            string details = null)
         {
             if (items == null || items.Length == 0) return;
             b.AddLabel(heading, id);
             Picker.Size(b.Last, -1, RowHeight);
-            ConfigureText(b.Last, accent ? 18 : 16, false);
-            if (accent) b.Last.SetTextColor(Picker.Accent);
+            ConfigureText(b.Last, details == null ? 16 : 18, false);
             b.Last.SetTooltip(heading);
+            if (details != null)
+            {
+                b.Last.SetTextColor(Picker.Accent);
+                b.AddLabel(details, id + "_details");
+                Picker.Size(b.Last, -1, 64);
+                ConfigureText(b.Last, 16, true);
+                b.Last.SetTooltip(details);
+            }
 
             b.BeginGrid(2, 270, RowHeight, 8);
             for (int i = 0; i < items.Length; ++i)
@@ -386,8 +393,9 @@ namespace DumpingGroundMap
             }
             if (showMinor)
             {
-                string minorTip = Copy.Get("lootnoticeview_area_minor_reward_crates") + boardMinorContents
-                    + Copy.Get("lootnoticeview_one_type_per_crate_chosen_at_random");
+                string minorTip = Copy.Get("lootnoticeview_area_minor_reward_items") + boardMinorContents
+                    + "\n" + Copy.Get("lootnoticeview_minor_reward_quantity")
+                    + Copy.Get("lootnoticeview_minor_effective_odds");
                 minorTip += "\n" + (Tuning.MinorWindowEnabled
                     ? Copy.Get("lootnoticeview_per_search_window_misses_increase_odds_wins")
                     : Copy.Get("lootnoticeview_minor_window_is_off_uses_the_effective"))
