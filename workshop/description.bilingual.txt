@@ -6,16 +6,17 @@
 
 [h2]主要内容[/h2]
 [list]
-[*]地图点击选区，地标支持悬停反馈，各区域拥有对应场景与物资倾向。
-[*]地面扩展可单独开启，默认关闭；关闭时由原版或其他模组管理地面尺寸和位置，区域拾荒与声望照常使用。切换后应用并重启游戏。
-[*]支持「储物窗口拖动缩放 / Container Window Scale」：对方启用地面缩放时，由它管理拖动位置与缩放，垃圾场扩展不再覆盖布局。
-[*]每周区域事件带来不同增益，地图和告示牌显示当天活动。
-[*]大奖与小奖使用独立的动态概率：大奖按天增长，小奖按搜索增长，中奖后降低。
-[*]告示牌可查看物品概率，以及基础、贵重品、箱卡、事件和大小奖的期望收益拆分。
-[*]废泵站可找到带水的储水容器，水量、水质和设备剩余使用量各有差异。
-[*]可选「垃圾场拾荒客」开局，附标准储藏区与工具，每趟增加2次拾荒。
-[*]提供默认/加强预设，支持调整掉落、奖励与区域专精。
-[*]核废料委托附带企业交接纸条，处理地点会影响垃圾场声望。
+[*][b]八区分区拾荒[/b]　点击地图选区，鼠标悬停可查看地点。各区有不同场景和物资倾向，可以按需求找材料、药品、工具、电子零件或净水用品。
+[*][b]废旧机器掉落[/b]　达到 80 拾荒声望并通过王尔德的人脉解锁废旧机器后，拆解堆、电子垃圾坡和报废车场的贵重品槽会改出已解锁尺寸的机器。三区分别偏向小型、中型和大型，掉落率随贵重品设置调整。
+[*][b]废旧机器灯牌[/b]　把原版灯牌放进展示柜，可吸引卖废旧机器的拾荒客。招客率从 45% 起，每满 20 声望增加 3 个百分点，200 声望时达到 75%。
+[*][b]区域事件和大小奖[/b]　每个区域有自己的每周事件和奖池。地图标出当天的事件。默认使用动态概率，大奖按天更新，小奖按次搜索更新，两者中奖后都会降低。
+[*][b]选区前查看掉落[/b]　选中区域后打开「查看物品概率」，可以看当天的掉落率和期望收益。告示牌底部列出该区的大小奖候选、大奖每组抽几件，以及小奖件数如何按目标价值和单价折算。
+[*][b]声望奖励[/b]　20、40、60 声望逐步开放新地点并提高已开放区的基础收益。20 声望每天多一名拾荒客，40 声望可付费请帮手搬运，100 声望开放补给箱、对应钥匙卡和次日同行服务。
+[*][b]可调声望与掉落[/b]　可以调整每点声望的基础成本，默认 100 信用点。「启用拾荒声望曲线」默认关闭，开启后每点成本随声望分档提高。提供默认和加强预设，也可单独调整垃圾、区域专精、贵重品和大小奖。
+[*][b]垃圾场拾荒客开局[/b]　可选的新开局，自带标准储藏区和工具，每趟多搜 2 次。夜间去垃圾场也能保住次日客流。
+[*][b]废泵站的水和耗材[/b]　能找到装有不同水量和水质的容器，以及净水设备和检测耗材。部分设备有不同的剩余使用量。
+[*][b]可选地面扩展[/b]　默认关闭。可以调整地面宽高和对齐方式，应用后重启生效。支持「储物窗口拖动缩放 / Container Window Scale」。
+[*][b]核废料清运[/b]　接收委托时会收到清运须知。留在垃圾场地面并在离场时被清走的核废料会降低拾荒声望。
 [/list]
 
 [h2]声望与解锁[/h2]
@@ -100,16 +101,17 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 
 [h2]Main Features[/h2]
 [list]
-[*]Click the overview map to select an area, with responsive landmarks, regional artwork and distinct loot preferences.
-[*]Ground expansion is optional and off by default. When off, the game or other mods control Ground size and position, while regional scavenging and reputation remain available. Apply and restart after changing the toggle.
-[*]Supports Container Window Scale: when its Ground scaling is enabled, it manages the dragged position and scale without this mod overriding the layout.
-[*]Weekly regional events provide different bonuses. Active events appear on the map and notice board.
-[*]Jackpots and minor rewards have separate adaptive odds: jackpots grow by day, minor rewards by search, and wins reduce their odds.
-[*]The notice board shows item probabilities and separate expected-value contributions from basic loot, valuables, crates/keycards, events and rewards.
-[*]Find water-filled containers at the Abandoned Pump Station, with varied fill levels, water quality and remaining equipment uses.
-[*]Optional Dumping Ground Scavenger starting scenario with a standard Storage Bay, tools and two extra searches per visit.
-[*]Default/Enhanced presets and configurable loot, rewards and regional specialization.
-[*]Nuclear waste contracts include a corporate handover note, and disposal location affects scrapyard reputation.
+[*][b]Eight scavenging areas[/b] Choose a destination on the map and hover for details. Each area has its own artwork and loot, from materials and medicine to tools, electronics and water-treatment supplies.
+[*][b]Ruined machine drops[/b] At 80 scavenger reputation, once you unlock ruined machines through the in-game network, the Scrap Pile, E-Waste Slope and Vehicle Graveyard roll for unlocked machine sizes in place of valuables. The areas favor small, medium and large machines respectively, and the valuable chance setting controls the odds.
+[*][b]Junker Neon Sign[/b] Display the vanilla sign to attract a scavenger selling ruined machines. The chance starts at 45%, rises by 3 percentage points every 20 reputation, and reaches 75% at 200 reputation.
+[*][b]Regional events and rewards[/b] Each area has its own weekly event and reward pools. The map marks active events. By default, jackpot odds update by day and minor reward odds update by search. Winning lowers the odds.
+[*][b]Check the loot before you go[/b] Select an area and open its loot notice for current odds and expected value. The bottom lists possible rewards, jackpot draw counts, and how target value and unit price determine minor reward quantities.
+[*][b]Reputation rewards[/b] At 20, 40 and 60 reputation, new areas open and base rewards improve across open areas. At 20, an extra scavenger visits each day. At 40, you can pay a helper to haul loot. At 100, supply crates, matching keycards and the next-day outing service unlock.
+[*][b]Adjustable progression and loot[/b] Set the base cost of a reputation point, which defaults to 100 credits. Enable the optional reputation curve to raise costs by tier. Use the Default or Enhanced preset, or tune junk, area specialization, valuables and reward odds individually.
+[*][b]Dumping Ground Scavenger start[/b] An optional start with a standard Storage Bay, tools and two extra searches per visit. Night trips to the dump preserve the next day's customer traffic.
+[*][b]Water and supplies at the Abandoned Pump Station[/b] Find containers with varied fill levels and water quality, as well as treatment equipment and testing supplies. Some equipment has varying uses remaining.
+[*][b]Optional Ground expansion[/b] Off by default. Adjust the Ground size and alignment, then apply and restart. Compatible with Container Window Scale.
+[*][b]Nuclear waste disposal[/b] The contract comes with disposal instructions. Waste cleared from the scrapyard ground when you leave costs scavenger reputation.
 [/list]
 
 [h2]Reputation & Unlocks[/h2]
