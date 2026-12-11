@@ -1,6 +1,6 @@
 垃圾场拓展 / Scrapyard Expansion
 作者 / Author: Cycbloom
-版本 / Version: 1.0.23
+版本 / Version: 1.0.24
 清单目标游戏版本 / Game versions in the manifest: 1.0.* / 0.46D
 
 订阅安装：等待Steam下载，在游戏模组菜单启用并重启。
@@ -16,7 +16,7 @@ Localization 目录中的全部 11 种语言 CSV 与 LootTables/regions.json 必
 夜间外出选择垃圾场，再选择区域。新档可选「垃圾场拾荒客」，配标准储藏区，可放容器和机器。已有存档可继续使用选区与声望系统，保留原有开局物品。
 开放节点：0入口/生活，20拆解/泵站，40车场/医疗，60电子/武器，80贵重品，100补给箱/钥匙卡及同行服务。
 达到 80 声望并解锁废旧机器后，拆解堆、电子垃圾坡、报废车场会用已解锁尺寸的机器替换贵重品。出率随贵重品设置调整，告示板会显示各尺寸的概率。
-设置中的单件收益按声望档显示；地点告示牌显示当天实际概率与收益。大小奖单独结算。
+设置中的单件收益按声望档显示；地点告示牌显示当天实际概率与收益。滚动到底部可查看大奖各组候选、抽取件数、额外贵重品和小奖候选。小奖随机抽一种物品，件数按设定的小奖目标价值和物品单价折算。
 展示柜里的原版废旧机器灯牌基础招客率为 45%。每满 20 点拾荒声望加 3 个百分点，200 声望时达到 75%。
 「拾荒掉落」里的「启用拾荒声望曲线」默认关闭。关闭时每点使用固定成本，默认 100 信用点。开启后，默认成本随声望档位从 80 增至 200 信用点。「拾荒声望基础成本」在两种模式下均生效，游戏难度倍率照常适用。调整只影响之后获得的声望。
 拾荒声望上限为 200 点。旧档超过 200 点时，读档后按 200 点计算，已解锁区域和已领取奖励保留。
@@ -41,6 +41,7 @@ Compatible with Artisan Workshop: Packing Machine (optional): https://steamcommu
 Choose the dump at night, then select a scavenging area. Dumping Ground Scavenger is an optional new-game start.
 Areas unlock at 0/20/40/60 reputation; valuables at 80; supply crates/keycards and outing at 100.
 At 80 reputation, the Scrap Pile, E-Waste Slope and Vehicle Graveyard roll for unlocked ruined machine sizes in place of valuables. The valuable chance setting adjusts these odds. Check each area’s loot board for the odds by size.
+At the bottom of each area's loot notice, you can see the candidates and draw counts for each jackpot group, the extra valuable pool, and the possible minor rewards. A minor reward selects one item type at random, then uses the configured target value and the item's unit price to determine the quantity.
 The vanilla Junker Neon Sign in the display case has a base chance of 45% to attract a ruined machine seller. Every 20 scavenger reputation adds 3 percentage points, up to 75% at 200 reputation.
 “Enable scavenger reputation curve” in Loot settings is off by default. When off, each point costs a fixed amount, 100 credits by default. When enabled, the default cost rises from 80 to 200 credits across reputation tiers. The base cost setting and difficulty multiplier apply in both modes. Changes affect only future gains.
 Scavenger reputation is capped at 200. Existing saves above 200 are adjusted on load. Unlocked areas and claimed rewards are kept.

@@ -1,6 +1,6 @@
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.23 Update[/b] The vanilla Junker Neon Sign now scales with scavenger reputation. Its chance of attracting a ruined machine seller starts at 45%, gains 3 percentage points per 20 reputation, and reaches 75% at 200 reputation. The Loot settings now offer a reputation curve, off by default. The fixed rate defaults to 100 credits per point. With the curve enabled, the default cost rises from 80 to 200 credits per point across reputation tiers. The existing cost setting applies in both modes.
+[b]1.0.24 Update[/b] Each area's loot notice now lists its possible jackpot and minor rewards at the bottom. The jackpot list shows the items and draw count for each group, plus the pool for one extra valuable. A minor reward selects one item type at random, with the quantity based on the configured target value and that item's unit price. You can compare rewards before choosing where to scavenge.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 

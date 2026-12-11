@@ -1,6 +1,6 @@
 [h1]垃圾场拓展：分区拾荒与声望成长[/h1]
 
-[b]1.0.23 更新[/b] 展示柜里的原版废旧机器灯牌现在受拾荒声望加成。基础招客率为 45%，每满 20 声望增加 3 个百分点，200 声望时达到 75%。「拾荒掉落」新增默认关闭的声望曲线选项。关闭时默认每 100 信用点增加 1 声望，开启后每点成本随声望分档从 80 增至 200 信用点。原有成本设置在两种模式下均生效。
+[b]1.0.24 更新[/b] 各区「查看物品概率」的告示牌末尾新增大奖和小奖清单。大奖列出每组的候选物品和抽取件数，并单列额外抽取的 1 件贵重品。小奖随机抽取一种候选物品，件数按设定的小奖目标价值和物品单价折算。选区前就能比较各地的奖品。
 
 把垃圾场变成可以按需求探索的地方。在八个特色区域中选择目的地，寻找材料、工具、食品、药品、电子零件或水处理用品，并通过拾荒积累声望。
 
@@ -94,7 +94,7 @@
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.23 Update[/b] The vanilla Junker Neon Sign now scales with scavenger reputation. Its chance of attracting a ruined machine seller starts at 45%, gains 3 percentage points per 20 reputation, and reaches 75% at 200 reputation. The Loot settings now offer a reputation curve, off by default. The fixed rate defaults to 100 credits per point. With the curve enabled, the default cost rises from 80 to 200 credits per point across reputation tiers. The existing cost setting applies in both modes.
+[b]1.0.24 Update[/b] Each area's loot notice now lists its possible jackpot and minor rewards at the bottom. The jackpot list shows the items and draw count for each group, plus the pool for one extra valuable. A minor reward selects one item type at random, with the quantity based on the configured target value and that item's unit price. You can compare rewards before choosing where to scavenge.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
