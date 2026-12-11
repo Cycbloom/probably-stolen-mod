@@ -6,17 +6,15 @@
 
 [h2]主要内容[/h2]
 [list]
-[*][b]八区分区拾荒[/b]　点击地图选区，鼠标悬停可查看地点。各区有不同场景和物资倾向，可以按需求找材料、药品、工具、电子零件或净水用品。
-[*][b]废旧机器掉落[/b]　达到 80 拾荒声望并通过王尔德的人脉解锁废旧机器后，拆解堆、电子垃圾坡和报废车场的贵重品槽会改出已解锁尺寸的机器。三区分别偏向小型、中型和大型，掉落率随贵重品设置调整。
-[*][b]废旧机器灯牌[/b]　把原版灯牌放进展示柜，可吸引卖废旧机器的拾荒客。招客率从 45% 起，每满 20 声望增加 3 个百分点，200 声望时达到 75%。
-[*][b]区域事件和大小奖[/b]　每个区域有自己的每周事件和奖池。地图标出当天的事件。默认使用动态概率，大奖按天更新，小奖按次搜索更新，两者中奖后都会降低。
-[*][b]选区前查看掉落[/b]　选中区域后打开「查看物品概率」，可以看当天的掉落率和期望收益。告示牌底部列出该区的大小奖候选、大奖每组抽几件，以及小奖件数如何按目标价值和单价折算。
-[*][b]声望奖励[/b]　20、40、60 声望逐步开放新地点并提高已开放区的基础收益。20 声望每天多一名拾荒客，40 声望可付费请帮手搬运，100 声望开放补给箱、对应钥匙卡和次日同行服务。
-[*][b]可调声望与掉落[/b]　可以调整每点声望的基础成本，默认 100 信用点。「启用拾荒声望曲线」默认关闭，开启后每点成本随声望分档提高。提供默认和加强预设，也可单独调整垃圾、区域专精、贵重品和大小奖。
-[*][b]垃圾场拾荒客开局[/b]　可选的新开局，自带标准储藏区和工具，每趟多搜 2 次。夜间去垃圾场也能保住次日客流。
-[*][b]废泵站的水和耗材[/b]　能找到装有不同水量和水质的容器，以及净水设备和检测耗材。部分设备有不同的剩余使用量。
-[*][b]可选地面扩展[/b]　默认关闭。可以调整地面宽高和对齐方式，应用后重启生效。支持「储物窗口拖动缩放 / Container Window Scale」。
-[*][b]核废料清运[/b]　接收委托时会收到清运须知。留在垃圾场地面并在离场时被清走的核废料会降低拾荒声望。
+[*][b]八区拾荒[/b]　地图选区，各地有独立场景和物资。
+[*][b]废旧机器掉落[/b]　80 声望且已解锁机器时，拆解堆、电子垃圾坡、报废车场的贵重品槽分别偏向小、中、大型机，出率可调。
+[*][b]废旧机器灯牌[/b]　展示柜里的灯牌招客率随声望从 45% 升至 75%（200 声望）。
+[*][b]区域事件与奖品[/b]　地图标出当天事件，告示牌列出掉落率、期望收益和大小奖物品。
+[*][b]声望奖励[/b]　逐步解锁新区域、额外来客、搬运帮手、补给箱、钥匙卡和次日同行。
+[*][b]可调声望与掉落[/b]　提供默认和加强预设，可调声望成本和掉落概率。声望曲线默认关闭。
+[*][b]垃圾场拾荒客开局[/b]　自带标准储藏区和工具，每趟多搜 2 次，夜间去垃圾场保留次日客流。
+[*][b]可选地面扩展[/b]　默认关闭，可调尺寸和对齐，兼容 Container Window Scale。
+[*][b]核废料清运[/b]　委托附清运须知，在垃圾场留下核废料会降低拾荒声望。
 [/list]
 
 [h2]声望与解锁[/h2]
@@ -101,17 +99,15 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 
 [h2]Main Features[/h2]
 [list]
-[*][b]Eight scavenging areas[/b] Choose a destination on the map and hover for details. Each area has its own artwork and loot, from materials and medicine to tools, electronics and water-treatment supplies.
-[*][b]Ruined machine drops[/b] At 80 scavenger reputation, once you unlock ruined machines through the in-game network, the Scrap Pile, E-Waste Slope and Vehicle Graveyard roll for unlocked machine sizes in place of valuables. The areas favor small, medium and large machines respectively, and the valuable chance setting controls the odds.
-[*][b]Junker Neon Sign[/b] Display the vanilla sign to attract a scavenger selling ruined machines. The chance starts at 45%, rises by 3 percentage points every 20 reputation, and reaches 75% at 200 reputation.
-[*][b]Regional events and rewards[/b] Each area has its own weekly event and reward pools. The map marks active events. By default, jackpot odds update by day and minor reward odds update by search. Winning lowers the odds.
-[*][b]Check the loot before you go[/b] Select an area and open its loot notice for current odds and expected value. The bottom lists possible rewards, jackpot draw counts, and how target value and unit price determine minor reward quantities.
-[*][b]Reputation rewards[/b] At 20, 40 and 60 reputation, new areas open and base rewards improve across open areas. At 20, an extra scavenger visits each day. At 40, you can pay a helper to haul loot. At 100, supply crates, matching keycards and the next-day outing service unlock.
-[*][b]Adjustable progression and loot[/b] Set the base cost of a reputation point, which defaults to 100 credits. Enable the optional reputation curve to raise costs by tier. Use the Default or Enhanced preset, or tune junk, area specialization, valuables and reward odds individually.
-[*][b]Dumping Ground Scavenger start[/b] An optional start with a standard Storage Bay, tools and two extra searches per visit. Night trips to the dump preserve the next day's customer traffic.
-[*][b]Water and supplies at the Abandoned Pump Station[/b] Find containers with varied fill levels and water quality, as well as treatment equipment and testing supplies. Some equipment has varying uses remaining.
-[*][b]Optional Ground expansion[/b] Off by default. Adjust the Ground size and alignment, then apply and restart. Compatible with Container Window Scale.
-[*][b]Nuclear waste disposal[/b] The contract comes with disposal instructions. Waste cleared from the scrapyard ground when you leave costs scavenger reputation.
+[*][b]Eight scavenging areas[/b] Pick a destination on the map. Each area has its own scenery and loot.
+[*][b]Ruined machine drops[/b] At 80 reputation, unlocked machines replace valuables in the Scrap Pile, E-Waste Slope and Vehicle Graveyard. They favor small, medium and large machines respectively. Odds are adjustable.
+[*][b]Junker Neon Sign[/b] Display the sign to attract machine sellers. Odds rise from 45% to 75% at 200 reputation.
+[*][b]Regional events and prizes[/b] The map marks active events. Check the loot notice for odds, expected value and prize lists.
+[*][b]Reputation perks[/b] Unlock areas, extra customers, a hauling helper, supply crates, keycards and next-day outings.
+[*][b]Adjustable progression and loot[/b] Use Default or Enhanced presets and tune loot odds or reputation cost. The reputation curve is off by default.
+[*][b]Dumping Ground Scavenger start[/b] Start with a Storage Bay and tools, get two extra searches per visit, and keep next-day customer traffic after a trip to the dump.
+[*][b]Optional Ground expansion[/b] Off by default, with adjustable size and alignment. Supports Container Window Scale.
+[*][b]Nuclear waste disposal[/b] The contract includes disposal instructions. Leaving nuclear waste at the scrapyard costs reputation.
 [/list]
 
 [h2]Reputation & Unlocks[/h2]

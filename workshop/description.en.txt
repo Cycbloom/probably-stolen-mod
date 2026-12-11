@@ -6,17 +6,15 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 
 [h2]Main Features[/h2]
 [list]
-[*][b]Eight scavenging areas[/b] Choose a destination on the map and hover for details. Each area has its own artwork and loot, from materials and medicine to tools, electronics and water-treatment supplies.
-[*][b]Ruined machine drops[/b] At 80 scavenger reputation, once you unlock ruined machines through the in-game network, the Scrap Pile, E-Waste Slope and Vehicle Graveyard roll for unlocked machine sizes in place of valuables. The areas favor small, medium and large machines respectively, and the valuable chance setting controls the odds.
-[*][b]Junker Neon Sign[/b] Display the vanilla sign to attract a scavenger selling ruined machines. The chance starts at 45%, rises by 3 percentage points every 20 reputation, and reaches 75% at 200 reputation.
-[*][b]Regional events and rewards[/b] Each area has its own weekly event and reward pools. The map marks active events. By default, jackpot odds update by day and minor reward odds update by search. Winning lowers the odds.
-[*][b]Check the loot before you go[/b] Select an area and open its loot notice for current odds and expected value. The bottom lists possible rewards, jackpot draw counts, and how target value and unit price determine minor reward quantities.
-[*][b]Reputation rewards[/b] At 20, 40 and 60 reputation, new areas open and base rewards improve across open areas. At 20, an extra scavenger visits each day. At 40, you can pay a helper to haul loot. At 100, supply crates, matching keycards and the next-day outing service unlock.
-[*][b]Adjustable progression and loot[/b] Set the base cost of a reputation point, which defaults to 100 credits. Enable the optional reputation curve to raise costs by tier. Use the Default or Enhanced preset, or tune junk, area specialization, valuables and reward odds individually.
-[*][b]Dumping Ground Scavenger start[/b] An optional start with a standard Storage Bay, tools and two extra searches per visit. Night trips to the dump preserve the next day's customer traffic.
-[*][b]Water and supplies at the Abandoned Pump Station[/b] Find containers with varied fill levels and water quality, as well as treatment equipment and testing supplies. Some equipment has varying uses remaining.
-[*][b]Optional Ground expansion[/b] Off by default. Adjust the Ground size and alignment, then apply and restart. Compatible with Container Window Scale.
-[*][b]Nuclear waste disposal[/b] The contract comes with disposal instructions. Waste cleared from the scrapyard ground when you leave costs scavenger reputation.
+[*][b]Eight scavenging areas[/b] Pick a destination on the map. Each area has its own scenery and loot.
+[*][b]Ruined machine drops[/b] At 80 reputation, unlocked machines replace valuables in the Scrap Pile, E-Waste Slope and Vehicle Graveyard. They favor small, medium and large machines respectively. Odds are adjustable.
+[*][b]Junker Neon Sign[/b] Display the sign to attract machine sellers. Odds rise from 45% to 75% at 200 reputation.
+[*][b]Regional events and prizes[/b] The map marks active events. Check the loot notice for odds, expected value and prize lists.
+[*][b]Reputation perks[/b] Unlock areas, extra customers, a hauling helper, supply crates, keycards and next-day outings.
+[*][b]Adjustable progression and loot[/b] Use Default or Enhanced presets and tune loot odds or reputation cost. The reputation curve is off by default.
+[*][b]Dumping Ground Scavenger start[/b] Start with a Storage Bay and tools, get two extra searches per visit, and keep next-day customer traffic after a trip to the dump.
+[*][b]Optional Ground expansion[/b] Off by default, with adjustable size and alignment. Supports Container Window Scale.
+[*][b]Nuclear waste disposal[/b] The contract includes disposal instructions. Leaving nuclear waste at the scrapyard costs reputation.
 [/list]
 
 [h2]Reputation & Unlocks[/h2]
