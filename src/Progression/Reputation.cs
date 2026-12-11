@@ -10,14 +10,12 @@ using UnityEngine.UI;
 namespace DumpingGroundMap
 {
     /// <summary>
-    /// 声望。每趟拾荒捡到的东西按当前金币价值累计，默认每 100 价值记 1 点声望，上限 200。
-    /// 难度会乘在「本次新增的累计价值」上：倍率直接读游戏的
+    /// 声望。按拾荒所得价值与当前声望档位计算新增点数，上限 200。
+    /// 难度会乘在本次所得价值上，倍率直接读游戏的
     /// Difficulty.Rules.reputationGainMultiplier（原生 Difficulty.Vanilla 里
-    /// cozy 1.5 / normal 1 / hard 0.75 / challenge 0.5），因此最高难度
-    /// 「赤字连连」是 200 价值 1 点、最低难度「价格欺诈」是约 66.7 价值 1 点。
+    /// cozy 1.5 / normal 1 / hard 0.75 / challenge 0.5）。
     /// 按存档隔离：只写 PlayerStore.modData（ModHelper.Get/SetModDataInt），
-    /// 随存档本体保存。key 是 rep_total_value，存累计价值，
-    /// 不足 100 的余数不会丢。中途强退时当晚声望会丢，与当晚其它收益一致。
+    /// 随存档本体保存。rep_total_value 沿用百分之一点声望的存档单位。
     ///
     /// 调试项的特殊路径（0.3.35）：
     /// - 改设置时没有存档（主菜单只有这里能打开模组设置）：不能碰
@@ -35,6 +33,11 @@ namespace DumpingGroundMap
         private const long MaxValue = MaxPoints * ValuePerPoint;
         internal const string DataKey = "rep_total_value";
         internal const string RegionPeakKey = "rep_region_peak";
+        // Each pair gives the upper reputation boundary and the default cost per point.
+        private static readonly int[,] GainTiers =
+        {
+            { 20, 80 }, { 40, 90 }, { 60, 100 }, { 80, 120 }, { 100, 160 }, { MaxPoints, 200 }
+        };
         private static int protectedRegionPoints;
         internal static int RegionPoints { get { return Math.Max(Points, protectedRegionPoints); } }
 
@@ -98,10 +101,10 @@ namespace DumpingGroundMap
             ApplyPendingDebugPoints(true);
         }
 
-        /// <summary>累计价值，供日志核对。</summary>
+        /// <summary>累计声望的存档值，单位为百分之一点。</summary>
         internal static long TotalValue { get { return totalValue; } }
 
-        /// <summary>未取整的声望点数（累计价值 / 100），用于两位小数显示。</summary>
+        /// <summary>未取整的声望点数，用于两位小数显示。</summary>
         internal static float ExactPoints { get { return totalValue / (float)ValuePerPoint; } }
 
         /// <summary>
@@ -139,17 +142,31 @@ namespace DumpingGroundMap
         }
 
         /// <summary>把本次所得折算为既有存档单位（百分之一点声望），再四舍五入。</summary>
-        private static long ScaleValue(long value, float multiplier, int requiredValue, long available)
+        private static long ScaleValue(long value, float multiplier, int baseCost, long current)
         {
-            if (multiplier == 1f && requiredValue == ValuePerPoint) return Math.Min(value, available);
-            double scaled = Math.Min(value * (double)multiplier * (ValuePerPoint / (double)requiredValue), available);
-            return scaled <= 0d ? 0L : (long)Math.Round(scaled, MidpointRounding.AwayFromZero);
+            double budget = value * (double)multiplier * ValuePerPoint
+                * Tuning.DefaultReputationValuePerPoint / baseCost;
+            long start = current;
+            for (int tier = 0; tier < GainTiers.GetLength(0); tier++)
+            {
+                long boundary = GainTiers[tier, 0] * ValuePerPoint;
+                if (current >= boundary) continue;
+
+                int cost = GainTiers[tier, 1];
+                long remaining = boundary - current;
+                double costToBoundary = remaining * cost;
+                if (budget < costToBoundary)
+                    return current - start + (long)Math.Round(budget / cost, MidpointRounding.AwayFromZero);
+
+                budget -= costToBoundary;
+                current = boundary;
+            }
+            return current - start;
         }
 
         /// <summary>
-        /// 把一趟拾荒的总价值折成声望；难度倍率乘在「本次新增的累计价值」上，
-        /// 当前每点所需价值和难度只影响新增声望。返回实际入账的百分之一点数，供飘字与日志使用。
-        /// 不足 100 的部分留在 modData 里继续累计。
+        /// 按声望档分段结算拾荒所得。基础成本设置和难度只影响新增声望。
+        /// 返回实际入账的百分之一点数，供飘字与日志使用。
         /// </summary>
         internal static long Add(long value)
         {
@@ -167,24 +184,23 @@ namespace DumpingGroundMap
                 totalValue = LoadTotal();
                 protectedRegionPoints = StoredRegionPeak();
             }
-            long available = MaxValue - totalValue;
-            if (available <= 0L) return 0L;
+            if (totalValue >= MaxValue) return 0L;
 
             string difficultyId;
             float multiplier = ReadGainMultiplier(out difficultyId);
-            int requiredValue = Tuning.ReputationValuePerPoint;
-            long scaled = ScaleValue(value, multiplier, requiredValue, available);
+            int baseCost = Tuning.ReputationValuePerPoint;
+            long scaled = ScaleValue(value, multiplier, baseCost, totalValue);
             if (scaled <= 0L) return 0L;
             int before = RegionPoints;
             long previous = totalValue;
             totalValue = WriteStored(totalValue + scaled);
             long gained = totalValue - previous;
             SoundFeedback.ReputationGained(before, RegionPoints);
-            if (multiplier != 1f || requiredValue != Tuning.DefaultReputationValuePerPoint)
+            if (multiplier != 1f || baseCost != Tuning.DefaultReputationValuePerPoint)
             {
                 ModLogger.Info("reputation: difficulty=" + difficultyId
                     + " multiplier=" + multiplier.ToString("0.###", CultureInfo.InvariantCulture)
-                    + " value_per_point=" + requiredValue
+                    + " base_cost=" + baseCost
                     + " value=" + value + " -> " + gained);
             }
             return gained;
@@ -445,7 +461,7 @@ namespace DumpingGroundMap
             return before - totalValue;
         }
 
-        /// <summary>按声望范围写入 PlayerStore.modData，返回用于缓存的累计价值。</summary>
+        /// <summary>按声望范围写入 PlayerStore.modData，返回用于缓存的存档值。</summary>
         private static long WriteStored(long value)
         {
             value = Math.Max(0L, Math.Min(value, MaxValue));

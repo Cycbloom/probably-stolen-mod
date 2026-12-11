@@ -146,20 +146,30 @@ internal static class NuclearWasteTests
     {
         Load("custom-reputation-rate", 1000);
         rules.reputationGainMultiplier = 1f;
-        Check(Reputation.Add(100) == 100 && Reputation.TotalValue == 1100,
-            "the default rate preserves a point for each 100 credits on normal difficulty");
+        Check(Reputation.Add(80) == 100 && Reputation.TotalValue == 1100,
+            "the first tier costs 80 credits per point on normal difficulty");
         valuePerPoint = 250;
-        Check(Reputation.Add(250) == 100 && Reputation.TotalValue == 1200,
+        Check(Reputation.Add(200) == 100 && Reputation.TotalValue == 1200,
             "changing the cost affects future gain without recomputing existing points");
         rules.reputationGainMultiplier = 0.5f;
-        Check(Reputation.Add(250) == 50 && Reputation.TotalValue == 1250,
+        Check(Reputation.Add(200) == 50 && Reputation.TotalValue == 1250,
             "the configured cost preserves the game's difficulty multiplier");
         valuePerPoint = 50;
-        Check(Reputation.Add(250) == 250 && Reputation.TotalValue == 1500,
+        Check(Reputation.Add(200) == 250 && Reputation.TotalValue == 1500,
             "reducing the cost makes future reputation gain faster");
         Check(Reputation.Remove(100) == 200 && Reputation.TotalValue == 1300,
             "the required value for earnings does not change waste penalties");
         valuePerPoint = 100;
+        rules.reputationGainMultiplier = 1f;
+        Load("curve-boundary", 1950);
+        Check(Reputation.Add(130) == 150 && Reputation.TotalValue == 2100,
+            "a single search pays 40 credits for the last half point of the first tier and 90 for the next point");
+        Load("curve-late-boundaries", 7900);
+        Check(Reputation.Add(3520) == 2200 && Reputation.TotalValue == 10100,
+            "a large search pays each successive tier from 79 through 101");
+        Load("curve-fresh", 0);
+        Check(Reputation.Add(30998) == 19999 && Reputation.Add(2) == 1 && Reputation.Points == 200,
+            "all six tiers cost 31000 credits in total at the default rate");
     }
 
     private static void ReputationLimitRules()
@@ -175,10 +185,10 @@ internal static class NuclearWasteTests
         Check(Reputation.Remove(100) == 200 && Reputation.Points == 198 && Region.All[4].Unlocked,
             "nuclear-waste loss takes effect immediately and preserves the open region");
         long gained = Reputation.Add(125);
-        Check(gained == 188 && totals[run] == 19988,
+        Check(gained == 94 && totals[run] == 19894,
             "earnings below the cap preserve difficulty scaling and fractional points: gain="
                 + gained + ", total=" + totals[run]);
-        Check(Reputation.Add(long.MaxValue) == 12 && totals[run] == 20000,
+        Check(Reputation.Add(long.MaxValue) == 106 && totals[run] == 20000,
             "a large gain reports exactly the amount that fits");
         Reputation.ResetSession(); Reputation.Reload();
         Check(Reputation.Points == 200 && Region.All[4].Unlocked, "the cap and open areas survive a reload");
