@@ -1433,6 +1433,15 @@ internal static class RulesTests
                 && legacyManager.GetActiveEvents().Count == 1, "Repeated load cannot duplicate repaired news");
 
             StoreEventManager currentManager = new StoreEventManager();
+            StoreEventManager pending = new StoreEventManager();
+            pending.futurEvents.Add(legacy);
+            pending.futurEventsDay.Add(1);
+            pending.futurEvents.Add(unrelated);
+            pending.futurEventsDay.Add(5);
+            StashFind.CancelPendingNews(pending);
+            Check(pending.futurEvents.Count == 1 && pending.futurEvents[0] == unrelated
+                && pending.futurEventsDay.Count == 1 && pending.futurEventsDay[0] == 5,
+                "disabling price drops removes only pending jackpot events and their countdowns");
             StoreEvent current = new StoreEvent();
             current.identifier = "dgm_stash_refuse";
             current.duration = 1;

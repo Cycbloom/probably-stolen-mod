@@ -43,6 +43,12 @@ internal static class GroundOptionTests
             Check(Tuning.GroundWidth == 19 && Tuning.GroundHeight == 31,
                 "upgrade retains old dimension preferences without enabling expansion");
             var reputation = (ConfigEntry<int>)config.Get(Tuning.ReputationValuePerPointKey);
+            var priceDrop = (ConfigEntry<bool>)config.Get(Tuning.JackpotPriceDropKey);
+            Check(priceDrop.Default && Tuning.JackpotPriceDropEnabled && !priceDrop.RequiresRestart,
+                "jackpot price drops default on for existing configurations");
+            priceDrop.Set(false);
+            Check(!Tuning.JackpotPriceDropEnabled, "the price drop can be disabled independently");
+            priceDrop.Reset();
             Check(reputation != null && !reputation.HasRange && !reputation.RequiresRestart
                 && reputation.Default == 100 && Tuning.ReputationValuePerPoint == 100,
                 "missing reputation key defaults to 100 with native exact integer input");

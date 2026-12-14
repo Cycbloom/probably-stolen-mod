@@ -257,10 +257,11 @@ namespace DumpingGroundMap
             hitDay = today;
             if (Tuning.StashWindowEnabled) adaptiveHitDay = today;
             hitRegion = region.Id;
-            newsDay = today + 1;
+            bool priceDrop = Tuning.JackpotPriceDropEnabled;
+            newsDay = priceDrop ? today + 1 : -1;
             newsFired = -1;
             // Keep newsDay for the next-day fallback if queueing fails.
-            bool newsQueued = QueueNewsForTomorrow(template);
+            bool newsQueued = priceDrop && QueueNewsForTomorrow(template);
             SaveState();
             SoundFeedback.Jackpot();
             NotifyFind(region.Id);
@@ -707,6 +708,11 @@ namespace DumpingGroundMap
         {
             if (!Core.Enabled || manager == null) return;
             EnsureLoaded();
+            if (!Tuning.JackpotPriceDropEnabled)
+            {
+                CancelPendingNews(manager);
+                return;
+            }
             if (newsDay <= 0) return;
 
             int today = Today();
@@ -751,6 +757,25 @@ namespace DumpingGroundMap
             {
                 ModLogger.Warning("stash: news queue failed: " + ex.Message);
             }
+        }
+
+        internal static void CancelPendingNews(StoreEventManager manager)
+        {
+            if (manager == null || manager.futurEvents == null || manager.futurEventsDay == null
+                || manager.futurEvents.Count != manager.futurEventsDay.Count) return;
+
+            const string prefix = "dgm_stash_";
+            for (int i = manager.futurEvents.Count - 1; i >= 0; --i)
+            {
+                StoreEvent ev = manager.futurEvents[i];
+                if (ev == null || ev.identifier == null || !ev.identifier.StartsWith(prefix, StringComparison.Ordinal)
+                    || StashTemplate.For(ev.identifier.Substring(prefix.Length)) == null) continue;
+                manager.futurEvents.RemoveAt(i);
+                manager.futurEventsDay.RemoveAt(i);
+            }
+            if (newsDay <= 0) return;
+            newsDay = -1;
+            SaveState();
         }
 
         /// <summary>中奖当场按「明天」入队；同 id 事件已存在时不重复排。</summary>
@@ -900,6 +925,11 @@ namespace DumpingGroundMap
                     + " phase=" + phase + " hit_day=" + hitDay
                     + " hit_region=" + hitRegion + " news_day=" + newsDay
                     + " news_fired=" + newsFired + " store=" + (saveName ?? "?"));
+                if (!Tuning.JackpotPriceDropEnabled)
+                {
+                    CancelPendingNews(StoreStation.Instance.storeEventManager);
+                    return;
+                }
                 int repaired = RepairLegacyNews(StoreStation.Instance.storeEventManager, Today(), newsFired, hitRegion);
                 if (repaired > 0)
                     ModLogger.Info("stash: repaired legacy queued news count=" + repaired);

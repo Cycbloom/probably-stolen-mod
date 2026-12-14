@@ -51,6 +51,7 @@ namespace DumpingGroundMap
         internal const float StashCapMin = 0.1f;
         internal const float StashCapMax = 5.0f;
         internal const string StashWindowKey = "stash_window_enabled";
+        internal const string JackpotPriceDropKey = "jackpot_price_drop";
         internal const bool DefaultStashWindow = true;
 
         /// <summary>
@@ -146,6 +147,11 @@ namespace DumpingGroundMap
         private static ConfigEntry<float> minorValueEntry;
         private static ConfigEntry<float> stashCapEntry;
         private static ConfigEntry<bool> stashWindowEntry;
+        private static ConfigEntry<bool> jackpotPriceDropEntry;
+        internal static bool JackpotPriceDropEnabled
+        {
+            get { return jackpotPriceDropEntry == null || jackpotPriceDropEntry.Value; }
+        }
         private static ConfigEntry<bool> foreignEnabledEntry;
         private static ConfigEntry<float> foreignPercentEntry;
         private static ConfigEntry<bool> foreignVanillaEntry;
@@ -664,6 +670,10 @@ namespace DumpingGroundMap
                     {
                         return Copy.Get("tuning_on_odds_stay_fixed_throughout_the_day");
                     }, false);
+
+                jackpotPriceDropEntry = config.Define(JackpotPriceDropKey, true, SectionName,
+                    delegate { return Copy.Get("tuning_jackpot_price_drop"); },
+                    delegate { return Copy.Get("tuning_jackpot_price_drop_tip"); }, false);
 
                 stashCapEntry = config.Define(StashCapKey, DefaultStashCap, SectionName,
                     delegate { return Copy.Get("tuning_jackpot_chance_cap_0_1_5_0"); },
