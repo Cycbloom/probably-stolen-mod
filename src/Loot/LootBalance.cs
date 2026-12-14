@@ -8,10 +8,11 @@ namespace DumpingGroundMap
     {
         internal const float Baseline = 12.24f;
         internal static int Stage(int reputation) { return Math.Max(0, Math.Min(3, reputation / 20)); }
-        internal static float Target(int reputation) { return Baseline * (1f + 0.1f * Stage(reputation)); }
+        internal static float Target(int reputation) { return Target(reputation, Tuning.RewardStep); }
+        private static float Target(int reputation, int step) { return Baseline * (1f + step * Stage(reputation) / 100f); }
         internal static float JunkBase(Region region) { return 0.5f; }
 
-        internal static void Apply(Region region, string[] ids, float[] weights, int reputation)
+        internal static void Apply(Region region, string[] ids, float[] weights, int reputation, int step)
         {
             Dictionary<int, List<int>> groups = new Dictionary<int, List<int>>();
             double[] values = new double[ids.Length];
@@ -25,7 +26,7 @@ namespace DumpingGroundMap
                 group.Add(i);
             }
             float junk = JunkBase(region);
-            double target = (Target(reputation) - junk * LootCatalog.ValueOf("junk")) / (1d - junk);
+            double target = (Target(reputation, step) - junk * LootCatalog.ValueOf("junk")) / (1d - junk);
             double low = -80d, high = 80d;
             // Explicit category/fill constraints can put the requested target outside
             // the attainable range. Preserve those constraints and use the nearest EV.

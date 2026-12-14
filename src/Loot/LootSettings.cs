@@ -5,11 +5,13 @@ namespace DumpingGroundMap
     /// <summary>Inputs to probability calculation, independent of config and UI state.</summary>
     internal struct LootSettings : IEquatable<LootSettings>
     {
+        internal readonly int RewardStep;
         internal readonly float JunkPercent, HighPercent, SpecialtyPercent, CratePercent, KeycardPercent,
             ForeignPercent;
 
         internal LootSettings(float junk, float high, float specialty, float crate, float card, float foreign = 0f)
         {
+            RewardStep = Tuning.RewardStep;
             JunkPercent = junk;
             HighPercent = high;
             SpecialtyPercent = specialty;
@@ -20,7 +22,7 @@ namespace DumpingGroundMap
 
         public bool Equals(LootSettings other)
         {
-            return JunkPercent == other.JunkPercent && HighPercent == other.HighPercent
+            return RewardStep == other.RewardStep && JunkPercent == other.JunkPercent && HighPercent == other.HighPercent
                 && SpecialtyPercent == other.SpecialtyPercent && CratePercent == other.CratePercent
                 && KeycardPercent == other.KeycardPercent && ForeignPercent == other.ForeignPercent;
         }

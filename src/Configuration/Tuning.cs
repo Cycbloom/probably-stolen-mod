@@ -607,7 +607,9 @@ namespace DumpingGroundMap
                     JunkMin, JunkMax,
                     delegate
                     {
-                        return Copy.Get("tuning_range_0_150_default_100_100_gives");
+                        return Copy.Get("tuning_range_0_150_default_100_100_gives",
+                            LootBalance.Target(20).ToString("F2"), LootBalance.Target(40).ToString("F2"),
+                            LootBalance.Target(60).ToString("F2"));
                     },
                     false);
 
@@ -660,7 +662,7 @@ namespace DumpingGroundMap
                     MinorValueMin, MinorValueMax,
                     delegate
                     {
-                        return Copy.Get("tuning_sets_how_much_a_minor_prize_crate", StashFind.MinorMaxItems);
+                        return Copy.Get("tuning_sets_how_much_a_minor_prize_crate");
                     },
                     false);
 
@@ -709,12 +711,12 @@ namespace DumpingGroundMap
                     },
                     false);
 
-                reputationCurveEntry = config.Define(ReputationCurveKey, false, SectionName,
+                reputationCurveEntry = config.Define(ReputationCurveKey, false, BalanceSection,
                     delegate { return Copy.Get("tuning_reputation_curve"); }, null, false);
 
                 // An unbounded integer entry uses the native text box for exact input.
                 reputationValuePerPointEntry = config.Define(ReputationValuePerPointKey, DefaultReputationValuePerPoint,
-                    SectionName, delegate { return Copy.Get("tuning_reputation_value_per_point"); }, null, null,
+                    BalanceSection, delegate { return Copy.Get("tuning_reputation_value_per_point"); }, null, null,
                     delegate { return Copy.Get("tuning_reputation_value_per_point_tooltip"); }, false);
                 reputationValuePerPointEntry.OnChanged += delegate(int value)
                 {

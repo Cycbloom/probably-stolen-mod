@@ -54,7 +54,7 @@ namespace DumpingGroundMap
             // 2) 垃圾概率 = 插值后的垃圾占比 × 垃圾倍率。垃圾倍率是唯一能
             //    单独调垃圾多少的旋钮，专精插值不会把它清零。
             // Locked previews use the distribution available when that area opens.
-            LootBalance.Apply(region, ids, weights, Math.Max(reputation, region.RequiredReputation));
+            LootBalance.Apply(region, ids, weights, Math.Max(reputation, region.RequiredReputation), settings.RewardStep);
             float junkBase = LootBalance.JunkBase(region);
             float junkProb = ProbabilityMath.Clamp(junkBase * settings.JunkPercent / 100f, 0f, 0.995f);
 

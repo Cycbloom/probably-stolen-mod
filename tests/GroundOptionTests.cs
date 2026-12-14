@@ -137,37 +137,62 @@ internal static class GroundOptionTests
                 && Tuning.IsSectionKey(entry.Section), "live integer balance entry " + key);
             entry.Set(value);
         };
-        set("sign_step", 10);
-        set("sign_bonus", 5);
-        set("sign_cap", 65);
+        var sign = (ConfigEntry<bool>)config.Get("sign_reputation");
+        Check(sign.Default && Tuning.SignReputationEnabled, "sign bonus enabled by default");
         var predictions = new List<ValueTuple<string, int, string>>
         {
             ValueTuple.Create("rm_scav", 45, "sign_ruined_machine"),
             ValueTuple.Create("rm_scav", 90, "sign_ruined_machine")
         };
-        RuinedMachineSignPatch.ApplyReputation(predictions, 50);
-        Check(predictions[0].Item2 == 65 && predictions[1].Item2 == 90, "preserve higher native chance");
-        set("sign_step", 0);
-        Check(Tuning.Balance("sign_step", 20) == 1, "step cannot divide by zero");
+        sign.Set(false);
+        RuinedMachineSignPatch.ApplyReputation(predictions, 200);
+        Check(predictions[0].Item2 == 45 && predictions[1].Item2 == 90, "disabled sign stays native");
+        sign.Reset();
+        RuinedMachineSignPatch.ApplyReputation(predictions, 200);
+        Check(predictions[0].Item2 == 75 && predictions[1].Item2 == 90, "preserve higher native chance");
+        var preview = new ReputationExpectationPreview();
+        var cache = new LootTableCache();
+        Check(Tuning.RewardStep == 10, "default stage bonus");
+        foreach (int step in new[] { 0, 10, 30 })
+        {
+            set("reward_step", step);
+            var settings = new LootSettings(100, 0, 75, 0, 0);
+            for (int stage = 1; stage <= 3; stage++)
+            {
+                float target = 12.24f * (1 + stage * step / 100f);
+                Check(Math.Abs(preview.Get(stage, settings).Base - target) < 0.01f, "preview tracks stage bonus");
+                Check(PerkCatalog.For(stage * 20).Description.Contains((stage * step).ToString()),
+                    "perk description shows cumulative bonus");
+            }
+            foreach (Region region in Region.All)
+                foreach (int specialty in new[] { 25, 50, 75, 100 })
+                {
+                    var snapshot = new LootSettings(100, 0, specialty, 0, 0);
+                    float expected = 12.24f * (1 + 3 * step / 100f);
+                    // The pump's fixed container mix sets a floor even with growth disabled.
+                    if (region.Id == "water" && specialty == 100 && step == 0)
+                    {
+                        expected = 13.45017f;
+                        Check(Math.Abs(cache.Get(region, snapshot, false, 1, 20).Ev - expected) < 0.01f,
+                            "pump floor at unlock");
+                    }
+                    float actual = cache.Get(region, snapshot, false, 1, 60).Ev;
+                    Check(Math.Abs(actual - expected) < 0.01f, "target " + region.Id + " step=" + step
+                        + " spec=" + specialty + " ev=" + actual);
+                }
+        }
+        set("reward_step", 31);
+        Check(Tuning.RewardStep == 30, "stage bonus capped");
+        ((ConfigEntry<int>)config.Get("reward_step")).Reset();
         set("helper_fee", 99);
         set("outing_fee", 37);
         set("outing_attempts", 4);
         Check(ScavHelperService.Fee == 99 && OutingRules.Fee == 37 && OutingRules.Attempts(3, true) == 7,
             "service overrides");
-        set("minor_limit", 3);
-        Check(StashFind.MinorMaxItems == 3 && RewardExpectation.MeanMinorCount(200, 1) == 3,
-            "minor EV uses payout limit");
-        set("jackpot_discount", 110);
-        Check(Tuning.Balance("jackpot_discount", 20) == 95, "discount bounded");
         set("waste_loss", 0);
         Check(NuclearWaste.BasePointsPerBarrel == 0, "optional waste penalty");
-        set("curve_cost_0", 50);
-        set("curve_cost_20", 150);
-        var scale = AccessTools.Method(typeof(Reputation), "ScaleByTier");
-        Check((long)scale.Invoke(null, new object[] { 400L, 1f, 200, 1900L }) == 200L,
-            "base cost scales custom percentages across tier boundary");
-        foreach (ConfigEntry entry in (List<ConfigEntry>)AccessTools.Field(typeof(ModConfig), "entries").GetValue(config))
-            if (entry.Section == "dgm_settings_section_balance") ((ConfigEntry<int>)entry).Reset();
+        foreach (string key in new[] { "helper_fee", "outing_fee", "outing_attempts", "waste_loss" })
+            ((ConfigEntry<int>)config.Get(key)).Reset();
     }
 
     private static ConfigEntry<bool> Load(string saved, string reputationCost = null, string reputationCurve = null)

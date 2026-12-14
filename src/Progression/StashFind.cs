@@ -54,7 +54,7 @@ namespace DumpingGroundMap
 
         /// <summary>小奖件数区间与目标价值浮动范围。</summary>
         internal const int MinorMinItems = 1;
-        internal static int MinorMaxItems { get { return Tuning.Balance("minor_limit", 12); } }
+        internal const int MinorMaxItems = 12;
         internal const float MinorValueFloor = 0.75f;
         internal const float MinorValueCeil = 1.25f;
 
@@ -488,7 +488,7 @@ namespace DumpingGroundMap
 
         /// <summary>
         /// 件数由目标价值反推：在 目标值 × [0.75, 1.25] 里取一个金额，
-        /// 除以该箱单价后四舍五入，限制在 1 件到设置上限之间。crateValue 回传实际金额。
+        /// 除以该箱单价后四舍五入，夹在 1–12 件。crateValue 回传实际金额。
         /// </summary>
         private static int MinorCount(MinorBox box, out int crateValue)
         {
@@ -870,7 +870,7 @@ namespace DumpingGroundMap
                     int percent = template.PricePercents != null && i < template.PricePercents.Length
                         ? template.PricePercents[i] : 0;
                     if (string.IsNullOrEmpty(type) || percent == 0) continue;
-                    ev.negociationDatas.Add(new NegociationData(type, percent < 0 ? -Tuning.Balance("jackpot_discount", 20) : percent,
+                    ev.negociationDatas.Add(new NegociationData(type, percent,
                         template.NewsName, template.DisplayName));
                 }
             }
