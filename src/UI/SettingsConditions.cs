@@ -6,14 +6,14 @@ namespace DumpingGroundMap
 {
     internal static partial class NativeSettings
     {
-        private static CustomUIElement rewardInput, costInput, curveToggle, costTable;
+        private static CustomUIElement costInput, curveToggle, costTable;
         private static CustomUIElement groundToggle, foreignToggle, vanillaToggle, debugToggle, popToggle;
         private static GameObject debugRow;
         private static readonly List<CustomUIElement> groundButtons = new List<CustomUIElement>();
 
         private static bool IsConditionalKey(string key)
         {
-            return key == Tuning.RewardStepKey || key == Tuning.ReputationValuePerPointKey
+            return key == Tuning.ReputationValuePerPointKey
                 || key == Tuning.ReputationCurveKey || key == Tuning.GroundEnabledKey
                 || key == Tuning.ForeignEnabledKey || key == Tuning.ForeignVanillaKey
                 || key == Tuning.ReputationPopKey;
@@ -40,7 +40,6 @@ namespace DumpingGroundMap
             if (element == null) return;
             switch (key)
             {
-                case Tuning.RewardStepKey: rewardInput = element; break;
                 case Tuning.ReputationValuePerPointKey: costInput = element; break;
                 case Tuning.ReputationCurveKey:
                     curveToggle = element;
@@ -59,11 +58,7 @@ namespace DumpingGroundMap
                 case Tuning.ForeignVanillaKey: vanillaToggle = element; break;
                 case Tuning.ReputationPopKey: popToggle = element; break;
             }
-            if (element.input != null) element.OnInputChanged(delegate(string value)
-            {
-                if (key == Tuning.ReputationValuePerPointKey) RefreshConditions();
-                else Refresh();
-            });
+            if (element.input != null) element.OnInputChanged(delegate(string value) { RefreshConditions(); });
             if (element.toggle != null) element.OnToggle(delegate(bool value)
             {
                 RefreshConditions();
@@ -113,7 +108,7 @@ namespace DumpingGroundMap
 
         private static void ClearConditions()
         {
-            rewardInput = costInput = curveToggle = costTable = null;
+            costInput = curveToggle = costTable = null;
             groundToggle = foreignToggle = vanillaToggle = debugToggle = popToggle = null;
             debugRow = null;
             groundButtons.Clear();

@@ -421,5 +421,6 @@ balance_waste_loss,"Потеря репутации за бочку ядерны
 dgm_settings_section_balance,"Репутация и услуги мусорщиков"
 balance_sign_reputation,"Бонус репутации для вывески машин"
 balance_sign_detail,"+3 п. п. за 20 репутации до 75%. Более высокий шанс сохраняется."
+balance_range_default,"({0}–{1}, по умолчанию {2})"
 balance_reward_step,"Бонус базовой награды за ступень (%)"
 balance_reward_detail,"При репутации 20, 40 и 60, всего +{0}%. 0 отключает бонус."

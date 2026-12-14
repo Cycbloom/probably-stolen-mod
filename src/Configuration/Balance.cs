@@ -25,8 +25,16 @@ namespace DumpingGroundMap
         private static void DefineBalance(ModConfig config, string key, int initial, int min, int max, string section = BalanceSection)
         {
             Func<string> label = delegate { return Copy.Get("balance_" + key); };
-            var entry = config.Define(key, initial, section, label, null, null,
-                delegate { return (key == RewardStepKey ? Copy.Get("balance_reward_detail", RewardStep * 3) : label()) + " (" + min + "–" + max + ", ↺ " + initial + ")"; }, false);
+            bool slider = key == RewardStepKey;
+            var entry = config.Define(key, initial, section, label,
+                slider ? (int?)min : null, slider ? (int?)max : null,
+                delegate
+                {
+                    string description = slider
+                        ? Copy.Get("balance_reward_detail", NativeSettings.RewardPreview * 3)
+                        : label();
+                    return description + " " + Copy.Get("balance_range_default", min, max, initial);
+                }, false);
             balance.Add(key, entry);
             entry.OnChanged += delegate(int value)
             {

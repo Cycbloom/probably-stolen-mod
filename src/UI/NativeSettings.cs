@@ -37,6 +37,16 @@ namespace DumpingGroundMap
         private static CustomUIElement crateValue, cardValue;
         private static CustomUIElement minorValue;
         private static CustomUIElement minorCrateValue;
+        private static CustomUIElement rewardSlider, rewardValue;
+
+        internal static int RewardPreview
+        {
+            get
+            {
+                if (window == null || !window.IsAlive) return Tuning.RewardStep;
+                return Mathf.RoundToInt(SliderValue(rewardSlider, Tuning.RewardStep));
+            }
+        }
         private static CustomUIElement stashCapValue, stashCapSlider;
         private static CustomUIElement foreignValue;
         private static CustomUIElement debugValue;
@@ -94,7 +104,7 @@ namespace DumpingGroundMap
         {
             return IsConditionalKey(key) || key == KeyJunk || key == KeyHigh
                 || key == KeyCrate || key == KeyCard || key == KeyMinor
-                || key == KeyMinorValue || key == Tuning.StashCapKey
+                || key == Tuning.RewardStepKey || key == KeyMinorValue || key == Tuning.StashCapKey
                 || key == Tuning.ForeignPercentKey
                 || key == KeyGroundWidth || key == KeyGroundHeight
                 || key == KeyGroundAlign
@@ -115,7 +125,7 @@ namespace DumpingGroundMap
                 if (buildingKey != KeyJunk && buildingKey != KeyHigh
                     && buildingKey != KeyCrate && buildingKey != KeyCard
                     && buildingKey != KeyMinor && buildingKey != KeyMinorValue
-                    && buildingKey != Tuning.StashCapKey
+                    && buildingKey != Tuning.RewardStepKey && buildingKey != Tuning.StashCapKey
                     && buildingKey != Tuning.ForeignPercentKey
                     && buildingKey != KeyGroundWidth && buildingKey != KeyGroundHeight
                     && buildingKey != Tuning.DebugPointsKey) return;
@@ -145,6 +155,7 @@ namespace DumpingGroundMap
                 else if (key == KeyCard) cardValue = label;
                 else if (key == KeyMinor) minorValue = label;
                 else if (key == KeyMinorValue) minorCrateValue = label;
+                else if (key == Tuning.RewardStepKey) rewardValue = label;
                 else if (key == Tuning.StashCapKey) stashCapValue = label;
                 else if (key == Tuning.ForeignPercentKey) foreignValue = label;
                 else if (key == KeyGroundWidth) groundWidthValue = label;
@@ -241,6 +252,10 @@ namespace DumpingGroundMap
                 }
                 else if (key == Tuning.RewardStepKey)
                 {
+                    rewardSlider = window.Get(key);
+                    rewardValue = EnsureValueLine(b, key, rewardValue);
+                    if (rewardSlider != null && rewardSlider.slider != null)
+                        rewardSlider.OnSlider(delegate(float value) { Refresh(); });
                     AddEvBlock(b);
                 }
                 else if (key == Tuning.DebugEnabledKey)
@@ -568,6 +583,7 @@ namespace DumpingGroundMap
 
             // Native ResetWidgets writes without notifications and leaves config
             // entries unchanged until Apply. Labels and EV must show the widgets.
+            if (rewardValue != null) rewardValue.SetText(RewardPreview + "%");
             if (junkValue != null)
                 junkValue.SetText(Mathf.RoundToInt(SliderValue(junkSlider, Tuning.JunkPercent)) + "%");
             if (highValue != null)
@@ -601,7 +617,7 @@ namespace DumpingGroundMap
                 SliderValue(crateSlider, Tuning.CratePercent),
                 SliderValue(cardSlider, Tuning.KeycardPercent),
                 ToggleValue(foreignToggle, Tuning.ForeignEnabled) ? SliderValue(foreignSlider, Tuning.ForeignPercent) : 0f,
-                Math.Max(0, Math.Min(30, InputValue(rewardInput, Tuning.RewardStep))));
+                RewardPreview);
             ForeignLootTable foreign = preview.ForeignPercent > 0f
                 ? ForeignLoot.Snapshot(ToggleValue(vanillaToggle, Tuning.ForeignVanilla)) : ForeignLootTable.Empty;
             int currentTier = 0;
@@ -851,6 +867,7 @@ namespace DumpingGroundMap
             cardValue = null;
             minorValue = null;
             minorCrateValue = null;
+            rewardSlider = rewardValue = null;
             stashCapValue = null;
             stashCapSlider = null;
             foreignValue = null;

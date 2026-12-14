@@ -171,10 +171,16 @@ internal static class GroundOptionTests
         Action<string, int> set = delegate(string key, int value)
         {
             var entry = (ConfigEntry<int>)config.Get(key);
-            Check(entry != null && !entry.HasRange && !entry.RequiresRestart
+            Check(entry != null && entry.HasRange == (key == Tuning.RewardStepKey) && !entry.RequiresRestart
                 && Tuning.IsSectionKey(entry.Section), "live integer balance entry " + key);
             entry.Set(value);
         };
+        var reward = (ConfigEntry<int>)config.Get(Tuning.RewardStepKey);
+        Check(reward.HasRange && Convert.ToInt32(reward.Min) == 0 && Convert.ToInt32(reward.Max) == 30
+            && reward.Default == 10, "native 0-30 integer slider");
+        var helper = (ConfigEntry<int>)config.Get("helper_fee");
+        Check(helper.Tooltip().Contains(Copy.Get("balance_range_default", 0, 1000, 50)),
+            "localized default and range in numeric tooltips");
         var sign = (ConfigEntry<bool>)config.Get("sign_reputation");
         Check(sign.Default && Tuning.SignReputationEnabled, "sign bonus enabled by default");
         var predictions = new List<ValueTuple<string, int, string>>
