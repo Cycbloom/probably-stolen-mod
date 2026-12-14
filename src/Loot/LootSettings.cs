@@ -9,9 +9,9 @@ namespace DumpingGroundMap
         internal readonly float JunkPercent, HighPercent, SpecialtyPercent, CratePercent, KeycardPercent,
             ForeignPercent;
 
-        internal LootSettings(float junk, float high, float specialty, float crate, float card, float foreign = 0f)
+        internal LootSettings(float junk, float high, float specialty, float crate, float card, float foreign = 0f, int? rewardStep = null)
         {
-            RewardStep = Tuning.RewardStep;
+            RewardStep = rewardStep ?? Tuning.RewardStep;
             JunkPercent = junk;
             HighPercent = high;
             SpecialtyPercent = specialty;

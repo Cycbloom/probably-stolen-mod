@@ -14,11 +14,11 @@ namespace DumpingGroundMap
     /// A postfix on ModConfigWindow.BuildEntry hooks the native sliders, and a patch
     /// on CustomUIElement.SetFixedWidth appends a value label to the same row, right
     /// of the slider, so the number sits where the thumb is instead of on its own
-    /// line. Below the last entry the reputation value block and the preset buttons
+    /// line. Below the base reward entry the reputation value block and the preset buttons
     /// are appended. Dragging only changes Tuning's in-memory values and the labels;
     /// the config file is written on PointerUp or when Apply is pressed.
     /// </summary>
-    internal static class NativeSettings
+    internal static partial class NativeSettings
     {
         private const string KeyJunk = "junk_percent";
         private const string KeyHigh = "high_percent";
@@ -92,7 +92,7 @@ namespace DumpingGroundMap
 
         private static bool IsOurKey(string key)
         {
-            return key == KeyJunk || key == KeyHigh
+            return IsConditionalKey(key) || key == KeyJunk || key == KeyHigh
                 || key == KeyCrate || key == KeyCard || key == KeyMinor
                 || key == KeyMinorValue || key == Tuning.StashCapKey
                 || key == Tuning.ForeignPercentKey
@@ -169,6 +169,7 @@ namespace DumpingGroundMap
                 if (window == null) window = b.Handle;
                 if (window == null) return;
 
+                BindConditionalEntry(b, key);
                 if (key == KeyJunk)
                 {
                     junkSlider = HookSlider(window, key, 1);
@@ -237,6 +238,9 @@ namespace DumpingGroundMap
                 {
                     specialtyDropdown = b.Last;
                     HookSpecialtyDropdown(specialtyDropdown, key);
+                }
+                else if (key == Tuning.RewardStepKey)
+                {
                     AddEvBlock(b);
                 }
                 else if (key == Tuning.DebugEnabledKey)
@@ -250,6 +254,7 @@ namespace DumpingGroundMap
                     if (debugValue != null)
                         debugValue.SetText(Tuning.DebugPoints.ToString("0.0", CultureInfo.InvariantCulture));
                 }
+                RefreshConditions();
                 Refresh();
             }
             catch (Exception ex)
@@ -401,6 +406,7 @@ namespace DumpingGroundMap
         private static void GroundPresetButton(CustomUIBuilder b, int width, int height)
         {
             b.AddButton(width + " × " + height, delegate { ApplyGroundPreset(width, height); });
+            groundButtons.Add(b.Last);
             Picker.Size(b.Last, 120, 34);
         }
 
@@ -420,7 +426,7 @@ namespace DumpingGroundMap
         }
 
         /// <summary>
-        /// 调试开关与滑条都常显，不按条件隐藏。原生 BuildEntry 给开关/滑条传的
+        /// 调试开关控制滑条显示。原生 BuildEntry 给开关/滑条传的
         /// onChanged 是 null，勾选只改控件、要按「应用」才写回配置；这里自己绑
         /// 事件，让开关即时生效、滑条松手即写入。
         /// </summary>
@@ -432,7 +438,7 @@ namespace DumpingGroundMap
                 ModLogger.Warning(LogTag + key + ": toggle widget missing");
                 return;
             }
-            element.OnToggle(delegate(bool value) { Tuning.SetDebugEnabledLive(value); });
+            element.OnToggle(delegate(bool value) { Tuning.SetDebugEnabledLive(value); RefreshConditions(); });
             ModLogger.Info(LogTag + key + ": live listener bound");
         }
 
@@ -594,9 +600,10 @@ namespace DumpingGroundMap
                 (Mathf.Clamp(tier, 0, 3) + 1) * 25f,
                 SliderValue(crateSlider, Tuning.CratePercent),
                 SliderValue(cardSlider, Tuning.KeycardPercent),
-                Tuning.ForeignEnabled ? SliderValue(foreignSlider, Tuning.ForeignPercent) : 0f);
+                ToggleValue(foreignToggle, Tuning.ForeignEnabled) ? SliderValue(foreignSlider, Tuning.ForeignPercent) : 0f,
+                Math.Max(0, Math.Min(30, InputValue(rewardInput, Tuning.RewardStep))));
             ForeignLootTable foreign = preview.ForeignPercent > 0f
-                ? ForeignLoot.Snapshot(Tuning.ForeignVanilla) : ForeignLootTable.Empty;
+                ? ForeignLoot.Snapshot(ToggleValue(vanillaToggle, Tuning.ForeignVanilla)) : ForeignLootTable.Empty;
             int currentTier = 0;
             int machineTier = RuinedMachineLoot.UnlockedTier();
             for (int i = 1; i < ReputationExpectationPreview.Milestones.Length; ++i)
@@ -630,6 +637,7 @@ namespace DumpingGroundMap
             if (config == null || config.ModId != Core.Id || !ReferenceEquals(target, window)) return;
             LocalizeDropdown(specialtyDropdown, Tuning.SpecialtyDisplayLabels);
             LocalizeDropdown(groundAlignDropdown, Tuning.GroundAlignLabels);
+            RefreshConditions();
             Refresh();
         }
 
@@ -834,6 +842,7 @@ namespace DumpingGroundMap
                 dragging = false;
                 lastSlideAt = 0f;
             }
+            ClearConditions();
             window = null;
             builtFor = null;
             junkValue = null;

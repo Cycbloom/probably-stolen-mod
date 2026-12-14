@@ -33,6 +33,7 @@ internal static class GroundOptionTests
             Check(!Tuning.GroundEnabled, "pre-Init defaults do not claim the Ground");
             // Register real native config entries, without reading/writing user files.
             var option = Load(null);
+            CheckSettingsLayout();
             CheckBalanceOptions();
             Check(option != null && !option.Value && !option.Default && !Tuning.GroundEnabled,
                 "missing new key in old config defaults off despite saved expanded dimensions");
@@ -126,6 +127,43 @@ internal static class GroundOptionTests
             foreach (var pair in groundState) pair.Key.SetValue(null, pair.Value);
             Core.Enabled = enabled; config = null;
         }
+    }
+
+    private static void CheckSettingsLayout()
+    {
+        var entries = (List<ConfigEntry>)AccessTools.Field(typeof(ModConfig), "entries").GetValue(config);
+        string[] groups = { "loot", "prizes", "balance", "ground", "integration", "debug" };
+        string[] rows =
+        {
+            "specialty junk_percent high_percent crate_percent keycard_percent reward_step",
+            "stash_cap stash_window_enabled jackpot_price_drop minor_percent minor_window_enabled minor_value",
+            "reputation_value_per_point reputation_curve sign_reputation waste_loss reputation_pop helper_fee outing_fee outing_attempts",
+            "ground_enabled ground_align ground_width ground_height",
+            "foreign_loot_enabled foreign_loot_percent foreign_loot_vanilla",
+            "debug_enabled debug_points perf_log"
+        };
+        int index = 0;
+        for (int i = 0; i < groups.Length; i++)
+        {
+            string section = "dgm_settings_section_" + groups[i];
+            Check(Tuning.IsSectionKey(section), "localized section " + section);
+            foreach (string key in rows[i].Split(' '))
+            {
+                Check(entries[index].Key == key && entries[index].Section == section, "settings layout " + key);
+                index++;
+            }
+        }
+        Check(index == entries.Count, "all entries assigned once");
+        string[] costs = Reputation.CostPreview(200).Split('\n');
+        Check(costs.Length == 6 && costs[0].EndsWith("160") && costs[5].StartsWith("100–199")
+            && costs[5].EndsWith("400"), "cost table scales all tiers");
+        Check(Reputation.CostPreview(101).Contains(80.8m.ToString("0.##")), "fractional tier cost");
+        Check(Reputation.CostPreview(int.MaxValue).EndsWith("4294967294"), "no cost preview overflow");
+        var preview = new ReputationExpectationPreview();
+        float low = preview.Get(3, new LootSettings(100, 0, 75, 0, 0, 0, 0)).Base;
+        float high = preview.Get(3, new LootSettings(100, 0, 75, 0, 0, 0, 30)).Base;
+        Check(Math.Abs(low - 12.24f) < 0.01f && Math.Abs(high - 23.256f) < 0.01f
+            && Tuning.RewardStep == 10, "pending input refreshes preview without saving");
     }
 
     private static void CheckBalanceOptions()

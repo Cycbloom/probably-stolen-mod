@@ -38,6 +38,20 @@ namespace DumpingGroundMap
         {
             { 20, 80 }, { 40, 90 }, { 60, 100 }, { 80, 120 }, { 100, 160 }, { MaxPoints, 200 }
         };
+        internal static string CostPreview(int baseCost)
+        {
+            var rows = new List<string>();
+            int lower = 0;
+            for (int tier = 0; tier < GainTiers.GetLength(0); tier++)
+            {
+                int upper = GainTiers[tier, 0];
+                decimal cost = (decimal)baseCost * GainTiers[tier, 1] / 100m;
+                rows.Add(lower + "–" + (upper - 1) + "     " + cost.ToString("0.##"));
+                lower = upper;
+            }
+            return string.Join("\n", rows.ToArray());
+        }
+
         private static int protectedRegionPoints;
         internal static int RegionPoints { get { return Math.Max(Points, protectedRegionPoints); } }
 

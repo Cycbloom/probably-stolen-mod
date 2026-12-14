@@ -87,7 +87,7 @@ namespace DumpingGroundMap
         internal const float DebugPointsMax = Reputation.MaxPoints;
 
         /// <summary>性能日志。默认关闭；关闭时调用点只有一次布尔判断。</summary>
-        private const string PerfSection = "dgm_settings_section_performance";
+        private const string PrizeSection = "dgm_settings_section_prizes";
         internal const string PerfLogKey = "perf_log";
         internal const bool DefaultPerfLog = false;
 
@@ -100,7 +100,7 @@ namespace DumpingGroundMap
         internal static bool IsSectionKey(string key)
         {
             return key == SectionName || key == IntegrationSection || key == DebugSection
-                || key == BalanceSection || key == PerfSection || key == GroundSection;
+                || key == BalanceSection || key == PrizeSection || key == GroundSection;
         }
         internal const string GroundWidthKey = "ground_width";
         internal const string GroundEnabledKey = "ground_enabled";
@@ -602,6 +602,18 @@ namespace DumpingGroundMap
             {
                 ModConfig config = ModHelper.GetConfig(Core.Id);
 
+                specialtyEntry = config.Define(SpecialtyKey, SpecialtyLabels[DefaultSpecialtyTier],
+                    SectionName,
+                    delegate { return Copy.Get("tuning_region_specialty"); },
+                    SpecialtyLabels,
+                    delegate
+                    {
+                        return Copy.Get("tuning_controls_how_strongly_junk_aside_a_haul");
+                    },
+                    false);
+
+                MigrateSpecialtyTier(config);
+
                 junkEntry = config.Define("junk_percent", DefaultJunkPercent, SectionName,
                     delegate { return Copy.Get("tuning_junk_chance_multiplier_0_150"); },
                     JunkMin, JunkMax,
@@ -640,44 +652,10 @@ namespace DumpingGroundMap
                     },
                     false);
 
-                minorEntry = config.Define(MinorPercentKey, DefaultMinorPercent, SectionName,
-                    delegate { return Copy.Get("tuning_minor_prize_chance_cap_0_10"); },
-                    MinorPercentMin, MinorPercentMax,
-                    delegate
-                    {
-                        return Copy.Get("tuning_minor_prize_window_cap_default_3_range");
-                    },
-                    false);
+                balance = new Dictionary<string, ConfigEntry<int>>();
+                DefineBalance(config, RewardStepKey, 10, 0, 30, SectionName);
 
-                minorWindowEntry = config.Define(MinorWindowKey, DefaultMinorWindow, SectionName,
-                    delegate { return Copy.Get("tuning_use_an_adaptive_minor_prize_window_per"); },
-                    delegate
-                    {
-                        return Copy.Get("tuning_on_starts_at_0_3_with_the");
-                    }, false);
-                minorWindowEntry.OnChanged += delegate(bool value) { Invalidated(); };
-
-                minorValueEntry = config.Define(MinorValueKey, DefaultMinorValue, SectionName,
-                    delegate { return Copy.Get("tuning_minor_prize_crate_value"); },
-                    MinorValueMin, MinorValueMax,
-                    delegate
-                    {
-                        return Copy.Get("tuning_sets_how_much_a_minor_prize_crate");
-                    },
-                    false);
-
-                stashWindowEntry = config.Define(StashWindowKey, DefaultStashWindow, SectionName,
-                    delegate { return Copy.Get("tuning_use_an_adaptive_jackpot_window_daily"); },
-                    delegate
-                    {
-                        return Copy.Get("tuning_on_odds_stay_fixed_throughout_the_day");
-                    }, false);
-
-                jackpotPriceDropEntry = config.Define(JackpotPriceDropKey, true, SectionName,
-                    delegate { return Copy.Get("tuning_jackpot_price_drop"); },
-                    delegate { return Copy.Get("tuning_jackpot_price_drop_tip"); }, false);
-
-                stashCapEntry = config.Define(StashCapKey, DefaultStashCap, SectionName,
+                stashCapEntry = config.Define(StashCapKey, DefaultStashCap, PrizeSection,
                     delegate { return Copy.Get("tuning_jackpot_chance_cap_0_1_5_0"); },
                     StashCapMin, StashCapMax,
                     delegate
@@ -686,33 +664,42 @@ namespace DumpingGroundMap
                     },
                     false);
 
-                foreignEnabledEntry = config.Define(ForeignEnabledKey, DefaultForeignEnabled, SectionName,
-                    delegate { return Copy.Get("tuning_allow_other_mods_scavenge_items"); },
+                stashWindowEntry = config.Define(StashWindowKey, DefaultStashWindow, PrizeSection,
+                    delegate { return Copy.Get("tuning_use_an_adaptive_jackpot_window_daily"); },
                     delegate
                     {
-                        return Copy.Get("tuning_this_mod_takes_over_scavenging_per_region");
+                        return Copy.Get("tuning_on_odds_stay_fixed_throughout_the_day");
+                    }, false);
+
+                jackpotPriceDropEntry = config.Define(JackpotPriceDropKey, true, PrizeSection,
+                    delegate { return Copy.Get("tuning_jackpot_price_drop"); },
+                    delegate { return Copy.Get("tuning_jackpot_price_drop_tip"); }, false);
+
+                minorEntry = config.Define(MinorPercentKey, DefaultMinorPercent, PrizeSection,
+                    delegate { return Copy.Get("tuning_minor_prize_chance_cap_0_10"); },
+                    MinorPercentMin, MinorPercentMax,
+                    delegate
+                    {
+                        return Copy.Get("tuning_minor_prize_window_cap_default_3_range");
                     },
                     false);
 
-                foreignPercentEntry = config.Define(ForeignPercentKey, DefaultForeignPercent, SectionName,
-                    delegate { return Copy.Get("tuning_foreign_item_share_cap_0_8"); },
-                    ForeignPercentMin, ForeignPercentMax,
+                minorWindowEntry = config.Define(MinorWindowKey, DefaultMinorWindow, PrizeSection,
+                    delegate { return Copy.Get("tuning_use_an_adaptive_minor_prize_window_per"); },
                     delegate
                     {
-                        return Copy.Get("tuning_upper_bound_on_how_much_of_one");
-                    },
-                    false);
+                        return Copy.Get("tuning_on_starts_at_0_3_with_the");
+                    }, false);
+                minorWindowEntry.OnChanged += delegate(bool value) { Invalidated(); };
 
-                foreignVanillaEntry = config.Define(ForeignVanillaKey, DefaultForeignVanilla, SectionName,
-                    delegate { return Copy.Get("tuning_also_include_vanilla_items_this_mod_omits"); },
+                minorValueEntry = config.Define(MinorValueKey, DefaultMinorValue, PrizeSection,
+                    delegate { return Copy.Get("tuning_minor_prize_crate_value"); },
+                    MinorValueMin, MinorValueMax,
                     delegate
                     {
-                        return Copy.Get("tuning_off_by_default_only_entries_added_by");
+                        return Copy.Get("tuning_sets_how_much_a_minor_prize_crate");
                     },
                     false);
-
-                reputationCurveEntry = config.Define(ReputationCurveKey, false, BalanceSection,
-                    delegate { return Copy.Get("tuning_reputation_curve"); }, null, false);
 
                 // An unbounded integer entry uses the native text box for exact input.
                 reputationValuePerPointEntry = config.Define(ReputationValuePerPointKey, DefaultReputationValuePerPoint,
@@ -723,18 +710,33 @@ namespace DumpingGroundMap
                     if (value <= 0) reputationValuePerPointEntry.Set(DefaultReputationValuePerPoint);
                 };
 
-                specialtyEntry = config.Define(SpecialtyKey, SpecialtyLabels[DefaultSpecialtyTier],
-                    SectionName,
-                    delegate { return Copy.Get("tuning_region_specialty"); },
-                    SpecialtyLabels,
+                reputationCurveEntry = config.Define(ReputationCurveKey, false, BalanceSection,
+                    delegate { return Copy.Get("tuning_reputation_curve"); }, null, false);
+
+                RegisterReputationOptions(config);
+
+                reputationPopEntry = config.Define(ReputationPopKey, DefaultReputationPop,
+                    BalanceSection,
                     delegate
                     {
-                        return Copy.Get("tuning_controls_how_strongly_junk_aside_a_haul");
+                        return ReputationPopBridge.Running
+                            ? Copy.Get("tuning_reputation_pop_ups_requires_reputation_pop")
+                            : Copy.Get("tuning_reputation_pop_ups_requires_reputation_pop_not");
+                    },
+                    delegate
+                    {
+                        return Copy.Get("tuning_after_each_scavenge_pops_this_haul_s");
                     },
                     false);
 
-                MigrateSpecialtyTier(config);
-                RegisterBalance(config);
+                reputationPopEntry.OnChanged += delegate(bool value)
+                {
+                    ModLogger.Info("reputation pop: setting=" + (value ? "on" : "off"));
+                };
+
+                DefineBalance(config, "helper_fee", 50, 0, 1000);
+                DefineBalance(config, "outing_fee", 20, 0, 1000);
+                DefineBalance(config, "outing_attempts", 2, 0, 20);
 
                 groundEnabledEntry = config.Define(GroundEnabledKey, DefaultGroundEnabled, GroundSection,
                     delegate { return Copy.Get("tuning_enable_ground_expansion"); },
@@ -776,24 +778,30 @@ namespace DumpingGroundMap
                     },
                     false);
 
-                reputationPopEntry = config.Define(ReputationPopKey, DefaultReputationPop,
-                    IntegrationSection,
+                foreignEnabledEntry = config.Define(ForeignEnabledKey, DefaultForeignEnabled, IntegrationSection,
+                    delegate { return Copy.Get("tuning_allow_other_mods_scavenge_items"); },
                     delegate
                     {
-                        return ReputationPopBridge.Running
-                            ? Copy.Get("tuning_reputation_pop_ups_requires_reputation_pop")
-                            : Copy.Get("tuning_reputation_pop_ups_requires_reputation_pop_not");
-                    },
-                    delegate
-                    {
-                        return Copy.Get("tuning_after_each_scavenge_pops_this_haul_s");
+                        return Copy.Get("tuning_this_mod_takes_over_scavenging_per_region");
                     },
                     false);
 
-                reputationPopEntry.OnChanged += delegate(bool value)
-                {
-                    ModLogger.Info("reputation pop: setting=" + (value ? "on" : "off"));
-                };
+                foreignPercentEntry = config.Define(ForeignPercentKey, DefaultForeignPercent, IntegrationSection,
+                    delegate { return Copy.Get("tuning_foreign_item_share_cap_0_8"); },
+                    ForeignPercentMin, ForeignPercentMax,
+                    delegate
+                    {
+                        return Copy.Get("tuning_upper_bound_on_how_much_of_one");
+                    },
+                    false);
+
+                foreignVanillaEntry = config.Define(ForeignVanillaKey, DefaultForeignVanilla, IntegrationSection,
+                    delegate { return Copy.Get("tuning_also_include_vanilla_items_this_mod_omits"); },
+                    delegate
+                    {
+                        return Copy.Get("tuning_off_by_default_only_entries_added_by");
+                    },
+                    false);
 
                 debugEnabledEntry = config.Define(DebugEnabledKey, false, DebugSection,
                     delegate { return Copy.Get("tuning_enable_debug_options"); },
@@ -808,14 +816,6 @@ namespace DumpingGroundMap
                     if (!value) Reputation.ClearPendingDebugPoints();
                     ModLogger.Info("debug: options " + (value ? "on" : "off"));
                 };
-
-                perfLogEntry = config.Define(PerfLogKey, DefaultPerfLog, PerfSection,
-                    delegate { return Copy.Get("tuning_performance_log"); },
-                    delegate
-                    {
-                        return Copy.Get("tuning_writes_timing_lines_for_loot_table_builds");
-                    },
-                    false);
 
                 debugPointsEntry = config.Define(DebugPointsKey, 0f, DebugSection,
                     delegate { return Copy.Get("tuning_set_reputation_points"); },
@@ -847,6 +847,14 @@ namespace DumpingGroundMap
                     // 但那时调 SaveGame 会失败，不能直接写。
                     Reputation.ApplyDebugPoints(snapped);
                 };
+
+                perfLogEntry = config.Define(PerfLogKey, DefaultPerfLog, DebugSection,
+                    delegate { return Copy.Get("tuning_performance_log"); },
+                    delegate
+                    {
+                        return Copy.Get("tuning_writes_timing_lines_for_loot_table_builds");
+                    },
+                    false);
 
                 junkEntry.OnChanged += delegate(float value)
                 {

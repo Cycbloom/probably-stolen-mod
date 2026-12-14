@@ -8,28 +8,25 @@ namespace DumpingGroundMap
         private const string BalanceSection = "dgm_settings_section_balance";
         private static Dictionary<string, ConfigEntry<int>> balance;
 
-        private static void RegisterBalance(ModConfig config)
+        internal const string RewardStepKey = "reward_step";
+
+        private static void RegisterReputationOptions(ModConfig config)
         {
-            balance = new Dictionary<string, ConfigEntry<int>>();
             signReputation = config.Define("sign_reputation", true, BalanceSection,
                 delegate { return Copy.Get("balance_sign_reputation"); },
                 delegate { return Copy.Get("balance_sign_detail"); }, false);
-            DefineBalance(config, "reward_step", 10, 0, 30);
-            DefineBalance(config, "helper_fee", 50, 0, 1000);
-            DefineBalance(config, "outing_fee", 20, 0, 1000);
-            DefineBalance(config, "outing_attempts", 2, 0, 20);
             DefineBalance(config, "waste_loss", 1, 0, 20);
         }
 
         private static ConfigEntry<bool> signReputation;
         internal static bool SignReputationEnabled { get { return signReputation == null || signReputation.Value; } }
-        internal static int RewardStep { get { return Balance("reward_step", 10); } }
+        internal static int RewardStep { get { return Balance(RewardStepKey, 10); } }
 
-        private static void DefineBalance(ModConfig config, string key, int initial, int min, int max)
+        private static void DefineBalance(ModConfig config, string key, int initial, int min, int max, string section = BalanceSection)
         {
             Func<string> label = delegate { return Copy.Get("balance_" + key); };
-            var entry = config.Define(key, initial, BalanceSection, label, null, null,
-                delegate { return (key == "reward_step" ? Copy.Get("balance_reward_detail", RewardStep * 3) : label()) + " (" + min + "–" + max + ", ↺ " + initial + ")"; }, false);
+            var entry = config.Define(key, initial, section, label, null, null,
+                delegate { return (key == RewardStepKey ? Copy.Get("balance_reward_detail", RewardStep * 3) : label()) + " (" + min + "–" + max + ", ↺ " + initial + ")"; }, false);
             balance.Add(key, entry);
             entry.OnChanged += delegate(int value)
             {
