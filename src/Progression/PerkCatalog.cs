@@ -7,7 +7,8 @@ namespace DumpingGroundMap
         internal readonly int Threshold;
         internal readonly string NameKey, DescriptionKey;
         internal string Name { get { return Copy.Get(NameKey); } }
-        internal string Description { get { return Copy.Get(DescriptionKey); } }
+        internal string Description { get { return Threshold == PerkCatalog.Perk100Threshold
+            ? Copy.Get(DescriptionKey, OutingRules.Fee, OutingRules.ExtraAttempts) : Copy.Get(DescriptionKey); } }
         internal PerkDefinition(int threshold, string nameKey, string descriptionKey)
         {
             Threshold = threshold; NameKey = nameKey; DescriptionKey = descriptionKey;

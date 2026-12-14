@@ -8,9 +8,9 @@ namespace DumpingGroundMap
     [HarmonyPatch]
     internal static class RuinedMachineSignPatch
     {
-        private const int MaxChance = 75;
-        private const int PointsPerStep = 20;
-        private const int BonusPerStep = 3;
+        private static int MaxChance { get { return Tuning.Balance("sign_cap", 75); } }
+        private static int PointsPerStep { get { return Tuning.Balance("sign_step", 20); } }
+        private static int BonusPerStep { get { return Tuning.Balance("sign_bonus", 3); } }
 
         private static bool Prepare()
         {

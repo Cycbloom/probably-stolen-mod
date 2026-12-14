@@ -8,7 +8,7 @@ namespace DumpingGroundMap
     internal static class NuclearWaste
     {
         internal const string ItemId = "nuclear_waste";
-        internal const int BasePointsPerBarrel = 1;
+        internal static int BasePointsPerBarrel { get { return Tuning.Balance("waste_loss", 1); } }
         internal const string PendingNoteKey = "nuclear_waste_note_pending";
 
         internal static Dictionary<GameItem, int> GroundSnapshot(EmporiumEntry entry)

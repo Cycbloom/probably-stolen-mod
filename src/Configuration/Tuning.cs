@@ -11,7 +11,7 @@ namespace DumpingGroundMap
     /// runtime probability table, and computes expected value from the same
     /// unitValue figures used for the balance design.
     /// </summary>
-    internal static class Tuning
+    internal static partial class Tuning
     {
         internal static event Action Changed;
         internal const float DefaultJunkPercent = 100f;
@@ -100,7 +100,7 @@ namespace DumpingGroundMap
         internal static bool IsSectionKey(string key)
         {
             return key == SectionName || key == IntegrationSection || key == DebugSection
-                || key == PerfSection || key == GroundSection;
+                || key == BalanceSection || key == PerfSection || key == GroundSection;
         }
         internal const string GroundWidthKey = "ground_width";
         internal const string GroundEnabledKey = "ground_enabled";
@@ -660,7 +660,7 @@ namespace DumpingGroundMap
                     MinorValueMin, MinorValueMax,
                     delegate
                     {
-                        return Copy.Get("tuning_sets_how_much_a_minor_prize_crate");
+                        return Copy.Get("tuning_sets_how_much_a_minor_prize_crate", StashFind.MinorMaxItems);
                     },
                     false);
 
@@ -732,6 +732,7 @@ namespace DumpingGroundMap
                     false);
 
                 MigrateSpecialtyTier(config);
+                RegisterBalance(config);
 
                 groundEnabledEntry = config.Define(GroundEnabledKey, DefaultGroundEnabled, GroundSection,
                     delegate { return Copy.Get("tuning_enable_ground_expansion"); },

@@ -34,7 +34,7 @@ namespace DumpingGroundMap
         internal const string DataKey = "rep_total_value";
         internal const string RegionPeakKey = "rep_region_peak";
         // Each pair gives the upper reputation boundary and the default cost per point.
-        private static readonly int[,] GainTiers =
+        internal static readonly int[,] GainTiers =
         {
             { 20, 80 }, { 40, 90 }, { 60, 100 }, { 80, 120 }, { 100, 160 }, { MaxPoints, 200 }
         };
@@ -152,7 +152,8 @@ namespace DumpingGroundMap
                 long boundary = GainTiers[tier, 0] * ValuePerPoint;
                 if (current >= boundary) continue;
 
-                int cost = GainTiers[tier, 1];
+                int lower = tier == 0 ? 0 : GainTiers[tier - 1, 0];
+                int cost = Tuning.Balance("curve_cost_" + lower, GainTiers[tier, 1]);
                 long remaining = boundary - current;
                 double costToBoundary = remaining * cost;
                 if (budget < costToBoundary)

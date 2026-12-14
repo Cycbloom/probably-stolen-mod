@@ -33,6 +33,7 @@ internal static class GroundOptionTests
             Check(!Tuning.GroundEnabled, "pre-Init defaults do not claim the Ground");
             // Register real native config entries, without reading/writing user files.
             var option = Load(null);
+            CheckBalanceOptions();
             Check(option != null && !option.Value && !option.Default && !Tuning.GroundEnabled,
                 "missing new key in old config defaults off despite saved expanded dimensions");
             Check(option.RequiresRestart && option.Section == Tuning.GroundSection,
@@ -125,6 +126,48 @@ internal static class GroundOptionTests
             foreach (var pair in groundState) pair.Key.SetValue(null, pair.Value);
             Core.Enabled = enabled; config = null;
         }
+    }
+
+    private static void CheckBalanceOptions()
+    {
+        Action<string, int> set = delegate(string key, int value)
+        {
+            var entry = (ConfigEntry<int>)config.Get(key);
+            Check(entry != null && !entry.HasRange && !entry.RequiresRestart
+                && Tuning.IsSectionKey(entry.Section), "live integer balance entry " + key);
+            entry.Set(value);
+        };
+        set("sign_step", 10);
+        set("sign_bonus", 5);
+        set("sign_cap", 65);
+        var predictions = new List<ValueTuple<string, int, string>>
+        {
+            ValueTuple.Create("rm_scav", 45, "sign_ruined_machine"),
+            ValueTuple.Create("rm_scav", 90, "sign_ruined_machine")
+        };
+        RuinedMachineSignPatch.ApplyReputation(predictions, 50);
+        Check(predictions[0].Item2 == 65 && predictions[1].Item2 == 90, "preserve higher native chance");
+        set("sign_step", 0);
+        Check(Tuning.Balance("sign_step", 20) == 1, "step cannot divide by zero");
+        set("helper_fee", 99);
+        set("outing_fee", 37);
+        set("outing_attempts", 4);
+        Check(ScavHelperService.Fee == 99 && OutingRules.Fee == 37 && OutingRules.Attempts(3, true) == 7,
+            "service overrides");
+        set("minor_limit", 3);
+        Check(StashFind.MinorMaxItems == 3 && RewardExpectation.MeanMinorCount(200, 1) == 3,
+            "minor EV uses payout limit");
+        set("jackpot_discount", 110);
+        Check(Tuning.Balance("jackpot_discount", 20) == 95, "discount bounded");
+        set("waste_loss", 0);
+        Check(NuclearWaste.BasePointsPerBarrel == 0, "optional waste penalty");
+        set("curve_cost_0", 50);
+        set("curve_cost_20", 150);
+        var scale = AccessTools.Method(typeof(Reputation), "ScaleByTier");
+        Check((long)scale.Invoke(null, new object[] { 400L, 1f, 200, 1900L }) == 200L,
+            "base cost scales custom percentages across tier boundary");
+        foreach (ConfigEntry entry in (List<ConfigEntry>)AccessTools.Field(typeof(ModConfig), "entries").GetValue(config))
+            if (entry.Section == "dgm_settings_section_balance") ((ConfigEntry<int>)entry).Reset();
     }
 
     private static ConfigEntry<bool> Load(string saved, string reputationCost = null, string reputationCurve = null)

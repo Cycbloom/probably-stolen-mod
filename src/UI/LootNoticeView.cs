@@ -395,7 +395,7 @@ namespace DumpingGroundMap
             {
                 string minorTip = Copy.Get("lootnoticeview_area_minor_reward_items") + boardMinorContents
                     + "\n" + Copy.Get("lootnoticeview_minor_reward_quantity")
-                    + Copy.Get("lootnoticeview_minor_effective_odds");
+                    + Copy.Get("lootnoticeview_minor_effective_odds", StashFind.MinorMaxItems);
                 minorTip += "\n" + (Tuning.MinorWindowEnabled
                     ? Copy.Get("lootnoticeview_per_search_window_misses_increase_odds_wins")
                     : Copy.Get("lootnoticeview_minor_window_is_off_uses_the_effective"))
@@ -445,7 +445,7 @@ namespace DumpingGroundMap
                     + Copy.Get("lootnoticeview_mean_minor_payout")
                     + rewards.MinorValue.ToString("0.00", CultureInfo.InvariantCulture)
                     + Copy.Get("lootnoticeview_effective_chance") + BoardPercentValue(rewards.MinorProbability * 100f)
-                    + Copy.Get("lootnoticeview_bonus_ev_is_per_search_at_current");
+                    + Copy.Get("lootnoticeview_bonus_ev_is_per_search_at_current", StashFind.MinorMaxItems);
                 if (table.ForeignCount > 0)
                 {
                     valueNote += Copy.Get("lootnoticeview_foreign_other_mods_entries_have_no_value");

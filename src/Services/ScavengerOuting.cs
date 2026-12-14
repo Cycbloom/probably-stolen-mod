@@ -5,8 +5,8 @@ namespace DumpingGroundMap
 {
     internal static class OutingRules
     {
-        internal const int Fee = 20;
-        internal const int ExtraAttempts = 2;
+        internal static int Fee { get { return Tuning.Balance("outing_fee", 20); } }
+        internal static int ExtraAttempts { get { return Tuning.Balance("outing_attempts", 2); } }
 
         internal static bool Unlocked(int reputation) { return reputation >= PerkCatalog.Perk100Threshold; }
         internal static int BenefitDay(int bookingDay) { return bookingDay < 0 ? -1 : checked(bookingDay + 1); }
@@ -40,7 +40,7 @@ namespace DumpingGroundMap
         {
             get
             {
-                return Copy.Get("scavengerouting_pay_20_credits_to_explore_with_scavengers");
+                return Copy.Get("scavengerouting_pay_20_credits_to_explore_with_scavengers", OutingRules.Fee, OutingRules.ExtraAttempts);
             }
         }
 
@@ -94,7 +94,7 @@ namespace DumpingGroundMap
             int benefitDay = OutingRules.BenefitDay(Today());
             if (benefitDay < 0) return;
             ModHelper.SetModDataInt(Core.Id, BenefitDayKey, benefitDay);
-            store.AddNightLog(Copy.Get("scavengerouting_paid_20_credits_for_a_scavenger_outing"));
+            store.AddNightLog(Copy.Get("scavengerouting_paid_20_credits_for_a_scavenger_outing", OutingRules.Fee, OutingRules.ExtraAttempts));
             ModLogger.Info("scavenger outing booked for day " + benefitDay);
         }
 

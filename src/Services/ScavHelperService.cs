@@ -18,7 +18,7 @@ namespace DumpingGroundMap
     internal static class ScavHelperService
     {
         /// <summary>整个搬运服务一次性收费。</summary>
-        internal const int Fee = 50;
+        internal static int Fee { get { return Tuning.Balance("helper_fee", 50); } }
 
         /// <summary>「店铺便捷升级：背包挂钩」的 mod id。</summary>
         private const string BackpackHookModId = "backpack_wall_slot_mod";
@@ -132,7 +132,7 @@ namespace DumpingGroundMap
             TextMeshProUGUI label = clone.GetComponentInChildren<TextMeshProUGUI>(true);
             if (label != null)
             {
-                label.text = Copy.Get("scavhelperservice_hire_help");
+                label.text = Copy.Get("scavhelperservice_hire_help") + " (" + Fee + ")";
             }
 
             Button button = clone.GetComponent<Button>();
