@@ -4,7 +4,7 @@
   "title": "垃圾场拓展：分区拾荒与声望成长 / Scrapyard Expansion",
   "author": "Cycbloom",
   "visibility": 2,
-  "changeNote": "1.0.25 · 「拾荒掉落」新增「大奖次日降价」开关，默认开启。关闭后会取消尚未生效的大奖降价新闻，大奖物品和当天同区额外收获照常发放。已生效的降价持续到当天结束。\n\n1.0.25 · The Loot settings now include “Price drop after a jackpot”, enabled by default. Turn it off to cancel pending jackpot price drops. You still receive the jackpot and same-day bonus loot in that area. Active price drops expire at the end of the day.",
+  "changeNote": "1.0.26 · 设置页分为六区，新增 11 项可调选项，默认玩法不变。可调整每档声望收益、大奖增长天数、搬运和同行服务，也可单独关闭区域事件、额外来客或灯牌声望加成。可调大奖后同区额外物品数、同行受伤概率减免和核废料扣分。新增各档声望成本预览。\n\n1.0.26 · Six settings sections and 11 new options, with the same defaults. Tune reputation bonuses, jackpot growth, hauling and outings. Weekly events, extra visitors and the sign bonus have separate switches. Adjust same-day jackpot bonus items, outing injury protection and nuclear waste penalties. Preview reputation costs by tier.",
   "tags": [
     "Mod",
     "Gameplay",

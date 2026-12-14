@@ -1,6 +1,6 @@
 [h1]垃圾场拓展：分区拾荒与声望成长[/h1]
 
-[b]1.0.25 更新[/b] 「拾荒掉落」新增「大奖次日降价」开关，默认开启。关闭后会取消尚未生效的大奖降价新闻，大奖物品和当天同区额外收获照常发放。已生效的降价持续到当天结束。
+[b]1.0.26 更新[/b] 设置页分为六区，新增 11 项可调选项，默认玩法不变。可调整每档声望收益、大奖增长天数、搬运和同行服务，也可单独关闭区域事件、额外来客或灯牌声望加成。
 
 把垃圾场变成可以按需求探索的地方。在八个特色区域中选择目的地，寻找材料、工具、食品、药品、电子零件或水处理用品，并通过拾荒积累声望。
 
@@ -8,14 +8,14 @@
 [list]
 [*][b]八区分区拾荒[/b]　点击地图选区，鼠标悬停可查看地点。各区有不同场景和物资倾向，可以按需求找材料、药品、工具、电子零件或净水用品。
 [*][b]废旧机器掉落[/b]　达到 80 拾荒声望并通过王尔德的人脉解锁废旧机器后，拆解堆、电子垃圾坡和报废车场的贵重品槽会改出已解锁尺寸的机器。三区分别偏向小型、中型和大型，掉落率随贵重品设置调整。
-[*][b]废旧机器灯牌[/b]　把原版灯牌放进展示柜，可吸引卖废旧机器的拾荒客。招客率从 45% 起，每满 20 声望增加 3 个百分点，200 声望时达到 75%。
-[*][b]区域事件和大小奖[/b]　每个区域有自己的每周事件和奖池。地图标出当天的事件。默认使用动态概率，大奖按天更新，小奖按次搜索更新，两者中奖后都会降低。
+[*][b]废旧机器灯牌[/b]　每满 20 声望，原版废旧机器灯牌的来客概率增加 3 个百分点，最高加到 75%。原版未到访补偿照常生效，已有概率超过 75% 时保留原值。可关闭声望加成。
+[*][b]区域事件和大小奖[/b]　地图标出当天有事件的区域。每周区域事件可单独关闭，原版全场事件仍然生效。大奖概率按天更新，小奖概率按次搜索更新，两者都可改用固定概率。
 [*][b]选区前查看掉落[/b]　选中区域后打开「查看物品概率」，可以看当天的掉落率和期望收益。告示牌底部列出该区的大小奖候选、大奖每组抽几件，以及小奖件数如何按目标价值和单价折算。
-[*][b]声望奖励[/b]　20、40、60 声望逐步开放新地点并提高已开放区的基础收益。20 声望每天多一名拾荒客，40 声望可付费请帮手搬运，100 声望开放补给箱、对应钥匙卡和次日同行服务。
-[*][b]可调声望与掉落[/b]　可以调整每点声望的基础成本，默认 100 信用点。「启用拾荒声望曲线」默认关闭，开启后每点成本随声望分档提高。提供默认和加强预设，也可单独调整垃圾、区域专精、贵重品和大小奖。
+[*][b]声望奖励[/b]　20、40、60 声望逐步开放新地点并提高基础收益。20 声望后每天多一名拾荒客（可关闭），40 声望解锁付费搬运，100 声望解锁补给箱、钥匙卡和次日同行服务。
+[*][b]掉落与声望预览[/b]　「基础拾荒」提供默认和加强方案，调整滑条可预览各档收益。声望默认每点需 100 信用点，开启声望曲线后可查看各档成本。
 [*][b]垃圾场拾荒客开局[/b]　可选的新开局，自带标准储藏区和工具，每趟多搜 2 次。夜间去垃圾场也能保住次日客流。
 [*][b]可选地面扩展[/b]　默认关闭。可以调整地面宽高和对齐方式，应用后重启生效。支持「储物窗口拖动缩放 / Container Window Scale」。
-[*][b]核废料清运[/b]　接收委托时会收到清运须知。留在垃圾场地面并在离场时被清走的核废料会降低拾荒声望。
+[*][b]核废料清运[/b]　离场时留在垃圾场的核废料默认每桶扣 1 点声望，可调 0–20，设为 0 取消扣分。
 [/list]
 
 [h2]声望与解锁[/h2]
@@ -28,13 +28,17 @@
 100：开放补给箱、对应钥匙卡及次日同行服务。
 
 [h3]基础收益与同行服务[/h3]
-20/40/60声望时，所有已开放区域的基础收益目标分别累计提高10%/20%/30%，大小奖另算。旧地点会同步成长，可以继续按物资需求选择区域。
-100声望的同行服务每次花费20信用点：次日增加2次拾荒，并免受拾荒轻伤和重伤。
+「基础拾荒」可设置每档收益加成（0–30%，默认 10%）。20、40、60 声望各加一次，默认累计提高 10%、20%、30%。已开放区域同步成长，大小奖另算。
+「拾荒者声望与服务」可调整搬运费（默认 50 信用点）和同行费（默认 20 信用点）。同行只在次日生效，默认多 2 次拾荒（0–20 次），拾荒轻伤和重伤概率降低 100%（0–100%）。
+
+[h3]大奖与小奖[/h3]
+大奖概率默认连续 5 天未中奖升至上限（1–14 天），中奖后次日减半。调整天数会保留当前概率。中奖当天继续在同区搜索，每次默认多得 1 件物品（0–3 件）。「大奖次日降价」可单独关闭，不影响奖励。
+小奖每次随机选一种物品，按设定金额浮动后除以单价，四舍五入发放 1–12 件。
 
 [h2]核废料清运[/h2]
 接收核废料委托后，企业负责人会随废料附上一张《核废料清运须知》，说明废料的危险性和搬运注意事项，并提醒：把废料丢到垃圾场，会降低当地拾荒者对你的好感。
 [list]
-[*]留在垃圾场地面、离场时被清走的核废料，会降低垃圾场声望，装在容器里也一样。
+[*]离场时按留在垃圾场地面的核废料桶数计算扣分，容器里的也计入。
 [*]装进容器后，通过店内垃圾桶清运，不扣声望。
 [*]普通搬动或带回店内不扣声望；已经解锁的区域也会保持开放。
 [/list]
@@ -42,7 +46,7 @@
 原版客人的对话、接收数量和处理费保持原样。纸条改用更清晰的字体，方便阅读，已有纸条重新打开后也会应用。
 
 [h2]使用方法[/h2]
-订阅下载完成后，在游戏模组菜单启用并重启。夜间前往垃圾场，选择本次作业区域即可。新开局可选「垃圾场拾荒客」；已有存档也可使用选区和声望系统。
+订阅下载完成后，在游戏模组菜单启用并重启。夜间前往垃圾场，选择本次作业区域即可。新开局可选「垃圾场拾荒客」，已有存档也可使用选区和声望系统。
 使用原生模组加载器，无强制前置。曾手动安装的玩家请移开本地同ID副本，避免覆盖工坊版。
 
 [h2]兼容性[/h2]
@@ -57,7 +61,7 @@
 拾荒拓展联动：技能加抽沿用当前区域；慧眼识珠按对应物资类别扩展候选。经验、技能追加物品与声望结算顺序已适配，背包与焚化炉沿用原生界面入口。仅在开启地面扩展、且地面由本模组扩展时预留炉体空间。告示板未单列第三方技能效果。
 以上模组均为可选安装，本模组可独立使用。
 [h3]存档与游戏版本[/h3]
-本模组改变拾荒经济并保存声望、事件和奖励进度，建议保留存档备份；卸载不会回滚已有物品或金钱。目标游戏版本：1.0.x（清单声明 1.0.*；另保留历史标记 0.46D）。
+本模组改变拾荒经济并保存声望、事件和奖励进度，建议保留存档备份。卸载不会回滚已有物品或金钱。游戏版本清单列出 1.0.*，并保留历史标记 0.46D。
 
 [h3]已知限制[/h3]
 [list]
@@ -94,7 +98,7 @@
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.25 Update[/b] The Loot settings now include “Price drop after a jackpot”, enabled by default. Turn it off to cancel pending jackpot price drops. You still receive the jackpot and same-day bonus loot in that area. Active price drops expire at the end of the day.
+[b]1.0.26 Update[/b] Six settings sections and 11 new options, with the same defaults. Tune reputation bonuses, jackpot growth, hauling and outings. Weekly events, extra visitors and the sign bonus have separate switches.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
@@ -102,14 +106,14 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 [list]
 [*][b]Eight scavenging areas[/b] Choose a destination on the map and hover for details. Each area has its own artwork and loot, from materials and medicine to tools, electronics and water-treatment supplies.
 [*][b]Ruined machine drops[/b] At 80 scavenger reputation, once you unlock ruined machines through the in-game network, the Scrap Pile, E-Waste Slope and Vehicle Graveyard roll for unlocked machine sizes in place of valuables. The areas favor small, medium and large machines respectively, and the valuable chance setting controls the odds.
-[*][b]Junker Neon Sign[/b] Display the vanilla sign to attract a scavenger selling ruined machines. The chance starts at 45%, rises by 3 percentage points every 20 reputation, and reaches 75% at 200 reputation.
-[*][b]Regional events and rewards[/b] Each area has its own weekly event and reward pools. The map marks active events. By default, jackpot odds update by day and minor reward odds update by search. Winning lowers the odds.
+[*][b]Junker Neon Sign[/b] Every 20 reputation adds 3 percentage points to the Junker Neon Sign’s chance of attracting a ruined machine seller, up to 75%. Higher vanilla odds after missed visits are preserved. You can disable the bonus.
+[*][b]Regional events and rewards[/b] The map marks active areas. Turning off weekly regional events leaves vanilla global events intact. Jackpot odds update daily and minor prize odds after each search. Both can use fixed odds.
 [*][b]Check the loot before you go[/b] Select an area and open its loot notice for current odds and expected value. The bottom lists possible rewards, jackpot draw counts, and how target value and unit price determine minor reward quantities.
-[*][b]Reputation rewards[/b] At 20, 40 and 60 reputation, new areas open and base rewards improve across open areas. At 20, an extra scavenger visits each day. At 40, you can pay a helper to haul loot. At 100, supply crates, matching keycards and the next-day outing service unlock.
-[*][b]Adjustable progression and loot[/b] Set the base cost of a reputation point, which defaults to 100 credits. Enable the optional reputation curve to raise costs by tier. Use the Default or Enhanced preset, or tune junk, area specialization, valuables and reward odds individually.
+[*][b]Reputation rewards[/b] New areas open at 20, 40 and 60 reputation. At 20, an optional extra scavenger visits daily. At 40, you can hire a helper. At 100, supply crates, keycards and outings unlock.
+[*][b]Loot and reputation previews[/b] Choose Default or Enhanced and preview loot values by tier as you adjust sliders. Reputation costs 100 credits per point by default. Enable the optional curve to preview tier costs.
 [*][b]Dumping Ground Scavenger start[/b] An optional start with a standard Storage Bay, tools and two extra searches per visit. Night trips to the dump preserve the next day's customer traffic.
 [*][b]Optional Ground expansion[/b] Off by default. Adjust the Ground size and alignment, then apply and restart. Compatible with Container Window Scale.
-[*][b]Nuclear waste disposal[/b] The contract comes with disposal instructions. Waste cleared from the scrapyard ground when you leave costs scavenger reputation.
+[*][b]Nuclear waste[/b] Each barrel left behind costs 1 reputation by default. Set the penalty to 0–20 per barrel.
 [/list]
 
 [h2]Reputation & Unlocks[/h2]
@@ -122,8 +126,11 @@ Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas 
 100: Supply crates, matching keycards and the next-day outing service unlock.
 
 [h3]Base Rewards & Outing Service[/h3]
-At 20/40/60 reputation, all open areas gain cumulative base-reward targets of +10%/+20%/+30%. Jackpots and minor rewards are separate. Earlier areas improve alongside progression, so you can keep choosing destinations for the supplies you need.
-At 100 reputation, the outing service costs 20 credits for two extra searches and protection from minor and major scavenging wounds on the following day.
+Base loot targets rise at 20, 40 and 60 reputation across all open areas. Each tier adds 0–30%, default 10%, for a total of 30% by default. Prizes are separate.
+Hauling and outings cost 50 and 20 credits by default. Both fees are adjustable. An outing covers the next day only. It adds 2 searches (0–20) and reduces minor and major scavenging wound risk by 100% (0–100%).
+
+[h3]Jackpots and minor prizes[/h3]
+Jackpot odds reach the cap after 5 days without a win (1–14 days) and halve the day after a win. Changing the duration preserves current odds. Further searches in the same area that day give 1 extra item each (0–3). You can disable the next-day price drop independently. Each minor prize rolls one item type and awards 1–12 units based on the target value and unit price.
 
 [h2]Nuclear Waste Disposal[/h2]
 Contracts include a handover note from the corporate waste manager. The original customer's dialogue, barrel quantities and fees are unchanged.
@@ -135,7 +142,7 @@ Contracts include a handover note from the corporate waste manager. The original
 Disposal notes use a clearer body font, including notes you already own when reopened.
 
 [h2]How to Play[/h2]
-After subscribing and downloading, enable the mod in the game's Mods menu and restart. Visit the dump at night and select your area. Dumping Ground Scavenger is an optional new-game start; existing saves can use area selection and reputation progression.
+After subscribing and downloading, enable the mod in the game's Mods menu and restart. Visit the dump at night and select your area. Dumping Ground Scavenger is an optional new-game start. Existing saves can use area selection and reputation progression.
 Uses the native mod loader. No required mods. Remove a manually installed copy with the same mod ID so it does not override the Workshop version.
 
 [h2]Compatibility[/h2]
@@ -150,7 +157,7 @@ Compatible with the following mods:
 Scavenging Expansion: bonus draws use the selected region, Insight expands matching supply categories, and native XP/reputation ordering is preserved. Backpack and furnace features keep their original UI. Furnace space is reserved only with Ground expansion enabled. Third-party skill effects are not itemized on the notice board.
 These mods are optional; this mod can also be used on its own.
 [h3]Saves & Game Version[/h3]
-This mod changes scavenging balance and saves reputation, event and reward progress. Keep a save backup; disabling it does not undo items or money already gained. Target game version: 1.0.x (the manifest declares 1.0.* and retains the historical 0.46D marker).
+This mod changes scavenging balance and saves reputation, event and reward progress. Keep a save backup. Disabling the mod does not remove items or money already gained. The manifest declares 1.0.* and retains the historical 0.46D marker.
 
 [h3]Known Limitations[/h3]
 [list]
