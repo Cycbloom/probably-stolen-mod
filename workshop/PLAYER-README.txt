@@ -1,6 +1,8 @@
 垃圾场拓展 / Scrapyard Expansion
 作者 / Author: Cycbloom
-版本 / Version: 1.0.24
+版本 / Version: 1.0.25
+「拾荒掉落」新增「大奖次日降价」开关，默认开启。关闭后会取消尚未生效的大奖降价新闻，大奖物品和当天同区额外收获照常发放。已生效的降价持续到当天结束。
+The Loot settings now include “Price drop after a jackpot”, enabled by default. Turn it off to cancel pending jackpot price drops. You still receive the jackpot and same-day bonus loot in that area. Active price drops expire at the end of the day.
 清单目标游戏版本 / Game versions in the manifest: 1.0.* / 0.46D
 
 订阅安装：等待Steam下载，在游戏模组菜单启用并重启。

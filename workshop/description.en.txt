@@ -1,6 +1,6 @@
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.24 Update[/b] Each area's loot notice now lists its possible jackpot and minor rewards at the bottom. The jackpot list shows the items and draw count for each group, plus the pool for one extra valuable. A minor reward selects one item type at random, with the quantity based on the configured target value and that item's unit price. You can compare rewards before choosing where to scavenge.
+[b]1.0.25 Update[/b] The Loot settings now include “Price drop after a jackpot”, enabled by default. Turn it off to cancel pending jackpot price drops. You still receive the jackpot and same-day bonus loot in that area. Active price drops expire at the end of the day.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 

@@ -4,7 +4,7 @@
   "title": "垃圾场拓展：分区拾荒与声望成长 / Scrapyard Expansion",
   "author": "Cycbloom",
   "visibility": 2,
-  "changeNote": "1.0.24 · 各区「查看物品概率」的告示牌末尾新增大奖和小奖清单。大奖列出每组的候选物品和抽取件数，并单列额外抽取的 1 件贵重品。小奖随机抽取一种候选物品，件数按设定的小奖目标价值和物品单价折算。选区前就能比较各地的奖品。\n\n1.0.24 · Each area's loot notice now lists its possible jackpot and minor rewards at the bottom. The jackpot list shows the items and draw count for each group, plus the pool for one extra valuable. A minor reward selects one item type at random, with the quantity based on the configured target value and that item's unit price. You can compare rewards before choosing where to scavenge.",
+  "changeNote": "1.0.25 · 「拾荒掉落」新增「大奖次日降价」开关，默认开启。关闭后会取消尚未生效的大奖降价新闻，大奖物品和当天同区额外收获照常发放。已生效的降价持续到当天结束。\n\n1.0.25 · The Loot settings now include “Price drop after a jackpot”, enabled by default. Turn it off to cancel pending jackpot price drops. You still receive the jackpot and same-day bonus loot in that area. Active price drops expire at the end of the day.",
   "tags": [
     "Mod",
     "Gameplay",
