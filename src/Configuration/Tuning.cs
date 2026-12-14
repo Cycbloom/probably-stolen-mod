@@ -602,6 +602,10 @@ namespace DumpingGroundMap
             {
                 ModConfig config = ModHelper.GetConfig(Core.Id);
 
+                regionalEvents = config.Define("regional_events", true, SectionName,
+                    delegate { return Copy.Get("balance_regional_events"); }, null, false);
+                regionalEvents.OnChanged += delegate(bool enabled) { Invalidated(); };
+
                 specialtyEntry = config.Define(SpecialtyKey, SpecialtyLabels[DefaultSpecialtyTier],
                     SectionName,
                     delegate { return Copy.Get("tuning_region_specialty"); },
@@ -668,9 +672,11 @@ namespace DumpingGroundMap
                     delegate { return Copy.Get("tuning_use_an_adaptive_jackpot_window_daily"); },
                     delegate
                     {
-                        return Copy.Get("tuning_on_odds_stay_fixed_throughout_the_day");
+                        return Copy.Get("tuning_on_odds_stay_fixed_throughout_the_day", GrowthDays);
                     }, false);
 
+                DefineBalance(config, GrowthKey, 5, 1, 14, PrizeSection);
+                DefineBalance(config, BonusKey, 1, 0, 3, PrizeSection);
                 jackpotPriceDropEntry = config.Define(JackpotPriceDropKey, true, PrizeSection,
                     delegate { return Copy.Get("tuning_jackpot_price_drop"); },
                     delegate { return Copy.Get("tuning_jackpot_price_drop_tip"); }, false);
@@ -737,6 +743,8 @@ namespace DumpingGroundMap
                 DefineBalance(config, "helper_fee", 50, 0, 1000);
                 DefineBalance(config, "outing_fee", 20, 0, 1000);
                 DefineBalance(config, "outing_attempts", 2, 0, 20);
+
+                DefineBalance(config, ProtectionKey, 100, 0, 100);
 
                 groundEnabledEntry = config.Define(GroundEnabledKey, DefaultGroundEnabled, GroundSection,
                     delegate { return Copy.Get("tuning_enable_ground_expansion"); },

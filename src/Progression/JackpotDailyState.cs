@@ -2,10 +2,10 @@ using System;
 
 namespace DumpingGroundMap
 {
-    /// <summary>Additive increase over five missed days; multiplicative decrease after a winning day.</summary>
+    /// <summary>Additive increase over the configured missed days; multiplicative decrease after a winning day.</summary>
     internal sealed class JackpotDailyState
     {
-        internal const int DaysToCap = 5;
+        internal int DaysToCap = 5;
         internal float Chance = JackpotChanceRules.Start;
         internal float CycleStart = JackpotChanceRules.Start;
         internal float Cap;
@@ -20,6 +20,14 @@ namespace DumpingGroundMap
                 bool changed = Day != today;
                 Day = today; // Paused calendar days never become catch-up growth.
                 return changed;
+            }
+            // Keep today's odds and rebase the remaining climb when the duration changes.
+            bool rebased = DaysToCap != Tuning.GrowthDays;
+            if (rebased)
+            {
+                DaysToCap = Tuning.GrowthDays;
+                CycleStart = Chance;
+                MissDays = 0;
             }
             if (Day < 0 || today < Day || Cap <= 0f || float.IsNaN(Cap))
             {
@@ -36,7 +44,7 @@ namespace DumpingGroundMap
                 CycleStart = Chance; MissDays = 0; Cap = cap; Day = today;
                 return true;
             }
-            if (today == Day) return false;
+            if (today == Day) return rebased;
             Chance = JackpotChanceRules.Current(Chance, cap, true);
             CycleStart = JackpotChanceRules.Current(CycleStart, cap, true);
             MissDays = Math.Max(0, Math.Min(DaysToCap, MissDays));

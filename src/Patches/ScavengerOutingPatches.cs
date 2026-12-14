@@ -44,13 +44,13 @@ namespace DumpingGroundMap
     [HarmonyPatch(typeof(ScavHelper), "GetMinorWoundChance")]
     internal static class OutingMinorChancePatch
     {
-        private static void Postfix(ref float __result) { if (ScavengerOuting.Active) __result = 0f; }
+        private static void Postfix(ref float __result) { if (ScavengerOuting.Active) __result = OutingRules.ProtectedChance(__result); }
     }
 
     [HarmonyPatch(typeof(ScavHelper), "GetMajorWoundChance")]
     internal static class OutingMajorChancePatch
     {
-        private static void Postfix(ref float __result) { if (ScavengerOuting.Active) __result = 0f; }
+        private static void Postfix(ref float __result) { if (ScavengerOuting.Active) __result = OutingRules.ProtectedChance(__result); }
     }
 
     [HarmonyPatch(typeof(ScavHelper), "RollMinorWound")]
@@ -59,7 +59,7 @@ namespace DumpingGroundMap
         [HarmonyPriority(Priority.Last)]
         private static bool Prefix(ref bool __result)
         {
-            if (!ScavengerOuting.Active) return true;
+            if (OutingRules.Protection < 100 || !ScavengerOuting.Active) return true;
             __result = false;
             return false;
         }
@@ -71,7 +71,7 @@ namespace DumpingGroundMap
         [HarmonyPriority(Priority.Last)]
         private static bool Prefix(ref bool __result)
         {
-            if (!ScavengerOuting.Active) return true;
+            if (OutingRules.Protection < 100 || !ScavengerOuting.Active) return true;
             __result = false;
             return false;
         }

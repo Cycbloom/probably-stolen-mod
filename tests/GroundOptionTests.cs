@@ -135,9 +135,9 @@ internal static class GroundOptionTests
         string[] groups = { "loot", "prizes", "balance", "ground", "integration", "debug" };
         string[] rows =
         {
-            "specialty junk_percent high_percent crate_percent keycard_percent reward_step",
-            "stash_cap stash_window_enabled jackpot_price_drop minor_percent minor_window_enabled minor_value",
-            "reputation_value_per_point reputation_curve sign_reputation waste_loss reputation_pop helper_fee outing_fee outing_attempts",
+            "regional_events specialty junk_percent high_percent crate_percent keycard_percent reward_step",
+            "stash_cap stash_window_enabled jackpot_growth_days jackpot_bonus_items jackpot_price_drop minor_percent minor_window_enabled minor_value",
+            "reputation_value_per_point reputation_curve extra_scavenger sign_reputation waste_loss reputation_pop helper_fee outing_fee outing_attempts outing_protection",
             "ground_enabled ground_align ground_width ground_height",
             "foreign_loot_enabled foreign_loot_percent foreign_loot_vanilla",
             "debug_enabled debug_points perf_log"
@@ -171,10 +171,46 @@ internal static class GroundOptionTests
         Action<string, int> set = delegate(string key, int value)
         {
             var entry = (ConfigEntry<int>)config.Get(key);
-            Check(entry != null && entry.HasRange == (key == Tuning.RewardStepKey) && !entry.RequiresRestart
+            Check(entry != null && entry.HasRange == Tuning.IsBalanceSlider(key) && !entry.RequiresRestart
                 && Tuning.IsSectionKey(entry.Section), "live integer balance entry " + key);
             entry.Set(value);
         };
+        var events = (ConfigEntry<bool>)config.Get("regional_events");
+        var guest = (ConfigEntry<bool>)config.Get("extra_scavenger");
+        Check(events.Default && guest.Default, "weekly events and daily visitor enabled");
+        events.Set(false);
+        guest.Set(false);
+        Check(!Tuning.RegionalEventsEnabled && !Tuning.ExtraVisitorEnabled, "disable optional rewards");
+        events.Reset();
+        guest.Reset();
+        set("outing_protection", 50);
+        Check(OutingRules.ProtectedChance(0.2f) == 0.1f, "half injury risk");
+        set("outing_protection", 0);
+        Check(OutingRules.ProtectedChance(0.2f) == 0.2f, "native injury risk");
+        set("jackpot_bonus_items", 0);
+        Check(StashFind.BonusItems == 0, "disable follow-up reward");
+        set("jackpot_bonus_items", 3);
+        Check(StashFind.BonusItems == 3, "three follow-up items");
+        var daily = new JackpotDailyState();
+        daily.Advance(1, 1f, true, -1);
+        daily.Advance(3, 1f, true, -1);
+        float before = daily.Chance;
+        set("jackpot_growth_days", 14);
+        daily.Advance(3, 1f, true, -1);
+        Check(daily.Chance == before && daily.MissDays == 0, "preserve odds when duration changes");
+        daily.Advance(16, 1f, true, -1);
+        Check(daily.Chance < 1 && daily.Chance > before, "long growth");
+        daily.Advance(17, 1f, true, -1);
+        Check(daily.Chance == 1, "fourteen days to cap");
+        set("jackpot_growth_days", 1);
+        daily.Advance(18, 1f, true, 17);
+        Check(daily.Chance == 0.5f, "win still halves odds");
+        daily.Advance(19, 1f, true, -1);
+        Check(daily.Chance == 1, "single day to cap");
+        foreach (string key in new[] { "outing_protection", "jackpot_bonus_items", "jackpot_growth_days" })
+            ((ConfigEntry<int>)config.Get(key)).Reset();
+        Check(OutingRules.ProtectedChance(0.2f) == 0 && StashFind.BonusItems == 1 && Tuning.GrowthDays == 5,
+            "restore original balance");
         var reward = (ConfigEntry<int>)config.Get(Tuning.RewardStepKey);
         Check(reward.HasRange && Convert.ToInt32(reward.Min) == 0 && Convert.ToInt32(reward.Max) == 30
             && reward.Default == 10, "native 0-30 integer slider");

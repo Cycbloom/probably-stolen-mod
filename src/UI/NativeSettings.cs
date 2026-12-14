@@ -38,6 +38,8 @@ namespace DumpingGroundMap
         private static CustomUIElement minorValue;
         private static CustomUIElement minorCrateValue;
         private static CustomUIElement rewardSlider, rewardValue;
+        private static readonly Dictionary<string, CustomUIElement> optionValues = new Dictionary<string, CustomUIElement>();
+        private static readonly Dictionary<string, CustomUIElement> optionSliders = new Dictionary<string, CustomUIElement>();
 
         internal static int RewardPreview
         {
@@ -104,7 +106,7 @@ namespace DumpingGroundMap
         {
             return IsConditionalKey(key) || key == KeyJunk || key == KeyHigh
                 || key == KeyCrate || key == KeyCard || key == KeyMinor
-                || key == Tuning.RewardStepKey || key == KeyMinorValue || key == Tuning.StashCapKey
+                || Tuning.IsBalanceSlider(key) || key == KeyMinorValue || key == Tuning.StashCapKey
                 || key == Tuning.ForeignPercentKey
                 || key == KeyGroundWidth || key == KeyGroundHeight
                 || key == KeyGroundAlign
@@ -125,7 +127,7 @@ namespace DumpingGroundMap
                 if (buildingKey != KeyJunk && buildingKey != KeyHigh
                     && buildingKey != KeyCrate && buildingKey != KeyCard
                     && buildingKey != KeyMinor && buildingKey != KeyMinorValue
-                    && buildingKey != Tuning.RewardStepKey && buildingKey != Tuning.StashCapKey
+                    && !Tuning.IsBalanceSlider(buildingKey) && buildingKey != Tuning.StashCapKey
                     && buildingKey != Tuning.ForeignPercentKey
                     && buildingKey != KeyGroundWidth && buildingKey != KeyGroundHeight
                     && buildingKey != Tuning.DebugPointsKey) return;
@@ -156,6 +158,7 @@ namespace DumpingGroundMap
                 else if (key == KeyMinor) minorValue = label;
                 else if (key == KeyMinorValue) minorCrateValue = label;
                 else if (key == Tuning.RewardStepKey) rewardValue = label;
+                else if (Tuning.IsBalanceSlider(key)) optionValues[key] = label;
                 else if (key == Tuning.StashCapKey) stashCapValue = label;
                 else if (key == Tuning.ForeignPercentKey) foreignValue = label;
                 else if (key == KeyGroundWidth) groundWidthValue = label;
@@ -257,6 +260,18 @@ namespace DumpingGroundMap
                     if (rewardSlider != null && rewardSlider.slider != null)
                         rewardSlider.OnSlider(delegate(float value) { Refresh(); });
                     AddEvBlock(b);
+                }
+                else if (Tuning.IsBalanceSlider(key))
+                {
+                    var slider = window.Get(key);
+                    CustomUIElement label;
+                    optionValues.TryGetValue(key, out label);
+                    optionValues[key] = EnsureValueLine(b, key, label);
+                    if (slider != null && slider.slider != null)
+                    {
+                        optionSliders[key] = slider;
+                        slider.OnSlider(delegate(float value) { RefreshOptionValues(); });
+                    }
                 }
                 else if (key == Tuning.DebugEnabledKey)
                 {
@@ -577,12 +592,20 @@ namespace DumpingGroundMap
             Tuning.CommitLive();
         }
 
+        private static void RefreshOptionValues()
+        {
+            foreach (var pair in optionSliders)
+                optionValues[pair.Key].SetText(Mathf.RoundToInt(pair.Value.slider.value).ToString()
+                    + (pair.Key == Tuning.ProtectionKey ? "%" : ""));
+        }
+
         private static void Refresh()
         {
             if (window == null || !window.IsAlive) return;
 
             // Native ResetWidgets writes without notifications and leaves config
             // entries unchanged until Apply. Labels and EV must show the widgets.
+            RefreshOptionValues();
             if (rewardValue != null) rewardValue.SetText(RewardPreview + "%");
             if (junkValue != null)
                 junkValue.SetText(Mathf.RoundToInt(SliderValue(junkSlider, Tuning.JunkPercent)) + "%");
@@ -779,6 +802,7 @@ namespace DumpingGroundMap
             CustomUIElement minorAdaptive = window == null ? null : window.Get(Tuning.MinorWindowKey);
             if (minorAdaptive != null && minorAdaptive.toggle != null) minorAdaptive.toggle.SetIsOnWithoutNotify(Tuning.MinorWindowEnabled);
             SyncWidgets();
+            RefreshConditions();
             Refresh();
         }
 
@@ -868,6 +892,8 @@ namespace DumpingGroundMap
             minorValue = null;
             minorCrateValue = null;
             rewardSlider = rewardValue = null;
+            optionValues.Clear();
+            optionSliders.Clear();
             stashCapValue = null;
             stashCapSlider = null;
             foreignValue = null;

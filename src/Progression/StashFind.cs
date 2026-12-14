@@ -50,7 +50,8 @@ namespace DumpingGroundMap
         /// <summary>声望不到 60 时的硬上限，单位是百分数。</summary>
         internal const float HardCapLowRep = 0.1f;
 
-        internal const int BonusItems = 1;
+        internal static int BonusItems { get { return Tuning.Balance(Tuning.BonusKey, 1); } }
+        private const string GrowthDaysKey = "stash_cycle_days";
 
         /// <summary>小奖件数区间与目标价值浮动范围。</summary>
         internal const int MinorMinItems = 1;
@@ -234,7 +235,7 @@ namespace DumpingGroundMap
                 if (Tuning.MinorWindowEnabled) SaveState();
             }
 
-            if (bonusActive && template != null)
+            if (bonusActive && BonusItems > 0 && template != null)
             {
                 AddBonus(items, template, BonusItems);
                 ModLogger.Info("stash: bonus region=" + region.Id
@@ -910,6 +911,7 @@ namespace DumpingGroundMap
                 phase = ModHelper.GetModDataInt(Core.Id, PhaseKey, 0);
                 daily.Day = ModHelper.GetModDataInt(Core.Id, WindowDayKey, -1);
                 daily.CycleStart = ModHelper.GetModDataFloat(Core.Id, CycleStartKey, chance);
+                daily.DaysToCap = ModHelper.GetModDataInt(Core.Id, GrowthDaysKey, 5);
                 daily.MissDays = ModHelper.GetModDataInt(Core.Id, MissDaysKey, 0);
                 daily.Cap = ModHelper.GetModDataFloat(Core.Id, WindowCapKey, 0f);
                 adaptiveHitDay = ModHelper.GetModDataInt(Core.Id, WindowHitDayKey, -1);
@@ -965,6 +967,7 @@ namespace DumpingGroundMap
                 ModHelper.SetModDataInt(Core.Id, PhaseKey, phase);
                 ModHelper.SetModDataInt(Core.Id, WindowDayKey, daily.Day);
                 ModHelper.SetModDataFloat(Core.Id, CycleStartKey, daily.CycleStart);
+                ModHelper.SetModDataInt(Core.Id, GrowthDaysKey, daily.DaysToCap);
                 ModHelper.SetModDataInt(Core.Id, MissDaysKey, daily.MissDays);
                 ModHelper.SetModDataFloat(Core.Id, WindowCapKey, daily.Cap);
                 ModHelper.SetModDataInt(Core.Id, WindowHitDayKey, adaptiveHitDay);

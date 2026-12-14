@@ -68,7 +68,7 @@ namespace DumpingGroundMap
 
         internal static RegionalEvent ActiveFor(Region region)
         {
-            if (!Core.Enabled || region == null || !region.Unlocked || !PlayerStore.HasInstance || EmporiumEntry.Instance == null) return null;
+            if (!Tuning.RegionalEventsEnabled || !Core.Enabled || region == null || !region.Unlocked || !PlayerStore.HasInstance || EmporiumEntry.Instance == null) return null;
             Sync();
             if (days == null || observedDay != StoreStation.GetDayCounter()) return null;
             int i = Array.IndexOf(Region.All, region);

@@ -386,7 +386,7 @@ namespace DumpingGroundMap
             if (showJackpot)
             {
                 string jackpotTip = Tuning.StashWindowEnabled
-                    ? Copy.Get("lootnoticeview_jackpot_odds_update_once_per_calendar_day")
+                    ? Copy.Get("lootnoticeview_jackpot_odds_update_once_per_calendar_day", Tuning.GrowthDays)
                     : Copy.Get("lootnoticeview_daily_window_is_off_uses_the_effective");
                 boardSpecial[0].Name.SetTooltip(jackpotTip);
                 boardSpecial[0].Chance.SetTooltip(jackpotTip);

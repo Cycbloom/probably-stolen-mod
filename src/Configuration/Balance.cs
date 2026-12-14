@@ -10,8 +10,22 @@ namespace DumpingGroundMap
 
         internal const string RewardStepKey = "reward_step";
 
+        internal const string GrowthKey = "jackpot_growth_days";
+        internal const string BonusKey = "jackpot_bonus_items";
+        internal const string ProtectionKey = "outing_protection";
+        private static ConfigEntry<bool> regionalEvents, extraVisitor;
+        internal static bool RegionalEventsEnabled { get { return regionalEvents == null || regionalEvents.Value; } }
+        internal static bool ExtraVisitorEnabled { get { return extraVisitor == null || extraVisitor.Value; } }
+        internal static int GrowthDays { get { return Balance(GrowthKey, 5); } }
+        internal static bool IsBalanceSlider(string key)
+        {
+            return key == RewardStepKey || key == GrowthKey || key == BonusKey || key == ProtectionKey;
+        }
+
         private static void RegisterReputationOptions(ModConfig config)
         {
+            extraVisitor = config.Define("extra_scavenger", true, BalanceSection,
+                delegate { return Copy.Get("balance_extra_scavenger"); }, null, false);
             signReputation = config.Define("sign_reputation", true, BalanceSection,
                 delegate { return Copy.Get("balance_sign_reputation"); },
                 delegate { return Copy.Get("balance_sign_detail"); }, false);
@@ -25,12 +39,12 @@ namespace DumpingGroundMap
         private static void DefineBalance(ModConfig config, string key, int initial, int min, int max, string section = BalanceSection)
         {
             Func<string> label = delegate { return Copy.Get("balance_" + key); };
-            bool slider = key == RewardStepKey;
+            bool slider = IsBalanceSlider(key);
             var entry = config.Define(key, initial, section, label,
                 slider ? (int?)min : null, slider ? (int?)max : null,
                 delegate
                 {
-                    string description = slider
+                    string description = key == RewardStepKey
                         ? Copy.Get("balance_reward_detail", NativeSettings.RewardPreview * 3)
                         : label();
                     return description + " " + Copy.Get("balance_range_default", min, max, initial);

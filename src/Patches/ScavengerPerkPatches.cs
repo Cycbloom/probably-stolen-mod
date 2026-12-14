@@ -55,7 +55,7 @@ namespace DumpingGroundMap
         {
             if (!Core.Enabled || __instance == null) return;
             int points = Reputation.Points;
-            if (points < Threshold) return;
+            if (points < Threshold || !Tuning.ExtraVisitorEnabled) return;
 
             string store = PlayerStore.Instance == null ? null : PlayerStore.Instance.runID;
             int day = StoreStation.GetDayCounter();

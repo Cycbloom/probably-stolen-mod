@@ -6,14 +6,14 @@ namespace DumpingGroundMap
 {
     internal static partial class NativeSettings
     {
-        private static CustomUIElement costInput, curveToggle, costTable;
+        private static CustomUIElement jackpotToggle, costInput, curveToggle, costTable;
         private static CustomUIElement groundToggle, foreignToggle, vanillaToggle, debugToggle, popToggle;
         private static GameObject debugRow;
         private static readonly List<CustomUIElement> groundButtons = new List<CustomUIElement>();
 
         private static bool IsConditionalKey(string key)
         {
-            return key == Tuning.ReputationValuePerPointKey
+            return key == Tuning.StashWindowKey || key == Tuning.ReputationValuePerPointKey
                 || key == Tuning.ReputationCurveKey || key == Tuning.GroundEnabledKey
                 || key == Tuning.ForeignEnabledKey || key == Tuning.ForeignVanillaKey
                 || key == Tuning.ReputationPopKey;
@@ -40,6 +40,7 @@ namespace DumpingGroundMap
             if (element == null) return;
             switch (key)
             {
+                case Tuning.StashWindowKey: jackpotToggle = element; break;
                 case Tuning.ReputationValuePerPointKey: costInput = element; break;
                 case Tuning.ReputationCurveKey:
                     curveToggle = element;
@@ -92,6 +93,9 @@ namespace DumpingGroundMap
                         + Reputation.CostPreview(cost > 0 ? cost : Tuning.DefaultReputationValuePerPoint));
                 }
             }
+            CustomUIElement growth;
+            if (optionSliders.TryGetValue(Tuning.GrowthKey, out growth))
+                growth.SetInteractable(ToggleValue(jackpotToggle, true));
             bool ground = ToggleValue(groundToggle, false);
             if (groundAlignDropdown != null) groundAlignDropdown.SetInteractable(ground);
             if (groundWidthSlider != null) groundWidthSlider.SetInteractable(ground);
@@ -108,7 +112,7 @@ namespace DumpingGroundMap
 
         private static void ClearConditions()
         {
-            costInput = curveToggle = costTable = null;
+            jackpotToggle = costInput = curveToggle = costTable = null;
             groundToggle = foreignToggle = vanillaToggle = debugToggle = popToggle = null;
             debugRow = null;
             groundButtons.Clear();

@@ -11,10 +11,13 @@ namespace DumpingGroundMap
         {
             get
             {
+                if (Threshold == PerkCatalog.Perk20Threshold)
+                    return Copy.Get(DescriptionKey, Tuning.RewardStep,
+                        Tuning.ExtraVisitorEnabled ? Copy.Get("perk_extra_visit") : "").TrimEnd();
                 if (Threshold <= PerkCatalog.Perk60Threshold)
                     return Copy.Get(DescriptionKey, Tuning.RewardStep * LootBalance.Stage(Threshold));
                 if (Threshold == PerkCatalog.Perk100Threshold)
-                    return Copy.Get(DescriptionKey, OutingRules.Fee, OutingRules.ExtraAttempts);
+                    return Copy.Get(DescriptionKey, OutingRules.Fee, OutingRules.ExtraAttempts, OutingRules.Protection);
                 return Copy.Get(DescriptionKey);
             }
         }

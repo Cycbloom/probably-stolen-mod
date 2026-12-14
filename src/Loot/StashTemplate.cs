@@ -45,7 +45,8 @@ namespace DumpingGroundMap
             this.displayKey = displayKey;
         }
 
-        internal string Notice { get { return Copy.Get(noticeKey); } }
+        internal string Notice { get { return Copy.Get(noticeKey) + (StashFind.BonusItems > 0
+            ? "\n" + Copy.Get("balance_bonus_notice", StashFind.BonusItems) : ""); } }
         internal string NewsName { get { return Copy.Get(newsNameKey); } }
         internal string NewsDescription { get { return Copy.Get(newsDescKey); } }
         internal string DisplayName { get { return Copy.Get(displayKey); } }
