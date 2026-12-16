@@ -1,6 +1,6 @@
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.26 Update[/b] Six settings sections and 11 new options, with the same defaults. Tune reputation bonuses, jackpot growth, hauling and outings. Weekly events, extra visitors and the sign bonus have separate switches.
+[b]1.0.27 Update[/b] In the Faction Journal, Scavenger reputation now appears immediately after the base game factions to reduce ordering conflicts with columns added by other mods.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 
