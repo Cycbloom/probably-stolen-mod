@@ -11,12 +11,12 @@ namespace DumpingGroundMap
 {
     /// <summary>
     /// 声望在评价箱（FeedbackBox → ReputationUIManager）里的展示。
-    /// 在原生面板打开后追加一行「垃圾场」：复用原生行预制体与排版，
+    /// 原生面板打开后，在首位插入「垃圾场」：复用原生行预制体与排版，
     /// 只在内存里合成一个 StoreReputation，不写 PlayerStore.storeReputations，
     /// 不落盘、不进 ES3。类型全部编译期绑定（typeof / 直接访问公开字段），
     /// 不使用字符串式反射或程序集扫描。
     /// 唯一的短路是“本次 OpenUI 已经建过行”（Prefix 记打开序号、Postfix 比对），
-    /// 不查找子物体：原生 OpenUI 用 Destroy 清空 layout，延迟到帧末才移除，
+    /// 不靠查找子物体判重：原生 OpenUI 用 Destroy 清空 layout，延迟到帧末才移除，
     /// 查找会命中上一轮的旧行。不针对任何其它 mod 做兼容判断，
     /// 其它 mod 的运行状态只写进日志，不参与分支。
     /// </summary>
@@ -310,11 +310,12 @@ namespace DumpingGroundMap
                 + "/" + Reputation.MaxPoints.ToString(CultureInfo.InvariantCulture);
         }
 
-        /// <summary>原生 layout 若有布局组就重建；没有就按上一行的高度手动往下排。</summary>
+        /// <summary>原生 layout 若有布局组就重建；没有就手动排在首行上方。</summary>
         private static void PlaceRow(GameObject row, GameObject layout)
         {
             RectTransform rect = row.GetComponent<RectTransform>();
             RectTransform root = layout.GetComponent<RectTransform>();
+            row.transform.SetAsFirstSibling();
             LayoutGroup group = layout.GetComponent<LayoutGroup>();
             ModLogger.Info("reputation row: layout group="
                 + (group == null ? "none" : group.GetType().Name)
@@ -330,26 +331,24 @@ namespace DumpingGroundMap
                 return;
             }
 
-            int count = layout.transform.childCount;
-            if (count < 2)
+            // 旧行到帧末才销毁，不能用上次插入的行作定位基准。
+            RectTransform first = null;
+            for (int i = 1; i < layout.transform.childCount; ++i)
             {
-                ModLogger.Warning("reputation row: no sibling to align to");
-                return;
+                Transform child = layout.transform.GetChild(i);
+                if (child.name == RowName) continue;
+                first = child as RectTransform;
+                if (first != null) break;
             }
-            RectTransform previous = layout.transform.GetChild(count - 2) as RectTransform;
-            if (previous == null)
-            {
-                ModLogger.Warning("reputation row: previous row has no RectTransform");
-                return;
-            }
-            float step = previous.rect.height > 0f ? previous.rect.height : rect.rect.height;
-            rect.anchorMin = previous.anchorMin;
-            rect.anchorMax = previous.anchorMax;
-            rect.pivot = previous.pivot;
-            rect.sizeDelta = previous.sizeDelta;
-            rect.anchoredPosition = previous.anchoredPosition - new Vector2(0f, step);
-            ModLogger.Info("reputation row: placed by sibling, previous="
-                + previous.anchoredPosition + " step=" + step
+            if (first == null) return;
+            float step = first.rect.height > 0f ? first.rect.height : rect.rect.height;
+            rect.anchorMin = first.anchorMin;
+            rect.anchorMax = first.anchorMax;
+            rect.pivot = first.pivot;
+            rect.sizeDelta = first.sizeDelta;
+            rect.anchoredPosition = first.anchoredPosition + new Vector2(0f, step);
+            ModLogger.Info("reputation row: placed by sibling, first="
+                + first.anchoredPosition + " step=" + step
                 + " anchored=" + rect.anchoredPosition + " size=" + rect.sizeDelta);
         }
     }
