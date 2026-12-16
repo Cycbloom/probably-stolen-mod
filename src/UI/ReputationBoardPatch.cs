@@ -11,7 +11,7 @@ namespace DumpingGroundMap
 {
     /// <summary>
     /// 声望在评价箱（FeedbackBox → ReputationUIManager）里的展示。
-    /// 原生面板打开后，在首位插入「垃圾场」：复用原生行预制体与排版，
+    /// 原生面板打开后，紧跟原生势力插入「垃圾场」：复用原生行预制体与排版，
     /// 只在内存里合成一个 StoreReputation，不写 PlayerStore.storeReputations，
     /// 不落盘、不进 ES3。类型全部编译期绑定（typeof / 直接访问公开字段），
     /// 不使用字符串式反射或程序集扫描。
@@ -58,6 +58,19 @@ namespace DumpingGroundMap
             PerkCatalog.Perk60NameKey, PerkCatalog.Perk80NameKey, PerkCatalog.Perk100NameKey
         };
 
+        private static bool collecting;
+        private static Transform lastNativeRow;
+
+        // 原生 OpenUI 对列表中的每一项调用 Init。记录实际对象，避免把旧行、
+        // 插在前面的额外列或其他模组合成的声望计入下标。
+        internal static void TrackNativeRow(ReputationElement element, StoreReputation entry)
+        {
+            if (!collecting || lastNativeRow != null || !PlayerStore.HasInstance) return;
+            var entries = PlayerStore.Instance.storeReputations;
+            if (entries != null && entries.Count > 0 && ReferenceEquals(entries[entries.Count - 1], entry))
+                lastNativeRow = element.transform;
+        }
+
         private static bool patchLogged;
         private static int openCount;
         private static int builtAtOpen = -1;
@@ -80,10 +93,15 @@ namespace DumpingGroundMap
         private static void Prefix()
         {
             ++openCount;
+            lastNativeRow = null;
+            collecting = Core.Enabled;
         }
 
         private static void Postfix(ReputationUIManager __instance)
         {
+            collecting = false;
+            Transform anchor = lastNativeRow;
+            lastNativeRow = null;
             if (!Core.Enabled || __instance == null) return;
             int thisOpen = openCount;
             try
@@ -130,7 +148,7 @@ namespace DumpingGroundMap
                 element.Init(entry);
                 ApplyRow(element, points);
                 StylePerks(row, points, __instance, before);
-                PlaceRow(row, layout);
+                PlaceRow(row, layout, anchor);
                 builtAtOpen = thisOpen;
                 builtFrame = Time.frameCount;
                 ModLogger.Info("reputation row: added " + points
@@ -310,12 +328,13 @@ namespace DumpingGroundMap
                 + "/" + Reputation.MaxPoints.ToString(CultureInfo.InvariantCulture);
         }
 
-        /// <summary>原生 layout 若有布局组就重建；没有就手动排在首行上方。</summary>
-        private static void PlaceRow(GameObject row, GameObject layout)
+        /// <summary>紧跟原生列表末项。找不到可靠定位时保留新建时的末尾位置。</summary>
+        private static void PlaceRow(GameObject row, GameObject layout, Transform anchor)
         {
             RectTransform rect = row.GetComponent<RectTransform>();
             RectTransform root = layout.GetComponent<RectTransform>();
-            row.transform.SetAsFirstSibling();
+            if (anchor != null && anchor.parent == layout.transform)
+                row.transform.SetSiblingIndex(anchor.GetSiblingIndex() + 1);
             LayoutGroup group = layout.GetComponent<LayoutGroup>();
             ModLogger.Info("reputation row: layout group="
                 + (group == null ? "none" : group.GetType().Name)
@@ -331,25 +350,36 @@ namespace DumpingGroundMap
                 return;
             }
 
-            // 旧行到帧末才销毁，不能用上次插入的行作定位基准。
-            RectTransform first = null;
-            for (int i = 1; i < layout.transform.childCount; ++i)
+            int index = row.transform.GetSiblingIndex();
+            if (index < 1)
             {
-                Transform child = layout.transform.GetChild(i);
-                if (child.name == RowName) continue;
-                first = child as RectTransform;
-                if (first != null) break;
+                ModLogger.Warning("reputation row: no sibling to align to");
+                return;
             }
-            if (first == null) return;
-            float step = first.rect.height > 0f ? first.rect.height : rect.rect.height;
-            rect.anchorMin = first.anchorMin;
-            rect.anchorMax = first.anchorMax;
-            rect.pivot = first.pivot;
-            rect.sizeDelta = first.sizeDelta;
-            rect.anchoredPosition = first.anchoredPosition + new Vector2(0f, step);
-            ModLogger.Info("reputation row: placed by sibling, first="
-                + first.anchoredPosition + " step=" + step
+            RectTransform previous = layout.transform.GetChild(index - 1) as RectTransform;
+            if (previous == null)
+            {
+                ModLogger.Warning("reputation row: previous row has no RectTransform");
+                return;
+            }
+            float step = previous.rect.height > 0f ? previous.rect.height : rect.rect.height;
+            rect.anchorMin = previous.anchorMin;
+            rect.anchorMax = previous.anchorMax;
+            rect.pivot = previous.pivot;
+            rect.sizeDelta = previous.sizeDelta;
+            rect.anchoredPosition = previous.anchoredPosition - new Vector2(0f, step);
+            ModLogger.Info("reputation row: placed by sibling, previous="
+                + previous.anchoredPosition + " step=" + step
                 + " anchored=" + rect.anchoredPosition + " size=" + rect.sizeDelta);
+        }
+    }
+
+    [HarmonyPatch(typeof(ReputationElement), "Init", new Type[] { typeof(StoreReputation) })]
+    internal static class NativeReputationRowPatch
+    {
+        private static void Postfix(ReputationElement __instance, StoreReputation __0)
+        {
+            ReputationBoardPatch.TrackNativeRow(__instance, __0);
         }
     }
 }
