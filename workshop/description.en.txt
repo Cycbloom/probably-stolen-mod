@@ -1,6 +1,6 @@
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.27 Update[/b] In the Faction Journal, Scavenger reputation now appears immediately after the base game factions to reduce ordering conflicts with columns added by other mods.
+[b]1.0.28 Update[/b] Added support for Retrofit Rights: Container UI – Scroll and Resize. With shop panel dragging enabled in that mod, you can move the ground panel while scavenging or shopping and keep the extra slots.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 

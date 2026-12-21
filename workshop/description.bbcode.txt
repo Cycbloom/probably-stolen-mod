@@ -1,6 +1,6 @@
 [h1]垃圾场拓展：分区拾荒与声望成长[/h1]
 
-[b]1.0.27 更新[/b] 势力日志中，拾荒客声望现在紧跟原版势力列表，减少与其他模组新增声望栏的排序冲突。
+[b]1.0.28 更新[/b] 兼容「改造权：容器UI—滚动与缩放UI」。开启该模组的「允许拖动商店地面面板」后，拾荒和商店的地面面板可自由拖动，扩容格数保持不变。
 
 把垃圾场变成可以按需求探索的地方。在八个特色区域中选择目的地，寻找材料、工具、食品、药品、电子零件或水处理用品，并通过拾荒积累声望。
 
@@ -98,7 +98,7 @@
 
 [h1]Scrapyard Expansion: Regional Scavenging & Reputation[/h1]
 
-[b]1.0.27 Update[/b] In the Faction Journal, Scavenger reputation now appears immediately after the base game factions to reduce ordering conflicts with columns added by other mods.
+[b]1.0.28 Update[/b] Added support for Retrofit Rights: Container UI – Scroll and Resize. With shop panel dragging enabled in that mod, you can move the ground panel while scavenging or shopping and keep the extra slots.
 
 Choose where to scavenge in an expanded scrapyard. Explore eight distinct areas for materials, tools, food, medicine, electronics or water-treatment supplies, and build reputation through scavenging.
 

@@ -1,6 +1,6 @@
 垃圾场拓展 / Scrapyard Expansion
 作者 / Author: Cycbloom
-版本 / Version: 1.0.27
+版本 / Version: 1.0.28
 设置页分为六区，新增 11 项可调选项，默认玩法不变。可调整每档声望收益、大奖增长天数、搬运和同行服务，也可单独关闭区域事件、额外来客或灯牌声望加成。
 Six settings sections and 11 new options, with the same defaults. Tune reputation bonuses, jackpot growth, hauling and outings. Weekly events, extra visitors and the sign bonus have separate switches.
 清单目标游戏版本 / Game versions in the manifest: 1.0.* / 0.46D
