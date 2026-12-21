@@ -12,7 +12,8 @@ internal static class ContainerWindowScaleTests
     private const string Owner = "test.dumping-ground.window-scale";
     private static int checks, configReads, statusReads, infos, warnings;
     private static bool running, unavailable;
-    private static ModConfig config;
+    private static ModConfig config, resizeConfig;
+    private static bool resizeRunning;
     private static float position, scale, percent;
     private static Type hook;
     private static readonly List<string> order = new List<string>();
@@ -32,32 +33,32 @@ internal static class ContainerWindowScaleTests
             harmony.Patch(AccessTools.Method(typeof(ModHelper), "GetConfig"), transpiler: Method("ConfigBody"));
             harmony.Patch(AccessTools.Method(typeof(ModLog), "Log"), prefix: Method("Info"));
             harmony.Patch(AccessTools.Method(typeof(ModLog), "Warning"), prefix: Method("Warning"));
-            ContainerWindowScaleBridge.Reset();
+            GroundLayoutBridge.Reset();
             running = false;
-            Check(!ContainerWindowScaleBridge.ControlsGround && configReads == 0,
+            Check(!GroundLayoutBridge.ControlsGround && configReads == 0,
                 "absent/stopped partner never loads its config or claims the ground");
             ConfigEntry<bool> partnerOption = Configure(true);
             running = true;
-            Check(ContainerWindowScaleBridge.ControlsGround && infos == 1, "active native Ground scaling delegates layout");
-            for (int i = 0; i < 20; ++i) ContainerWindowScaleBridge.ControlsGround.ToString();
+            Check(GroundLayoutBridge.ControlsGround && infos == 1, "active native Ground scaling delegates layout");
+            for (int i = 0; i < 20; ++i) GroundLayoutBridge.ControlsGround.ToString();
             Check(infos == 1, "repeated Validate checks cannot spam handoff logs");
             partnerOption.Set(false);
-            Check(!ContainerWindowScaleBridge.ControlsGround, "partner's Ground opt-out restores our layout policy");
+            Check(!GroundLayoutBridge.ControlsGround, "partner's Ground opt-out restores our layout policy");
             partnerOption.Set(true);
-            Check(ContainerWindowScaleBridge.ControlsGround, "runtime config changes are read without a stale cache");
+            Check(GroundLayoutBridge.ControlsGround, "runtime config changes are read without a stale cache");
             running = false; int reads = configReads;
-            Check(!ContainerWindowScaleBridge.ControlsGround && configReads == reads, "stopping partner bypasses retained config");
-            running = true; Configure(null); ContainerWindowScaleBridge.Reset();
-            Check(ContainerWindowScaleBridge.ControlsGround && warnings == 1, "missing key yields safely during initialization");
-            Check(ContainerWindowScaleBridge.ControlsGround && warnings == 1, "missing-key warning is bounded");
-            partnerOption = config.Define(ContainerWindowScaleBridge.GroundKey, false, "Ground", null, null, false);
+            Check(!GroundLayoutBridge.ControlsGround && configReads == reads, "stopping partner bypasses retained config");
+            running = true; Configure(null); GroundLayoutBridge.Reset();
+            Check(GroundLayoutBridge.ControlsGround && warnings == 1, "missing key yields safely during initialization");
+            Check(GroundLayoutBridge.ControlsGround && warnings == 1, "missing-key warning is bounded");
+            partnerOption = config.Define(GroundLayoutBridge.ScaleKey, false, "Ground", null, null, false);
             Detach(partnerOption);
-            Check(!ContainerWindowScaleBridge.ControlsGround, "late setting registration is retried and observed");
+            Check(!GroundLayoutBridge.ControlsGround, "late setting registration is retried and observed");
             Configure(null);
-            config.Define(ContainerWindowScaleBridge.GroundKey, "unknown", "Ground", null, null, null, false);
-            Check(ContainerWindowScaleBridge.ControlsGround, "changed option type cannot override an unknown window controller");
+            config.Define(GroundLayoutBridge.ScaleKey, "unknown", "Ground", null, null, null, false);
+            Check(GroundLayoutBridge.ControlsGround, "changed option type cannot override an unknown window controller");
             unavailable = true;
-            Check(ContainerWindowScaleBridge.ControlsGround, "config read failure leaves the partner in control");
+            Check(GroundLayoutBridge.ControlsGround, "config read failure leaves the partner in control");
             unavailable = false; partnerOption = Configure(true);
 
             var entry = (EmporiumEntry)FormatterServices.GetUninitializedObject(typeof(EmporiumEntry));
@@ -80,11 +81,29 @@ internal static class ContainerWindowScaleTests
                 Ordering(entry, patch, partnerFirst);
 
             partnerOption.Set(false);
-            Check(!ContainerWindowScaleBridge.ControlsGround, "partner Ground disabled after handoff returns control");
-            ContainerWindowScaleBridge.Reset(); int before = infos;
+            Check(!GroundLayoutBridge.ControlsGround, "partner Ground disabled after handoff returns control");
+            resizeConfig = (ModConfig)Activator.CreateInstance(typeof(ModConfig), BindingFlags.Instance | BindingFlags.Public
+                | BindingFlags.NonPublic, null, new object[] { "eotn_container_window_resize" }, null);
+            resizeRunning = true;
+            Check(GroundLayoutBridge.ControlsGround, "unregistered shop drag defaults to enabled");
+            var drag = resizeConfig.Define("view.shop_panel_drag", false, "Drag", null, null, false);
+            Detach(drag);
+            Check(!GroundLayoutBridge.ControlsGround, "both options off restore alignment");
+            drag.Set(true);
+            Check(GroundLayoutBridge.ControlsGround, "shop drag works with scaling off");
+            running = false;
+            foreach (Type patch in new[] { typeof(AfterhourGroundLayoutPatch), typeof(AfterhourGroundShowPatch) })
+                AccessTools.Method(patch, "Postfix").Invoke(null, new object[] { entry });
+            Check(GroundLayoutBridge.ControlsGround, "resize alone bypasses Unity positioning on Validate and Show");
+            drag.Set(false);
+            Check(!GroundLayoutBridge.ControlsGround, "live drag opt-out restores alignment");
+            drag.Set(true); resizeRunning = false;
+            Check(!GroundLayoutBridge.ControlsGround, "stopped resize mod cannot retain layout");
+            running = true;
+            GroundLayoutBridge.Reset(); int before = infos;
             partnerOption.Set(true);
-            Check(ContainerWindowScaleBridge.ControlsGround && infos == before + 1, "reset allows a fresh handoff next session");
-            Console.WriteLine("PASS: " + checks + " Container Window Scale checks (native option, handoff, both hook orders, 50/100/150% layout preservation)");
+            Check(GroundLayoutBridge.ControlsGround && infos == before + 1, "reset allows a fresh handoff next session");
+            Console.WriteLine("PASS: " + checks + " ground window compatibility checks (native option, handoff, both hook orders, 50/100/150% layout preservation)");
             return checks;
         }
         finally
@@ -92,7 +111,7 @@ internal static class ContainerWindowScaleTests
             harmony.UnpatchAll(Owner);
             Core.Enabled = enabled; setting.SetValue(null, oldSetting);
             foreach (var pair in groundState) pair.Key.SetValue(null, pair.Value);
-            ContainerWindowScaleBridge.Reset(); config = null;
+            GroundLayoutBridge.Reset(); config = resizeConfig = null; resizeRunning = false;
         }
     }
 
@@ -100,10 +119,10 @@ internal static class ContainerWindowScaleTests
     {
         hook = patch;
         var own = new Harmony(Owner + ".layout");
-        var partner = new Harmony(ContainerWindowScaleBridge.HarmonyId);
+        var partner = new Harmony(GroundLayoutBridge.ScaleId);
         MethodInfo target = AccessTools.Method(typeof(ContainerWindowScaleTests), "LayoutProbe");
         var method = new HarmonyMethod(AccessTools.Method(patch, "Postfix"));
-        Check(Array.IndexOf(method.after, ContainerWindowScaleBridge.HarmonyId) >= 0, "real hook declares partner ordering");
+        Check(Array.IndexOf(method.after, GroundLayoutBridge.ScaleId) >= 0, "real hook declares partner ordering");
         method.method = AccessTools.Method(typeof(ContainerWindowScaleTests), "OwnLayout");
         Action installOwn = delegate { own.Patch(target, postfix: method); };
         Action installPartner = delegate { partner.Patch(target, postfix: Method("PartnerLayout")); };
@@ -123,21 +142,24 @@ internal static class ContainerWindowScaleTests
     private static ConfigEntry<bool> Configure(bool? value)
     {
         config = (ModConfig)Activator.CreateInstance(typeof(ModConfig), BindingFlags.Instance | BindingFlags.Public
-            | BindingFlags.NonPublic, null, new object[] { ContainerWindowScaleBridge.ModId }, null);
+            | BindingFlags.NonPublic, null, new object[] { GroundLayoutBridge.ScaleId }, null);
         if (!value.HasValue) return null;
-        var option = config.Define(ContainerWindowScaleBridge.GroundKey, value.Value, "Ground", null, null, false);
+        var option = config.Define(GroundLayoutBridge.ScaleKey, value.Value, "Ground", null, null, false);
         Detach(option); return option;
     }
     private static void Detach(ConfigEntry entry) { AccessTools.Field(typeof(ConfigEntry), "<Config>k__BackingField").SetValue(entry, null); }
     private static HarmonyMethod Method(string name) { return new HarmonyMethod(typeof(ContainerWindowScaleTests), name); }
     private static bool Running(string __0, ref bool __result)
     {
-        ++statusReads; __result = __0 == ContainerWindowScaleBridge.ModId && running; return false;
+        ++statusReads;
+        __result = __0 == GroundLayoutBridge.ScaleId ? running : __0 == "eotn_container_window_resize" && resizeRunning;
+        return false;
     }
     private static ModConfig GetConfig(string id)
     {
         ++configReads;
-        if (id != ContainerWindowScaleBridge.ModId || unavailable) throw new InvalidOperationException("test config unavailable");
+        if (id == "eotn_container_window_resize") return resizeConfig;
+        if (id != GroundLayoutBridge.ScaleId || unavailable) throw new InvalidOperationException("test config unavailable");
         return config;
     }
     private static IEnumerable<CodeInstruction> ConfigBody(IEnumerable<CodeInstruction> instructions)

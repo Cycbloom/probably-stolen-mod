@@ -139,7 +139,7 @@ namespace DumpingGroundMap
             // Never move a vanilla/third-party ground that we did not expand.
             // This also prevents furnace compatibility from bypassing the opt-out.
             if (!applied || !ReferenceEquals(entry, appliedOwner)) return;
-            if (ContainerWindowScaleBridge.ControlsGround) return;
+            if (GroundLayoutBridge.ControlsGround) return;
             RelayoutOwned(entry);
         }
 
@@ -321,7 +321,7 @@ namespace DumpingGroundMap
         /// <summary>SetupAfterhourInv 每次都会重建一块新的地面，接管状态要跟着重置。</summary>
         internal static void ResetForSetup()
         {
-            ContainerWindowScaleBridge.Reset();
+            GroundLayoutBridge.Reset();
             scavengeDepth = 0;
             overflowNoticed = false;
             applied = false;
