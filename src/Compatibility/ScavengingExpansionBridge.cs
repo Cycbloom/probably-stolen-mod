@@ -21,7 +21,7 @@ namespace DumpingGroundMap
         internal static string Resolve(EffectiveTable table, int index)
         {
             string token = table.Items[index];
-            if (table.Slots[index].Kind == LootKind.Foreign && table.ForeignPool != null)
+            if (table.IsImported(index) && table.ForeignPool != null)
                 return NativeLootEvents.Resolve(token, table.ForeignPool.Sources[index - table.ForeignStart]);
             string tableId = RegionalPoolProjection.TableId(token);
             if (table.Slots[index].Kind != LootKind.Ordinary || !RegionalPoolProjection.Supports(tableId)

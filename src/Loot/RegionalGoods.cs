@@ -1,38 +1,67 @@
 using System;
-using System.Collections.Generic;
+using System.Globalization;
 
 namespace DumpingGroundMap
 {
+    internal enum GoodsKind { Other, Food, Household, Medicine, Electronics, Junk, Valuable }
+
     internal static class RegionalGoods
     {
         internal const string Fox = "snack_expansion";
         private const string Kentucky = "deep_space_pawn";
         private const string Food = "packedFoodTable", Household = "householdTable";
 
-        // Kentucky also puts unrelated art and valuables in householdTable.
-        private static readonly HashSet<string> containers = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "dsp_0473", "dsp_0505", "dsp_0506", "dsp_0507",
-            "dsp_0508", "dsp_0509", "dsp_0510", "dsp_0511"
-        };
-
+        // Only accept the source mod's own entries. Never infer ownership from a translated name.
         internal static bool Matches(LootEntry item, string table)
         {
             if (table == Food) return item.sourceModId == Fox || item.sourceModId == Kentucky;
-            return table == Household && item.sourceModId == Kentucky && containers.Contains(item.id);
+            if (item.sourceModId != Kentucky) return false;
+            return table == "junkTable" || table == "dsp_rareScav"
+                || (table == Household && Classify(item.id, table) != GoodsKind.Other);
+        }
+
+        internal static GoodsKind Classify(string id, string source)
+        {
+            if (source == Food) return GoodsKind.Food;
+            if (source == "junkTable") return GoodsKind.Junk;
+            int key;
+            if (source != Household || id.Length != 8 || !id.StartsWith("dsp_", StringComparison.Ordinal)
+                || !int.TryParse(id.Substring(4), NumberStyles.None, CultureInfo.InvariantCulture, out key))
+                return GoodsKind.Other;
+            // Deep Space Pawn 1.01. Its household table includes several unrelated item families.
+            if (key == 360) return GoodsKind.Food; // milk
+            if (key >= 385 && key <= 391) return GoodsKind.Medicine;
+            // Digital watch, cameras, alarm clock.
+            if (key == 453 || (key >= 457 && key <= 459) || key == 483) return GoodsKind.Electronics;
+            // Cash, trophies, precious stones, bullion and mechanical watches.
+            if (key == 411 || key == 412 || (key >= 432 && key <= 454)) return GoodsKind.Valuable;
+            if ((key >= 350 && key <= 359) || (key >= 374 && key <= 511 && key != 472))
+                return GoodsKind.Household;
+            return GoodsKind.Other;
         }
 
         internal static int Category(RegionLootTable theme, ForeignLootTable pool, int index)
         {
-            string source = pool == null ? null : pool.Sources[index];
-            int category = source == Food ? theme.CategoryIndex("category_food")
-                : source == Household ? theme.CategoryIndex("category_household") : -1;
+            if (pool == null) return ForeignLoot.Category;
+            int category;
+            switch (pool.Kinds[index])
+            {
+                case GoodsKind.Food: category = theme.CategoryIndex("category_food"); break;
+                case GoodsKind.Household: category = theme.CategoryIndex("category_household"); break;
+                case GoodsKind.Electronics: category = theme.CategoryIndex("category_electronics"); break;
+                case GoodsKind.Medicine:
+                    category = theme.CategoryIndex("category_medicine");
+                    if (category < 0) category = theme.CategoryIndex("category_medical");
+                    break;
+                case GoodsKind.Junk: category = theme.CategoryIndex("category_junk"); break;
+                default: return ForeignLoot.Category;
+            }
             return category < 0 ? ForeignLoot.Category : category;
         }
 
         // Each matching regional slot shares a fraction of its probability with
         // imported peers. Fraction = specialty x imported peers' base probability.
-        // Scale both categories together if the user's remaining cap is smaller.
+        // Scale all categories together if the user's remaining cap is smaller.
         internal static void Boost(RegionLootTable theme, ForeignLootTable pool, string[] items,
             float[] probs, int ordinaryCount, int start, float specialty, float room)
         {

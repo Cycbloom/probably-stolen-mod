@@ -113,18 +113,14 @@ namespace DumpingGroundMap
                 }
                 else machineCount = 0;
             }
-            // 3b) 外来条目：设置值是上限，实际份额取「上限」与「这些条目在原版组
-            //     里自然占的比例」中的较小值。池空时份额归零，概率不留空洞。
-            int foreignCount = 0;
-            float foreignChance = 0f;
+            // Ordinary imports use the shared slice. Junk and valuables replace
+            // part of their own pools, never taking a second ordinary slot.
             float cap = ProbabilityMath.Clamp(settings.ForeignPercent, 0f, Tuning.ForeignPercentMax) / 100f;
             cap = Math.Min(cap, Math.Max(0f, 0.995f - reserved));
-            if (foreign != null && !foreign.IsEmpty && cap > 0f)
-            {
-                foreignChance = Math.Min(cap, foreign.NaturalShare);
-                if (foreignChance > 0f) foreignCount = foreign.Count;
-            }
-            if (foreignCount == 0) foreignChance = 0f;
+            int foreignCount = foreign != null && cap > 0f && foreign.NaturalShare > 0f ? foreign.Count : 0;
+            ImportedShares shares = foreignCount > 0 ? new ImportedShares(foreign, cap, junkProb, junkBase,
+                machineCount == 0 ? highChance : 0f) : null;
+            float foreignChance = shares == null ? 0f : shares.Ordinary;
 
             // 普通槽扣掉外来份额之前的总量；外来份额在 3c 里按「非专精优先」
             // 从垃圾与普通槽里扣，扣完总量仍然是 1。
@@ -190,6 +186,7 @@ namespace DumpingGroundMap
             }
 
             {
+                float nativeHigh = highChance - (shares == null ? 0f : shares.Valuable);
                 float highTotal = 0f;
                 if (machineCount == 0)
                     for (int j = 0; j < highCount; ++j) highTotal += LootCatalog.Valuables[j].WeightFor(region.Id);
@@ -198,7 +195,7 @@ namespace DumpingGroundMap
                 {
                     int slot = count + j;
                     items[slot] = j < machineCount ? RuinedMachineLoot.ItemIds[j] : LootCatalog.Valuables[j].Id;
-                    probs[slot] = machineCount == 0 ? highChance * LootCatalog.Valuables[j].WeightFor(region.Id) / highTotal
+                    probs[slot] = machineCount == 0 ? nativeHigh * LootCatalog.Valuables[j].WeightFor(region.Id) / highTotal
                         : j < machineCount ? highChance * machineWeights[j] / machineWeight : 0f;
                     isHigh[slot] = true;
                 }
@@ -206,14 +203,18 @@ namespace DumpingGroundMap
 
             if (foreignCount > 0)
             {
-                float poolTotal = foreign.Total;
+                // The ordinary slice may already have consumed some generic junk.
+                shares.LimitJunk(junkIndex >= 0 ? probs[junkIndex] : 0f);
+                if (junkIndex >= 0) probs[junkIndex] -= shares.Junk;
                 for (int j = 0; j < foreignCount; ++j)
                 {
                     int slot = foreignStart + j;
                     items[slot] = foreign.Ids[j];
-                    probs[slot] = poolTotal > 0f ? foreignChance * foreign.Weights[j] / poolTotal : 0f;
+                    isHigh[slot] = foreign.Kinds[j] == GoodsKind.Valuable;
+                    isJunk[slot] = foreign.Kinds[j] == GoodsKind.Junk;
+                    probs[slot] = shares.Probability(foreign.Kinds[j], foreign.Weights[j]);
                 }
-                RegionalGoods.Boost(theme, foreign, items, probs, count, foreignStart, specialty, cap - foreignChance);
+                RegionalGoods.Boost(theme, foreign, items, probs, count, foreignStart, specialty, cap - shares.Total);
             }
 
             int slotNext = foreignStart + foreignCount;
@@ -235,15 +236,15 @@ namespace DumpingGroundMap
             junkScale = ProbabilityMath.NormalizeJunkScale(junkScale);
             if (junkScale != 1f)
             {
-                float total = 0f;
+                double total = 0d;
                 for (int i = 0; i < probs.Length; ++i)
                 {
                     if (isJunk[i]) probs[i] *= junkScale;
                     total += probs[i];
                 }
                 if (total > 0f)
-                    for (int i = 0; i < probs.Length; ++i) probs[i] /= total;
-                highChance = total > 0f ? highChance / total : 0f;
+                    for (int i = 0; i < probs.Length; ++i) probs[i] = (float)(probs[i] / total);
+                highChance = total > 0f ? (float)(highChance / total) : 0f;
             }
 
             // 5) Expected value of one event-adjusted roll.
@@ -251,9 +252,11 @@ namespace DumpingGroundMap
             for (int i = 0; i < items.Length; ++i)
                 expected += probs[i] * LootCatalog.ExpectedValueOf(items[i], region.Id);
 
-            float finalJunk = junkIndex >= 0 ? probs[junkIndex] : 0f;
+            float finalJunk = 0f;
+            for (int i = 0; i < probs.Length; ++i)
+                if (isJunk[i]) finalJunk += probs[i];
             return new EffectiveTable(items, probs, isHigh, highChance, finalJunk, expected,
-                count, highCount, region, junkScale, null, null, null, foreignStart, foreignCount, false, foreign);
+                count, highCount, region, junkScale, null, null, null, foreignStart, foreignCount, false, foreign, cap);
         }
 
     }

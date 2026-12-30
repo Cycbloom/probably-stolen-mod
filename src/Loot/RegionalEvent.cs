@@ -35,9 +35,9 @@ namespace DumpingGroundMap
             get { return Title + "\n" + Copy.Get(storyKey) + "\n" + Description
                 + Copy.Get("regionalevent_today_only_applies_to_ordinary_main_loot"); }
         }
-        internal bool Targets(Region region, string itemId)
+        internal bool Targets(Region region, string itemId, int? slotCategory = null)
         {
-            int category = region.Loot.CategoryOf(itemId);
+            int category = slotCategory ?? region.Loot.CategoryOf(itemId);
             switch (RegionId)
             {
                 case "refuse": return category == 1 || category == 2;
@@ -74,32 +74,35 @@ namespace DumpingGroundMap
             float[] probs = (float[])original.Probs.Clone();
             float[] generic = (float[])original.Probs.Clone();
             float[] values = new float[original.Count];
-            float mass = 0f, junk = 0f, normal = 0f, targetTotal = 0f;
+            double mass = 0f, junk = 0f, normal = 0f, targetTotal = 0f;
             for (int i = 0; i < original.Count; ++i)
             {
                 values[i] = LootCatalog.ExpectedValueOf(original.Items[i], region.Id);
-                if (original.Slots[i].Kind != LootKind.Ordinary) continue;
+                if (!original.ParticipatesInRegion(i)) continue;
                 mass += probs[i];
-                if (original.Items[i] == "junk") { junk += probs[i]; continue; }
+                if (original.IsJunk(i)) { junk += probs[i]; continue; }
                 normal += probs[i];
                 if (region.Id == "water" && PumpWater.IsContainer(original.Items[i]))
                     values[i] = PumpWater.ExpectedValue(original.Items[i], LootCatalog.ValueOf(original.Items[i]), true);
-                probs[i] *= effect.Targets(region, original.Items[i]) ? 1.5f : 1f;
+                probs[i] *= effect.Targets(region, original.Items[i], original.Slots[i].Category) ? 1.5f : 1f;
                 targetTotal += probs[i];
             }
-            float denominator = junk * effect.JunkMultiplier + normal;
-            float newJunk = denominator > 0f ? mass * junk * effect.JunkMultiplier / denominator : junk;
-            float available = Math.Max(0f, mass - newJunk);
+            double denominator = junk * effect.JunkMultiplier + normal;
+            double newJunk = denominator > 0f ? mass * junk * effect.JunkMultiplier / denominator : junk;
+            double available = Math.Max(0f, mass - newJunk);
             for (int i = 0; i < probs.Length; ++i)
             {
-                if (original.Slots[i].Kind != LootKind.Ordinary) continue;
-                if (original.Items[i] == "junk") probs[i] = generic[i] = newJunk;
+                if (!original.ParticipatesInRegion(i)) continue;
+                if (original.IsJunk(i))
+                    probs[i] = generic[i] = junk > 0f ? (float)(newJunk * original.Probs[i] / junk) : 0f;
                 else
                 {
-                    probs[i] = targetTotal > 0f ? available * probs[i] / targetTotal : 0f;
-                    generic[i] = normal > 0f ? available * original.Probs[i] / normal : 0f;
+                    probs[i] = targetTotal > 0f ? (float)(available * probs[i] / targetTotal) : 0f;
+                    generic[i] = normal > 0f ? (float)(available * original.Probs[i] / normal) : 0f;
                 }
             }
+            original.LimitRegionalImports(probs);
+            original.LimitRegionalImports(generic);
             float expected = Dot(probs, values), safe = Dot(generic, values);
             // Thematic events must not become a monetary penalty at 0% junk or
             // other unusual user settings. Keep the strongest affordable bias.
@@ -109,11 +112,10 @@ namespace DumpingGroundMap
                 for (int i = 0; i < probs.Length; ++i) probs[i] = generic[i] + strength * (probs[i] - generic[i]);
                 expected = Dot(probs, values);
             }
-            int junkSlot = Array.IndexOf(original.Items, "junk");
             return new EffectiveTable(original.Items, probs, original.IsHigh, original.HighChance,
-                junkSlot >= 0 ? probs[junkSlot] : 0f, expected, original.HighStart, original.HighCount,
+                (float)newJunk, expected, original.HighStart, original.HighCount,
                 region, original.JunkScale, original, effect, values,
-                original.ForeignStart, original.ForeignCount, false, original.ForeignPool);
+                original.ForeignStart, original.ForeignCount, false, original.ForeignPool, original.ImportCap);
         }
         private static float Dot(float[] probabilities, float[] values)
         {

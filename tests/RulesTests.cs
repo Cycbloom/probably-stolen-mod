@@ -117,6 +117,8 @@ internal static class RulesTests
         RegionalEventRulesTests();
         ForeignLootRules();
         ForeignUpgradeRules();
+        RegionalImportRules();
+        LargeFoodPoolRules();
         Check(RegionalGoods.Matches(new LootEntry("dsp_0506", 3f, "deep_space_pawn"), "householdTable"), "Cigar case counts as household");
         Check(!RegionalGoods.Matches(new LootEntry("dsp_0001", 3f, "deep_space_pawn"), "householdTable"), "Other Kentucky valuables stay separate");
         Check(RegionalGoods.Matches(new LootEntry("dsp_food", 3f, "deep_space_pawn"), "packedFoodTable"), "Kentucky food joins food category");
@@ -520,6 +522,88 @@ internal static class RulesTests
     /// 外来池：份额取「设置上限」与「自然占比」的较小值，池空/关闭时不改变
     /// 总概率与 EV，外来块排在贵重品之后、箱卡之前。
     /// </summary>
+    private static void LargeFoodPoolRules()
+    {
+        const int count = 1312;
+        string[] ids = new string[count], sources = new string[count];
+        float[] weights = new float[count];
+        for (int i = 0; i < count; ++i)
+        {
+            ids[i] = "food_test_" + i;
+            sources[i] = "packedFoodTable";
+            weights[i] = i < 665 ? 1f : i < 1005 ? 0.1f : 0.039f;
+        }
+        var pool = new ForeignLootTable(ids, weights, .0464f, sources);
+        Region refuse = Region.All[2];
+        var settings = new LootSettings(100f, 3f, 75f, 1f, 1f, 100f);
+        var basis = LootCalculator.Build(refuse, settings, true, 1f, 100, pool);
+        var weekly = RegionalEventRules.Apply(refuse, basis, RegionalEvent.For(refuse.Id));
+        var guided = GuideLootRules.Apply(refuse, weekly, true);
+        foreach (EffectiveTable table in new[] { basis, weekly, guided })
+        {
+            double sum = 0d;
+            foreach (float probability in table.Probs) sum += probability;
+            Check(Math.Abs(1d - sum) < 0.000001d, "Large food pool remains normalized through overlays");
+            Check(table.ForeignCount == count, "Every food item gets exactly one slot");
+            int first = table.ForeignStart;
+            Check(Math.Abs(table.Probs[first] / table.Probs[first + 665] - 10f) < .0001f,
+                "Retail packaging keeps its configured weight");
+        }
+    }
+
+    private static void RegionalImportRules()
+    {
+        const string house = "householdTable", food = "packedFoodTable";
+        var ids = new[] { "dsp_0472", "dsp_0439", "dsp_0389", "dsp_0458", "dsp_0496",
+            "dsp_0360", "fox_single", "fox_package", "fox_meal", "dsp_0520" };
+        var sources = new[] { "junkTable", house, house, house, house, house, food, food, food, "dsp_rareScav" };
+        var weights = new[] { .09f, .002f, .003f, .003f, .003f, .001f, .04f, .004f, .004f, .005f };
+        var pool = new ForeignLootTable(ids, weights, .155f, sources);
+        Check(!RegionalGoods.Matches(new LootEntry("dsp_0439", 3f, "other"), house), "Only Kentucky can classify its valuables");
+        Check(RegionalGoods.Classify("dsp_0453", house) == GoodsKind.Electronics, "Digital watch belongs with electronics");
+        Check(RegionalGoods.Classify("dsp_0450", house) == GoodsKind.Valuable, "Luxury watch is gated");
+        foreach (Region r in Region.All)
+        {
+            var settings = new LootSettings(100f, 3f, 75f, 1f, 1f, 100f);
+            EffectiveTable locked = LootCalculator.Build(r, settings, false, 1f, 60, pool);
+            EffectiveTable open = LootCalculator.Build(r, settings, true, 1f, 100, pool);
+            int start = open.ForeignStart;
+            int gem = start + 1;
+            Near(locked.Probs[gem], 0f, "No early valuable imports");
+            Near(open.Probs[gem], .002f, "Gem shares the unlocked valuable budget");
+            Check(open.Slots[gem].Kind == LootKind.Valuable && open.IsImported(gem), "Valuable retains origin");
+            Near(open.ProbabilityOf(LootKind.Valuable), .03f, "Valuable budget stays fixed");
+            Near(open.Probs[start + 9], .005f, "Rare source keeps native probability");
+            Check(open.Slots[start + 9].Category == ForeignLoot.Category, "Rare roll stays separate");
+            Near(open.Probs[start], .09f, "Junk draws from existing junk");
+            Near(open.JunkChance, open.Probs[Array.IndexOf(open.Items, "junk")] + open.Probs[start], "Junk total includes imports");
+            var dry = LootCalculator.Build(r, new LootSettings(0f, 0f, 75f, 1f, 1f, 100f), true, 1f, 100, pool);
+            Near(dry.Probs[start] + dry.Probs[gem], 0f, "Junk and valuable switches honored");
+            var scaled = LootCalculator.Build(r, settings, true, 0f, 100, pool);
+            Near(scaled.Probs[start] + scaled.JunkChance, 0f, "Native junk event covers imports");
+            if (r.Id == "med") Check(open.Probs[start + 2] > .003f, "Medicine receives regional bonus");
+            if (r.Id == "electronics") Check(open.Probs[start + 3] > .003f, "Camera receives regional bonus");
+            if (r.Id == "refuse") Check(open.Probs[start + 4] > .003f && open.Probs[start + 5] > .001f,
+                "Toys and milk receive household and food bonuses");
+            var weekly = RegionalEventRules.Apply(r, open, RegionalEvent.For(r.Id));
+            var guided = GuideLootRules.Apply(r, weekly, true);
+            foreach (EffectiveTable t in new[] { locked, open, dry, scaled, weekly, guided })
+            {
+                Near(SumProbs(t), 1f, "Import normalization");
+                Near(t.Probs[start + 6], 10f * t.Probs[start + 7], "Keep package ratio");
+                Near(t.Probs[start + 7], t.Probs[start + 8], "Keep meal ratio");
+                Near(t.ProbabilityOf(LootKind.Valuable), t.HighChance, "All valuable slots counted");
+                for (int k = 0; k <= 100; ++k) Check(t.PickOrdinaryIndex(k / 100f) != gem, "No valuable on extra roll");
+            }
+            Check(weekly.Probs[start] < open.Probs[start], "Event reduces imported junk");
+            if (r.Id == "refuse") Check(weekly.Probs[start + 7] > open.Probs[start + 7], "Packages participate in food event");
+            var capped = LootCalculator.Build(r, new LootSettings(0f, 3f, 75f, 1f, 1f, 2f), true, 1f, 100, pool);
+            capped = GuideLootRules.Apply(r, RegionalEventRules.Apply(r, capped, RegionalEvent.For(r.Id)), true);
+            Near(SumProbs(capped), 1f, "Capped event normalized");
+            Check(capped.ProbabilityOf(LootKind.Foreign) + capped.Probs[gem] <= .02001f, "Shared cap includes imported valuables");
+        }
+    }
+
     private static void ForeignUpgradeRules()
     {
         var saved = new Dictionary<string, string> { { "foreign_loot_percent", "5" } };

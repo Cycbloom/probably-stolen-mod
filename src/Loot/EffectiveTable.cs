@@ -27,7 +27,7 @@ namespace DumpingGroundMap
         internal float EventEv { get { return WithoutRegionalEvent == null ? 0f : Math.Max(0f, Ev - WithoutRegionalEvent.Ev); } }
 
         /// <summary>
-        /// 贵重品在 Items / Probs 里的起始下标与件数。贵重品槽位可能和普通表里的
+        /// 本体贵重品块的起始下标与件数，外来贵重品另由 IsHigh 标识。贵重品槽位可能和普通表里的
         /// id 重名（0.3.65 起 100–200 的几件两边都有），告示板靠这两个值区分。
         /// </summary>
         internal readonly int HighStart;
@@ -40,13 +40,14 @@ namespace DumpingGroundMap
         internal readonly int ForeignStart;
         internal readonly int ForeignCount;
         internal readonly ForeignLootTable ForeignPool;
+        internal readonly float ImportCap;
 
         private readonly int[] order;
 
         internal EffectiveTable(string[] items, float[] probs, bool[] isHigh,
             float highChance, float junkChance, float ev, int highStart, int highCount, Region region, float junkScale = 1f,
             EffectiveTable withoutRegionalEvent = null, RegionalEvent regionalEvent = null, float[] values = null,
-            int foreignStart = -1, int foreignCount = 0, bool guideBonus = false, ForeignLootTable foreignPool = null)
+            int foreignStart = -1, int foreignCount = 0, bool guideBonus = false, ForeignLootTable foreignPool = null, float importCap = 1f)
         {
             Items = items;
             Probs = probs;
@@ -63,6 +64,7 @@ namespace DumpingGroundMap
             RegionalEvent = regionalEvent;
             GuideBonus = guideBonus;
             ForeignPool = foreignPool;
+            ImportCap = importCap;
             eventValues = values;
             Slots = new LootSlot[items.Length];
             int valuableEnd = highStart + highCount;
@@ -71,7 +73,7 @@ namespace DumpingGroundMap
             {
                 LootKind kind;
                 if (i < highStart) kind = LootKind.Ordinary;
-                else if (i < valuableEnd) kind = LootKind.Valuable;
+                else if (i < valuableEnd || isHigh[i]) kind = LootKind.Valuable;
                 else if (ForeignStart >= 0 && i >= ForeignStart && i < foreignEnd) kind = LootKind.Foreign;
                 else kind = items[i].StartsWith("loot_crate_", StringComparison.Ordinal) ? LootKind.SupplyCrate : LootKind.Keycard;
                 Slots[i] = new LootSlot(items[i], kind,
@@ -86,6 +88,45 @@ namespace DumpingGroundMap
                 int compare = probs[b].CompareTo(probs[a]);
                 return compare != 0 ? compare : string.CompareOrdinal(items[a], items[b]);
             });
+        }
+
+        internal bool IsImported(int index)
+        {
+            return ForeignStart >= 0 && index >= ForeignStart && index < ForeignStart + ForeignCount;
+        }
+
+        internal bool IsJunk(int index)
+        {
+            return Items[index] == "junk" || (IsImported(index) && ForeignPool != null
+                && ForeignPool.Kinds[index - ForeignStart] == GoodsKind.Junk);
+        }
+
+        internal bool ParticipatesInRegion(int index)
+        {
+            return Slots[index].Kind == LootKind.Ordinary
+                || (Slots[index].Kind == LootKind.Foreign && (Slots[index].Category >= 0 || IsJunk(index)));
+        }
+
+        // Weekly and guided rolls can promote regional imports. Leave protected
+        // slots untouched and return any overage to the ordinary non-junk slots.
+        internal void LimitRegionalImports(float[] probabilities)
+        {
+            if (ForeignCount == 0 || ImportCap >= 1f) return;
+            double total = 0d, adjustable = 0d, local = 0d;
+            for (int i = ForeignStart; i < ForeignStart + ForeignCount; ++i)
+            {
+                total += probabilities[i];
+                if (ParticipatesInRegion(i) && !IsJunk(i)) adjustable += probabilities[i];
+            }
+            if (total <= ImportCap || adjustable <= 0d) return;
+            for (int i = 0; i < HighStart; ++i)
+                if (!IsJunk(i)) local += probabilities[i];
+            if (local <= 0d) return;
+            double excess = Math.Min(adjustable, total - ImportCap);
+            for (int i = 0; i < HighStart; ++i)
+                if (!IsJunk(i)) probabilities[i] *= (float)(1d + excess / local);
+            for (int i = ForeignStart; i < ForeignStart + ForeignCount; ++i)
+                if (ParticipatesInRegion(i) && !IsJunk(i)) probabilities[i] *= (float)(1d - excess / adjustable);
         }
 
         internal int Count { get { return Items.Length; } }
@@ -110,7 +151,7 @@ namespace DumpingGroundMap
 
         internal int PickIndex(float sample)
         {
-            float sum = 0f;
+            double sum = 0d;
             for (int i = 0; i < Items.Length; ++i)
             {
                 if (Probs[i] <= 0f) continue;
@@ -118,7 +159,7 @@ namespace DumpingGroundMap
             }
             if (sum <= 0f) return -1;
 
-            float roll = ProbabilityMath.Clamp(sample, 0f, 1f) * sum;
+            double roll = ProbabilityMath.Clamp(sample, 0f, 1f) * sum;
             int last = -1;
             for (int i = 0; i < Items.Length; ++i)
             {
@@ -141,7 +182,7 @@ namespace DumpingGroundMap
 
         internal int PickOrdinaryIndex(float sample)
         {
-            float sum = 0f;
+            double sum = 0d;
             for (int i = 0; i < Items.Length; ++i)
             {
                 if (!CountsAsOrdinary(i)) continue;
@@ -149,7 +190,7 @@ namespace DumpingGroundMap
             }
             if (sum <= 0f) return -1;
 
-            float roll = ProbabilityMath.Clamp(sample, 0f, 1f) * sum;
+            double roll = ProbabilityMath.Clamp(sample, 0f, 1f) * sum;
             int last = -1;
             for (int i = 0; i < Items.Length; ++i)
             {
@@ -186,10 +227,10 @@ namespace DumpingGroundMap
 
         internal float ProbabilityOf(LootKind kind)
         {
-            float result = 0f;
+            double result = 0d;
             for (int i = 0; i < Count; ++i)
                 if (Slots[i].Kind == kind) result += Probs[i];
-            return result;
+            return (float)result;
         }
     }
 }

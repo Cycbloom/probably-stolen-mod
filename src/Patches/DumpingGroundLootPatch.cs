@@ -83,8 +83,8 @@ namespace DumpingGroundMap
                 if (index < 0) return true;
 
                 path = extra
-                    ? (table.Slots[index].Kind == LootKind.Foreign ? "extra+foreign" : "extra")
-                    : (table.Slots[index].Kind == LootKind.Foreign ? "foreign" : "table");
+                    ? (table.IsImported(index) ? "extra+foreign" : "extra")
+                    : (table.IsImported(index) ? "foreign" : "table");
                 // Match vanilla: subscribers can replace/cancel the ID before spawning.
                 bool usedFallback;
                 __result = LootRollResolver.CreateWithFallback(table, index,

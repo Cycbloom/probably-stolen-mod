@@ -28,7 +28,7 @@ namespace DumpingGroundMap
             string resolved = resolve(table, index);
             if (string.IsNullOrEmpty(resolved)) return null;
             T item = create(resolved);
-            if (item != null || table.Slots[index].Kind != LootKind.Foreign) return item;
+            if (item != null || !table.IsImported(index)) return item;
 
             int fallback = table.FallbackOrdinaryIndex();
             if (fallback < 0) return null;

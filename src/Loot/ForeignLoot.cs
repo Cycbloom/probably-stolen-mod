@@ -17,6 +17,7 @@ namespace DumpingGroundMap
         internal readonly string[] Ids;
         internal readonly float[] Weights;
         internal readonly string[] Sources;
+        internal readonly GoodsKind[] Kinds;
 
         /// <summary>池子在原版整组里自然占的比例（0–1），用来封顶实际份额。</summary>
         internal readonly float NaturalShare;
@@ -27,6 +28,9 @@ namespace DumpingGroundMap
             Weights = weights;
             Sources = sources ?? new string[ids.Length];
             NaturalShare = naturalShare;
+            Kinds = new GoodsKind[ids.Length];
+            for (int i = 0; i < ids.Length; ++i)
+                Kinds[i] = RegionalGoods.Classify(ids[i], Sources[i]);
         }
 
         internal bool IsEmpty { get { return Ids.Length == 0; } }
@@ -186,7 +190,7 @@ namespace DumpingGroundMap
             HashSet<string> own = OwnIds();
             List<string> ids = new List<string>();
             List<float> weights = new List<float>();
-            float pool = 0f;
+            double pool = 0d;
             foreach (KeyValuePair<string, Accumulator> pair in acc)
             {
                 if (own.Contains(pair.Key)) continue;
@@ -216,7 +220,7 @@ namespace DumpingGroundMap
                 sources[i] = acc[sortedIds[i]].Source;
                 sortedWeights[i] = weights[order[i]];
             }
-            return new ForeignLootTable(sortedIds, sortedWeights, pool, sources);
+            return new ForeignLootTable(sortedIds, sortedWeights, (float)pool, sources);
         }
 
         private static bool Usable(LootEntry entry)
