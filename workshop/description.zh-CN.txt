@@ -1,6 +1,6 @@
 [h1]垃圾场拓展：分区拾荒与声望成长[/h1]
 
-[b]1.0.30 更新[/b] 新增「取消拾荒者声望门槛」选项，位于「拾荒者声望与服务」，默认关闭。修复与 Better Cashier 同时使用时额外拾荒客姓名可能闪烁的问题。
+[b]1.0.36 更新（2026.12.30）[/b] 新增两个模组的兼容支持，修复部分物品难以拾取的问题。
 
 把垃圾场变成可以按需求探索的地方。在八个特色区域中选择目的地，寻找材料、工具、食品、药品、电子零件或水处理用品，并通过拾荒积累声望。
 
@@ -57,6 +57,8 @@
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829053332]声望增加显示 Reputation Pop[/url]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611]店铺便捷升级：背包挂钩/桌面工具箱/NPC鉴别[/url]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844812991]匠作工坊：打包机[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855512258]从肯塔基捡回来的各种变卖物[/url]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832962032]狐狸的食物拓展[/url]
 [/list]
 拾荒拓展联动：技能加抽沿用当前区域；慧眼识珠按对应物资类别扩展候选。经验、技能追加物品与声望结算顺序已适配，背包与焚化炉沿用原生界面入口。仅在开启地面扩展、且地面由本模组扩展时预留炉体空间。告示板未单列第三方技能效果。
 以上模组均为可选安装，本模组可独立使用。

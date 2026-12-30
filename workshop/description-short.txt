@@ -1,4 +1,4 @@
-1.0.30 · 新增「取消拾荒者声望门槛」选项，位于「拾荒者声望与服务」，默认关闭。修复与 Better Cashier 同时使用时额外拾荒客姓名可能闪烁的问题。
+1.0.36 · 新增两个模组的兼容支持，修复部分物品难以拾取的问题。
 
 将垃圾场扩展为8个可选拾荒区域，各有物资倾向和场景，按需要寻找材料、药品、电子零件与水处理用品。
 
@@ -10,7 +10,7 @@
 • 可选「垃圾场拾荒客」开局和地面扩展，提供默认与加强掉落预设。
 
 使用方法：订阅后在模组菜单启用并重启，夜间前往垃圾场选区。
-无强制前置。已兼容 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832421605]更好的拾荒 Better Scavenging[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829053332]声望增加显示 Reputation Pop[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611]店铺便捷升级：背包挂钩/桌面工具箱/NPC鉴别[/url]（均为可选安装）。目标游戏版本：1.0.x（清单声明 1.0.*）。涉及存档与经济调整，建议保留备份。
+无强制前置。已兼容 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832421605]更好的拾荒 Better Scavenging[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829053332]声望增加显示 Reputation Pop[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611]店铺便捷升级：背包挂钩/桌面工具箱/NPC鉴别[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855512258]从肯塔基捡回来的各种变卖物[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832962032]狐狸的食物拓展[/url]（均为可选安装）。目标游戏版本：1.0.x（清单声明 1.0.*）。涉及存档与经济调整，建议保留备份。
 
 已知限制：与同样改写拾荒入口的模组组合仍需试玩；界面位置随游戏版本可能调整；本地同 ID 副本优先于工坊副本。
 
