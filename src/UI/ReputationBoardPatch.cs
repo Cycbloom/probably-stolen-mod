@@ -130,7 +130,8 @@ namespace DumpingGroundMap
                 }
 
                 int points = Reputation.Points;
-                StoreReputation entry = BuildEntry(points);
+                int perkPoints = Reputation.PerkPoints;
+                StoreReputation entry = BuildEntry(perkPoints);
 
                 GameObject row = UnityEngine.Object.Instantiate(prefab, layout.transform, false) as GameObject;
                 if (row == null) return;
@@ -147,7 +148,7 @@ namespace DumpingGroundMap
                 List<PerkElement> before = CollectPerks(row);
                 element.Init(entry);
                 ApplyRow(element, points);
-                StylePerks(row, points, __instance, before);
+                StylePerks(row, perkPoints, __instance, before);
                 PlaceRow(row, layout, anchor);
                 builtAtOpen = thisOpen;
                 builtFrame = Time.frameCount;
@@ -320,7 +321,7 @@ namespace DumpingGroundMap
 
         /// <summary>
         /// 与原生一致显示两位小数：累计价值 / 100，如 12.34/200。
-        /// 柱高与图标解锁仍用整数点数（floor），见 Reputation.Points。
+        /// 图标按福利门槛显示，数值仍显示实际声望。
         /// </summary>
         private static string NumberText()
         {

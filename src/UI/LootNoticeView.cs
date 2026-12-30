@@ -364,7 +364,7 @@ namespace DumpingGroundMap
                 }
             }
 
-            int points = Reputation.Points;
+            int points = Reputation.PerkPoints;
             bool suppliesUnlocked = points >= PerkCatalog.Perk100Threshold;
 
             string crateId = LootCatalog.CrateFor(region.Id);

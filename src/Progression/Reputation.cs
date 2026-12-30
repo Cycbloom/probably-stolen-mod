@@ -53,7 +53,7 @@ namespace DumpingGroundMap
         }
 
         private static int protectedRegionPoints;
-        internal static int RegionPoints { get { return Math.Max(Points, protectedRegionPoints); } }
+        internal static int RegionPoints { get { return Math.Max(PerkPoints, protectedRegionPoints); } }
 
         /// <summary>客人卡上的来访原因（原生字段只能填类型/物品名，这里在 UI 侧改写）。</summary>
         internal static string Perk20Reason
@@ -67,6 +67,12 @@ namespace DumpingGroundMap
         private static long totalValue;
         private static string loadedStore;
         private static bool multiplierWarned;
+
+        // 仅用于解锁与福利。存档、历史最高开放区域和灯牌倍率始终读取真实声望。
+        internal static int PerkPoints
+        {
+            get { return Tuning.IgnoreReputationRequirements ? Math.Max(Points, PerkCatalog.Perk100Threshold) : Points; }
+        }
 
         internal static int Points { get { return (int)(totalValue / ValuePerPoint); } }
 

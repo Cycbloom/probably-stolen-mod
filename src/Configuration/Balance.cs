@@ -13,6 +13,9 @@ namespace DumpingGroundMap
         internal const string GrowthKey = "jackpot_growth_days";
         internal const string BonusKey = "jackpot_bonus_items";
         internal const string ProtectionKey = "outing_protection";
+        internal const string IgnoreReputationKey = "ignore_reputation_requirements";
+        private static ConfigEntry<bool> ignoreReputation;
+        internal static bool IgnoreReputationRequirements { get { return ignoreReputation != null && ignoreReputation.Value; } }
         private static ConfigEntry<bool> regionalEvents, extraVisitor;
         internal static bool RegionalEventsEnabled { get { return regionalEvents == null || regionalEvents.Value; } }
         internal static bool ExtraVisitorEnabled { get { return extraVisitor == null || extraVisitor.Value; } }
@@ -24,6 +27,9 @@ namespace DumpingGroundMap
 
         private static void RegisterReputationOptions(ModConfig config)
         {
+            ignoreReputation = config.Define(IgnoreReputationKey, false, BalanceSection,
+                delegate { return Copy.Get("balance_ignore_reputation"); },
+                delegate { return Copy.Get("balance_ignore_reputation_detail"); }, false);
             extraVisitor = config.Define("extra_scavenger", true, BalanceSection,
                 delegate { return Copy.Get("balance_extra_scavenger"); }, null, false);
             signReputation = config.Define("sign_reputation", true, BalanceSection,

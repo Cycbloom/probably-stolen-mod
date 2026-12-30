@@ -9,6 +9,8 @@ internal static class NuclearWasteTests
 {
     private const string Owner = "test.dumping-ground.nuclear-waste";
     private static int checks, notices, notes, audio;
+    private static bool bypass;
+    private static bool BypassEnabled(ref bool __result) { __result = bypass; return false; }
     private static bool hasStore = true, failWrite, reputationCurve;
     private static int valuePerPoint = 100;
     private static string run = "a";
@@ -33,6 +35,7 @@ internal static class NuclearWasteTests
             Prefix(harmony, typeof(Reputation), "ReadGainMultiplier", "GainMultiplier");
             Prefix(harmony, typeof(Reputation), "get_HasStore", "HasStore");
             Prefix(harmony, typeof(Tuning), "get_ReputationValuePerPoint", "ReputationCost");
+            Prefix(harmony, typeof(Tuning), "get_IgnoreReputationRequirements", "BypassEnabled");
             Prefix(harmony, typeof(Tuning), "get_ReputationCurveEnabled", "ReputationCurveEnabled");
             Prefix(harmony, typeof(PlayerStore), "get_HasInstance", "HasStore");
             Body(harmony, typeof(ModHelper), "SetModDataInt", "WriteInt");
@@ -74,6 +77,15 @@ internal static class NuclearWasteTests
             Reputation.ResetSession(); Reputation.Reload();
             Check(Reputation.Points == 50 && Reputation.RegionPoints == 60 && Region.All[4].Unlocked,
                 "reloading restores both reduced reputation and protected areas");
+            Load("bypass", 2500);
+            bypass = true;
+            Check(Region.All[4].Unlocked && Reputation.Remove(500) == 1000 && Reputation.Points == 15
+                && Reputation.PerkPoints == 100, "loss during bypass affects only real reputation");
+            Check(data[run + ":" + Reputation.RegionPeakKey] == 25, "only the earned peak is saved");
+            bypass = false;
+            Reputation.ResetSession(); Reputation.Reload();
+            Check(Reputation.Points == 15 && Reputation.RegionPoints == 25 && !Region.All[4].Unlocked
+                && Region.All[1].Unlocked, "reload retains earned areas without temporary unlocks");
             Load("fresh", 1900);
             Check(!Region.All[1].Unlocked && Reputation.RegionPoints == 19, "protected regions never leak to another save");
             Check(Reputation.Remove(500) == 1000 && Reputation.Points == 9 && !Region.All[1].Unlocked,

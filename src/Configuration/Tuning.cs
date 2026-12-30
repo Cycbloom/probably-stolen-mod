@@ -499,7 +499,7 @@ namespace DumpingGroundMap
             get
             {
                 float percent = MinorPercent;
-                percent *= PerkCatalog.MinorMultiplier(Reputation.Points);
+                percent *= PerkCatalog.MinorMultiplier(Reputation.PerkPoints);
                 return percent;
             }
         }
@@ -1160,14 +1160,14 @@ namespace DumpingGroundMap
         internal static EffectiveTable PreviewTableFor(Region region, LootSettings settings)
         {
             Init();
-            bool perk80 = Reputation.Points >= PerkCatalog.Perk80Threshold;
+            bool perk80 = Reputation.PerkPoints >= PerkCatalog.Perk80Threshold;
             // Use the native access point so optional skill mods can adjust
             // junk weight during the current search, just as in vanilla.
             float modifier = NativeLootEvents.JunkModifier();
             ForeignLootTable foreign = settings.ForeignPercent > 0f
                 ? ForeignLoot.Snapshot(ForeignVanilla)
                 : ForeignLootTable.Empty;
-            return cache.Get(region, settings, perk80, ProbabilityMath.JunkScaleFromModifier(modifier), Reputation.Points,
+            return cache.Get(region, settings, perk80, ProbabilityMath.JunkScaleFromModifier(modifier), Reputation.PerkPoints,
                 RegionalEvents.ActiveFor(region), foreign, GeorgioGuide.PreviewFor(region),
                 perk80 ? RuinedMachineLoot.UnlockedTier() : 0);
         }

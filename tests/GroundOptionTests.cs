@@ -62,6 +62,19 @@ internal static class GroundOptionTests
                 "non-positive input falls back to 100");
             option = Load(null, "250");
             Check(Tuning.ReputationValuePerPoint == 250, "a custom cost survives reloading the native config");
+            var bypass = (ConfigEntry<bool>)config.Get(Tuning.IgnoreReputationKey);
+            Check(!bypass.Default && !bypass.RequiresRestart && !Tuning.IgnoreReputationRequirements
+                && bypass.Section == reputation.Section && bypass.Label() == Copy.Get("balance_ignore_reputation")
+                && bypass.Tooltip() == Copy.Get("balance_ignore_reputation_detail"), "reputation bypass is opt-in");
+            long stored = Reputation.TotalValue;
+            int peak = Reputation.RegionPoints;
+            bypass.Set(true);
+            Check(Reputation.PerkPoints >= 100 && OutingRules.Unlocked(Reputation.PerkPoints)
+                && PerkCatalog.MinorMultiplier(Reputation.PerkPoints) == 1f, "all perk tiers apply");
+            foreach (Region area in Region.All) Check(area.Unlocked, "bypass opens " + area.Id);
+            bypass.Reset();
+            Check(Reputation.TotalValue == stored && Reputation.PerkPoints == Reputation.Points
+                && Reputation.RegionPoints == peak, "reset restores earned progress and protected areas");
             var curve = (ConfigEntry<bool>)config.Get(Tuning.ReputationCurveKey);
             Check(!curve.Default && !Tuning.ReputationCurveEnabled && !curve.RequiresRestart
                 && curve.Section == reputation.Section && curve.Label() == Copy.Get("tuning_reputation_curve"),
@@ -137,7 +150,7 @@ internal static class GroundOptionTests
         {
             "regional_events specialty junk_percent high_percent crate_percent keycard_percent reward_step",
             "stash_cap stash_window_enabled jackpot_growth_days jackpot_bonus_items jackpot_price_drop minor_percent minor_window_enabled minor_value",
-            "reputation_value_per_point reputation_curve extra_scavenger sign_reputation waste_loss reputation_pop helper_fee outing_fee outing_attempts outing_protection",
+            "reputation_value_per_point reputation_curve ignore_reputation_requirements extra_scavenger sign_reputation waste_loss reputation_pop helper_fee outing_fee outing_attempts outing_protection",
             "ground_enabled ground_align ground_width ground_height",
             "foreign_loot_enabled foreign_loot_percent foreign_loot_vanilla",
             "debug_enabled debug_points perf_log"

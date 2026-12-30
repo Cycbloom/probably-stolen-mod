@@ -144,7 +144,7 @@ internal static class GeorgioGuideTests
             Body(harmony, AccessTools.Method(typeof(GeorgioGuide), "Dismiss"), "Dismiss");
             Prefix(harmony, typeof(ModLog), "Log", "Ignore");
             Prefix(harmony, typeof(ModLog), "Warning", "Ignore");
-            Prefix(harmony, typeof(Reputation), "get_Points", "Points");
+            Prefix(harmony, typeof(Reputation), "get_PerkPoints", "Points");
             Prefix(harmony, typeof(StoreClientFactionSetup), "InitScav", "Ignore");
             Prefix(harmony, typeof(StoreClient), "CompleteClientCreation", "Ignore");
             Body(harmony, AccessTools.Method(typeof(ModHelper), "GetModData"), "ReadData");

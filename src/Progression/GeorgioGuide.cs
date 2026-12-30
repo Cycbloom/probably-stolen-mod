@@ -123,7 +123,7 @@ namespace DumpingGroundMap
                     return;
                 }
                 int today = ScavengerOuting.Today();
-                if (!CanOffer(Reputation.Points, Read().Status, today,
+                if (!CanOffer(Reputation.PerkPoints, Read().Status, today,
                     ModHelper.GetModDataInt(Core.Id, VisitDayKey, -1))) return;
                 StoreClient client = CreateClient();
                 manager.AddNextClient(client);

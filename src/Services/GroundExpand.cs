@@ -346,7 +346,7 @@ namespace DumpingGroundMap
             string text = stash
                 ? Copy.Get("groundexpand_the_ground_is_full_so_some_loot_2")
                 : Copy.Get("groundexpand_the_ground_is_full_so_some_loot");
-            if (Reputation.Points >= PerkCatalog.Perk40Threshold)
+            if (Reputation.PerkPoints >= PerkCatalog.Perk40Threshold)
             {
                 text += Copy.Get("groundexpand_when_you_leave_you_can_pay_a");
                 if (stash)

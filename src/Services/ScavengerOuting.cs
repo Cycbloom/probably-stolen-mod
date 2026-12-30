@@ -75,7 +75,7 @@ namespace DumpingGroundMap
                 service.id = ServiceId;
                 store.storeService.Add(service);
             }
-            OutingRules.Configure(service, Reputation.Points);
+            OutingRules.Configure(service, Reputation.PerkPoints);
             service.displayName = Copy.Get("scavengerouting_scavenger_outing");
             // Native BuildServiceRow resolves tooltip through LocHelper.GetLocalizedUI.
             service.description = Description;

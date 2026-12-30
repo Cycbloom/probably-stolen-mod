@@ -106,7 +106,7 @@ namespace DumpingGroundMap
         private static float EffectiveCap()
         {
             float cap = Tuning.StashCap;
-            if (Reputation.Points < PerkCatalog.Perk60Threshold)
+            if (Reputation.PerkPoints < PerkCatalog.Perk60Threshold)
                 cap = Mathf.Min(cap, HardCapLowRep);
             return cap;
         }
@@ -128,7 +128,7 @@ namespace DumpingGroundMap
             {
                 EnsureLoaded();
                 return MinorChanceRules.Current(minorChance, Tuning.MinorPercent, Tuning.MinorWindowEnabled)
-                    * PerkCatalog.MinorMultiplier(Reputation.Points);
+                    * PerkCatalog.MinorMultiplier(Reputation.PerkPoints);
             }
         }
 
@@ -482,7 +482,7 @@ namespace DumpingGroundMap
             ModLogger.Info("stash: minor region=" + region.Id
                 + " day=" + today + " box=" + box.ItemId + " items=" + spawned + "/" + count
                 + " value=" + crateValue + " target=" + Tuning.MinorValue.ToString("F0")
-                + " tier=" + (Reputation.Points < PerkCatalog.Perk60Threshold ? "1/10" : "full")
+                + " tier=" + (Reputation.PerkPoints < PerkCatalog.Perk60Threshold ? "1/10" : "full")
                 + " roll=" + roll.ToString("F3") + " chance=" + percent.ToString("F2"));
             return spawned > 0;
         }

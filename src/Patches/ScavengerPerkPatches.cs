@@ -55,7 +55,7 @@ namespace DumpingGroundMap
         {
             if (!Core.Enabled || __instance == null) return;
             int points = Reputation.Points;
-            if (points < Threshold || !Tuning.ExtraVisitorEnabled) return;
+            if (Reputation.PerkPoints < Threshold || !Tuning.ExtraVisitorEnabled) return;
 
             string store = PlayerStore.Instance == null ? null : PlayerStore.Instance.runID;
             int day = StoreStation.GetDayCounter();
@@ -150,7 +150,7 @@ namespace DumpingGroundMap
             if (frameFieldMissing || frameField == null) return;
             // 只认我们加的那位：来源标记由 ScavengerPerkPatch 在创建时写入。
             if (storeClient.sourceModId != Core.Id || storeClient.identifier != "scavGeneral") return;
-            if (Reputation.Points < PerkCatalog.Perk20Threshold) return;
+            if (Reputation.PerkPoints < PerkCatalog.Perk20Threshold) return;
 
             try
             {

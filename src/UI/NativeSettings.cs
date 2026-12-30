@@ -644,9 +644,11 @@ namespace DumpingGroundMap
             ForeignLootTable foreign = preview.ForeignPercent > 0f
                 ? ForeignLoot.Snapshot(ToggleValue(vanillaToggle, Tuning.ForeignVanilla)) : ForeignLootTable.Empty;
             int currentTier = 0;
+            int previewPoints = ToggleValue(bypassToggle, Tuning.IgnoreReputationRequirements)
+                ? PerkCatalog.Perk100Threshold : Reputation.Points;
             int machineTier = RuinedMachineLoot.UnlockedTier();
             for (int i = 1; i < ReputationExpectationPreview.Milestones.Length; ++i)
-                if (Reputation.Points >= ReputationExpectationPreview.Milestones[i]) currentTier = i;
+                if (previewPoints >= ReputationExpectationPreview.Milestones[i]) currentTier = i;
             for (int i = 0; i < evLabels.Length; ++i)
             {
                 int points = ReputationExpectationPreview.Milestones[i];

@@ -458,7 +458,7 @@ namespace DumpingGroundMap
             foreach (Region region in Region.All) if (region.Unlocked) ++unlocked;
             reputationLabel.SetText(Copy.Get("picker_reputation") + Reputation.Points
                 + "  ·  " + Copy.Get("picker_available") + unlocked + "/" + Region.All.Length
-                + "  ·  " + Copy.Get("picker_base_reward_target") + (LootBalance.Stage(Reputation.Points) * 10) + "%");
+                + "  ·  " + Copy.Get("picker_base_reward_target") + (LootBalance.Stage(Reputation.PerkPoints) * Tuning.RewardStep) + "%");
             reputationLabel.SetTextColor(Accent);
         }
 

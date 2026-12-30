@@ -55,7 +55,7 @@ namespace DumpingGroundMap
                     || ModHelper.GetModDataInt(Core.Id, GeorgioGuide.VisitDayKey, -1) == today) return;
                 if (GeorgioGuide.Read().Status == 0)
                 { GeorgioGuide.Queue(manager); return; }
-                MilestoneVisit visit = MilestoneVisits.Next(Reputation.Points, Done);
+                MilestoneVisit visit = MilestoneVisits.Next(Reputation.PerkPoints, Done);
                 if (visit == null) return;
                 StoreClient client = CreateClient(visit);
                 manager.AddNextClient(client);

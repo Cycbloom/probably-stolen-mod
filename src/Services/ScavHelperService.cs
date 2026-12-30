@@ -45,7 +45,7 @@ namespace DumpingGroundMap
 
         internal static bool Available
         {
-            get { return Core.Enabled && Reputation.Points >= PerkCatalog.Perk40Threshold; }
+            get { return Core.Enabled && Reputation.PerkPoints >= PerkCatalog.Perk40Threshold; }
         }
 
         /// <summary>

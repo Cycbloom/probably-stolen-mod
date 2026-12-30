@@ -6,7 +6,7 @@ namespace DumpingGroundMap
 {
     internal static partial class NativeSettings
     {
-        private static CustomUIElement jackpotToggle, costInput, curveToggle, costTable;
+        private static CustomUIElement jackpotToggle, costInput, bypassToggle, curveToggle, costTable;
         private static CustomUIElement groundToggle, foreignToggle, vanillaToggle, debugToggle, popToggle;
         private static GameObject debugRow;
         private static readonly List<CustomUIElement> groundButtons = new List<CustomUIElement>();
@@ -14,7 +14,7 @@ namespace DumpingGroundMap
         private static bool IsConditionalKey(string key)
         {
             return key == Tuning.StashWindowKey || key == Tuning.ReputationValuePerPointKey
-                || key == Tuning.ReputationCurveKey || key == Tuning.GroundEnabledKey
+                || key == Tuning.IgnoreReputationKey || key == Tuning.ReputationCurveKey || key == Tuning.GroundEnabledKey
                 || key == Tuning.ForeignEnabledKey || key == Tuning.ForeignVanillaKey
                 || key == Tuning.ReputationPopKey;
         }
@@ -42,6 +42,7 @@ namespace DumpingGroundMap
             {
                 case Tuning.StashWindowKey: jackpotToggle = element; break;
                 case Tuning.ReputationValuePerPointKey: costInput = element; break;
+                case Tuning.IgnoreReputationKey: bypassToggle = element; break;
                 case Tuning.ReputationCurveKey:
                     curveToggle = element;
                     b.AddLabel("", "dgm_curve_preview");
@@ -63,7 +64,7 @@ namespace DumpingGroundMap
             if (element.toggle != null) element.OnToggle(delegate(bool value)
             {
                 RefreshConditions();
-                if (key == Tuning.ForeignEnabledKey || key == Tuning.ForeignVanillaKey) Refresh();
+                if (key == Tuning.IgnoreReputationKey || key == Tuning.ForeignEnabledKey || key == Tuning.ForeignVanillaKey) Refresh();
             });
         }
 
@@ -112,7 +113,7 @@ namespace DumpingGroundMap
 
         private static void ClearConditions()
         {
-            jackpotToggle = costInput = curveToggle = costTable = null;
+            jackpotToggle = costInput = bypassToggle = curveToggle = costTable = null;
             groundToggle = foreignToggle = vanillaToggle = debugToggle = popToggle = null;
             debugRow = null;
             groundButtons.Clear();
