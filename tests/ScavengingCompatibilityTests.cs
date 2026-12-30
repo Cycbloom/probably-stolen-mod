@@ -19,6 +19,7 @@ internal static class ScavengingCompatibilityTests
         ScopeRules();
         FurnaceLayout();
         StoppedPartnerRules();
+        CashierLayoutRules();
         ArtisanRewardPackRules();
         foreach (bool partnerFirst in new[] { true, false }) PatchRules(partnerFirst);
         Console.WriteLine("PASS: " + checks + " scavenging compatibility checks (regional snapshots, reward packs, native hooks, both load orders)");
@@ -213,6 +214,31 @@ internal static class ScavengingCompatibilityTests
     }
 
     private static HarmonyMethod Method(string name) { return new HarmonyMethod(AccessTools.Method(typeof(ScavengingCompatibilityTests), name)); }
+
+    private static bool cashierRunning;
+
+    private static bool CashierRunningPrefix(string __0, ref bool __result)
+    {
+        __result = __0 == "better-cashier" && cashierRunning;
+        return false;
+    }
+
+    private static void CashierLayoutRules()
+    {
+        var harmony = new Harmony(Owner);
+        try
+        {
+            harmony.Patch(AccessTools.Method(typeof(ModHelper), "IsModRunning"), prefix: Method("CashierRunningPrefix"));
+            cashierRunning = false;
+            Check(ClientReasonPatch.UseVanillaNameLayout(), "Use vanilla layout without Better Cashier");
+            cashierRunning = true;
+            for (int refresh = 0; refresh < 3; refresh++)
+                Check(!ClientReasonPatch.UseVanillaNameLayout(), "Leave name placement to Better Cashier on every refresh");
+            cashierRunning = false;
+            Check(ClientReasonPatch.UseVanillaNameLayout(), "Restore vanilla layout when Better Cashier stops");
+        }
+        finally { harmony.UnpatchAll(Owner); }
+    }
 
     private static bool betterRunning;
     private static int betterCalls;

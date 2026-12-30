@@ -105,7 +105,7 @@ namespace DumpingGroundMap
     /// ModHelper.SetClientSource(client, Core.Id)，写的是 StoreClient.sourceModId。
     /// 这里只认 sourceModId == Core.Id 且声望 >= 20 的客人，其它客人（包括原生
     /// 随机客池 / 剧情 / 拖车摊贩生成的拾荒客，以及带原生吸引原因的客人）完全不动。
-    /// 不再用 identifier == scavGeneral：那个值有多个原生来源，无法区分是不是我们加的。
+    /// 同时检查 scavGeneral，避免误改本模组添加的其他类型顾客。
     ///
     /// sourceModId 是普通字符串字段，跟着客人对象一起生灭；客人每天开张时重新生成、
     /// 结束日清空，不进存档，所以读档后当天重新开张会重新打标，行为一致。
@@ -113,7 +113,7 @@ namespace DumpingGroundMap
     /// frame 是 private 字段，用 AccessTools.Field 取一次并缓存（与现有
     /// AccessTools.Method 取 GenerateClient 同一种做法），不用字符串拼反射。
     /// 副标题原生在「没有原因」时隐藏，客人名字整体上移 13px；补上文本后按原版
-    /// 同样的 SetRect 参数（48, 70, 530, 26）恢复成「有原因」的排布。
+    /// 同样的 SetRect 参数恢复排布。Better Cashier 运行时由它统一排版。
     /// </summary>
     [HarmonyPatch]
     internal static class ClientReasonPatch
@@ -137,6 +137,13 @@ namespace DumpingGroundMap
             return method;
         }
 
+        internal static bool UseVanillaNameLayout()
+        {
+            return !ModHelper.IsModRunning("better-cashier");
+        }
+
+        // 先补上来访原因，让 Better Cashier 首次测量时就能看到副标题。
+        [HarmonyPriority(Priority.First)]
         private static void Postfix(NegociationUIManager __instance, StoreClient storeClient)
         {
             if (!Core.Enabled || __instance == null || storeClient == null) return;
@@ -159,7 +166,7 @@ namespace DumpingGroundMap
                         + " text=" + reason);
                 }
                 frame.clientSubtitle.gameObject.SetActive(true);
-                if (frame.clientName != null)
+                if (frame.clientName != null && UseVanillaNameLayout())
                 {
                     // 与原生「有吸引原因」时相同的排布参数。
                     WildNetworkUI.SetRect(frame.clientName.rectTransform, 48f, 70f, 530f, 26f);
