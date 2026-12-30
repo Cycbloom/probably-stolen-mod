@@ -74,10 +74,14 @@ namespace DumpingGroundMap
             float[] probs = (float[])original.Probs.Clone();
             float[] generic = (float[])original.Probs.Clone();
             float[] values = new float[original.Count];
+            // Retain the existing native-only balance test. Partner prices are
+            // display data and must never change the outcome of a roll.
+            float balanceBase = 0f;
             double mass = 0f, junk = 0f, normal = 0f, targetTotal = 0f;
             for (int i = 0; i < original.Count; ++i)
             {
                 values[i] = LootCatalog.ExpectedValueOf(original.Items[i], region.Id);
+                balanceBase += original.Probs[i] * values[i];
                 if (!original.ParticipatesInRegion(i)) continue;
                 mass += probs[i];
                 if (original.IsJunk(i)) { junk += probs[i]; continue; }
@@ -104,12 +108,20 @@ namespace DumpingGroundMap
             float expected = Dot(probs, values), safe = Dot(generic, values);
             // Thematic events must not become a monetary penalty at 0% junk or
             // other unusual user settings. Keep the strongest affordable bias.
-            if (expected < original.Ev && safe > expected)
+            if (expected < balanceBase && safe > expected)
             {
-                float strength = Math.Max(0f, Math.Min(1f, (safe - original.Ev) / (safe - expected)));
+                float strength = Math.Max(0f, Math.Min(1f, (safe - balanceBase) / (safe - expected)));
                 for (int i = 0; i < probs.Length; ++i) probs[i] = generic[i] + strength * (probs[i] - generic[i]);
-                expected = Dot(probs, values);
             }
+            double priced = Dot(probs, values);
+            for (int j = 0; j < original.ForeignCount; ++j)
+            {
+                int i = original.ForeignStart + j;
+                float price = original.ExpectedValueAt(i, region.Id);
+                priced += (double)probs[i] * (price - values[i]);
+                values[i] = price;
+            }
+            expected = (float)priced;
             return new EffectiveTable(original.Items, probs, original.IsHigh, original.HighChance,
                 (float)newJunk, expected, original.HighStart, original.HighCount,
                 region, original.JunkScale, original, effect, values,

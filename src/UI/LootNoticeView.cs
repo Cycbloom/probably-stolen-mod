@@ -43,6 +43,7 @@ namespace DumpingGroundMap
             internal GameObject Grid;
             internal readonly List<BoardItem> Items = new List<BoardItem>();
             internal bool HideEmpty;
+            internal LootNoticeGroup Summary;
         }
 
         /// <summary>告示板上的一件物品：只存 id 和标签，概率每次刷新时重算。</summary>
@@ -137,6 +138,13 @@ namespace DumpingGroundMap
             foreach (LootNoticeGroup source in LootNoticeModel.Groups(table))
             {
                 BoardGroup group = new BoardGroup();
+                if (source.SummaryKind.HasValue)
+                {
+                    group.Summary = source;
+                    group.Name = Copy.Get("lootnoticeview_integrated_prefix") + Copy.Get(source.SummaryKey);
+                    boardGroups.Add(group);
+                    continue;
+                }
                 group.HideEmpty = source.Valuable || source.Foreign;
                 group.Name = source.Valuable
                     ? Copy.Get("lootnoticeview_valuables_tier_80_valuable_chance")
@@ -159,6 +167,7 @@ namespace DumpingGroundMap
                 group.Row = AddRow(b, "board_group_" + g);
                 group.Row.Name.SetTextColor(Picker.Accent);
                 group.Row.Chance.SetTextColor(Picker.Accent);
+                if (group.Summary != null) continue;
                 b.BeginGrid(2, 270, RowHeight, 8);
                 group.Grid = b.CurrentContainer.gameObject;
                 for (int i = 0; i < group.Items.Count; ++i)
@@ -354,6 +363,16 @@ namespace DumpingGroundMap
             for (int g = 0; g < boardGroups.Count; ++g)
             {
                 BoardGroup group = boardGroups[g];
+                if (group.Summary != null)
+                {
+                    float chance, contribution;
+                    group.Summary.Totals(table, region.Id, out chance, out contribution);
+                    group.Row.SetVisible(chance > 0f);
+                    if (chance > 0f)
+                        group.Row.SetText(group.Name + "   ·   " + contribution.ToString("0.00", CultureInfo.InvariantCulture)
+                            + Copy.Get("lootnoticeview_credits"), BoardPercent(chance));
+                    continue;
+                }
                 float sum = 0f;
                 for (int i = 0; i < group.Items.Count; ++i)
                 {
@@ -456,9 +475,14 @@ namespace DumpingGroundMap
                     + rewards.MinorValue.ToString("0.00", CultureInfo.InvariantCulture)
                     + Copy.Get("lootnoticeview_effective_chance") + BoardPercentValue(rewards.MinorProbability * 100f)
                     + Copy.Get("lootnoticeview_bonus_ev_is_per_search_at_current");
-                if (table.ForeignCount > 0)
+                if (table.ForeignCount > 0 && table.ForeignPool != null && table.ForeignPool.HasIntegrated)
+                    valueNote += Copy.Get("lootnoticeview_integrated_explanation");
+                for (int j = 0; j < table.ForeignCount; ++j)
                 {
+                    int slot = table.ForeignStart + j;
+                    if (table.Probs[slot] <= 0f || table.ExpectedValueAt(slot, region.Id) > 0f) continue;
                     valueNote += Copy.Get("lootnoticeview_foreign_other_mods_entries_have_no_value");
+                    break;
                 }
                 boardEv.SetTooltip(valueNote);
             }

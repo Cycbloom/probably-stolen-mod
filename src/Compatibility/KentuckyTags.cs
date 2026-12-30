@@ -9,9 +9,30 @@ namespace DumpingGroundMap
     internal static class KentuckyTags
     {
         private static Dictionary<string, string[]> catalog;
+        private static readonly Dictionary<string, object> definitionsById = new Dictionary<string, object>(StringComparer.Ordinal);
+        private static MethodInfo currentPrice;
         private static bool warned;
 
-        internal static void Invalidate() { catalog = null; }
+        internal static void Invalidate()
+        {
+            catalog = null;
+            definitionsById.Clear();
+            currentPrice = null;
+        }
+
+        // Price overrides can change without a scene reload. Read on registry refresh.
+        internal static float Price(string id)
+        {
+            object definition;
+            if (currentPrice == null || !definitionsById.TryGetValue(id, out definition)) return 0f;
+            try
+            {
+                object value = currentPrice.Invoke(null, new[] { definition });
+                if (value is long && (long)value > 0L) return (long)value;
+            }
+            catch (Exception error) { Warn(error.Message); }
+            return 0f;
+        }
 
         internal static string[] Lookup(string id)
         {
@@ -33,6 +54,10 @@ namespace DumpingGroundMap
                             FieldInfo tags = type.GetField("Tags", BindingFlags.Instance | BindingFlags.Public);
                             if (key != null && tags != null) catalog = Index(definitions, key, tags);
                         }
+                        Type config = assembly.GetType("DeepSpacePawn.CustomConfig", false);
+                        if (config != null && type != null)
+                            currentPrice = config.GetMethod("CurrentPrice", BindingFlags.Static | BindingFlags.Public,
+                                null, new[] { type }, null);
                         break;
                     }
                     if (catalog.Count == 0) Warn("no readable item definitions");
@@ -51,7 +76,9 @@ namespace DumpingGroundMap
                 if (definition == null) continue;
                 string fileKey = key.GetValue(definition) as string;
                 string[] values = tags.GetValue(definition) as string[];
-                if (!string.IsNullOrEmpty(fileKey) && values != null && values.Length > 0)
+                if (string.IsNullOrEmpty(fileKey)) continue;
+                definitionsById["dsp_" + fileKey] = definition;
+                if (values != null && values.Length > 0)
                     result["dsp_" + fileKey] = values;
             }
             return result;
@@ -61,7 +88,7 @@ namespace DumpingGroundMap
         {
             if (warned) return;
             warned = true;
-            ModLogger.Warning("Kentucky tags unavailable, using loot table fallback: " + reason);
+            ModLogger.Warning("Kentucky catalog fallback: " + reason);
         }
     }
 }

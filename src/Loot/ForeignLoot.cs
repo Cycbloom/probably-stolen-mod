@@ -21,16 +21,18 @@ namespace DumpingGroundMap
         internal readonly string[] Sources;
         internal readonly bool HasIntegrated;
         internal readonly GoodsKind[] Kinds;
+        internal readonly float[] Prices;
 
         /// <summary>池子在原版整组里自然占的比例（0–1），用来封顶实际份额。</summary>
         internal readonly float NaturalShare;
 
-        internal ForeignLootTable(string[] ids, float[] weights, float naturalShare, string[] sources = null, GoodsKind[] kinds = null)
+        internal ForeignLootTable(string[] ids, float[] weights, float naturalShare, string[] sources = null, GoodsKind[] kinds = null, float[] prices = null)
         {
             Ids = ids;
             Weights = weights;
             Sources = sources ?? new string[ids.Length];
             NaturalShare = naturalShare;
+            Prices = prices ?? new float[ids.Length];
             Kinds = kinds ?? new GoodsKind[ids.Length];
             for (int i = 0; i < ids.Length; ++i)
             {
@@ -47,7 +49,7 @@ namespace DumpingGroundMap
             if (other == null || Ids.Length != other.Ids.Length) return false;
             for (int i = 0; i < Ids.Length; ++i)
             {
-                if (Ids[i] != other.Ids[i] || Sources[i] != other.Sources[i] || Kinds[i] != other.Kinds[i]) return false;
+                if (Ids[i] != other.Ids[i] || Sources[i] != other.Sources[i] || Kinds[i] != other.Kinds[i] || Prices[i] != other.Prices[i]) return false;
                 float scale = Math.Max(Math.Abs(Weights[i]), Math.Abs(other.Weights[i]));
                 if (Math.Abs(Weights[i] - other.Weights[i]) > scale * 0.000001f) return false;
             }
@@ -131,6 +133,7 @@ namespace DumpingGroundMap
         internal static void Invalidate()
         {
             KentuckyTags.Invalidate();
+            FoxPrices.Invalidate();
             strictCache = null;
             allCache = null;
             nextStrictRead = nextAllRead = 0f;
@@ -228,6 +231,8 @@ namespace DumpingGroundMap
             string[] sortedIds = new string[ids.Count];
             string[] sources = new string[ids.Count];
             GoodsKind[] kinds = new GoodsKind[ids.Count];
+            float[] prices = new float[ids.Count];
+            bool foxReady = false;
             float[] sortedWeights = new float[ids.Count];
             for (int i = 0; i < order.Length; ++i)
             {
@@ -237,9 +242,15 @@ namespace DumpingGroundMap
                 kinds[i] = record.Kentucky
                     ? RegionalGoods.ClassifyKentucky(sortedIds[i], record.Source, KentuckyTags.Lookup(sortedIds[i]))
                     : RegionalGoods.Classify(sortedIds[i], record.Source);
+                if (record.Kentucky) prices[i] = KentuckyTags.Price(sortedIds[i]);
+                else if (record.Source != null)
+                {
+                    if (!foxReady) { FoxPrices.Refresh(); foxReady = true; }
+                    prices[i] = FoxPrices.Price(sortedIds[i]);
+                }
                 sortedWeights[i] = weights[order[i]];
             }
-            return new ForeignLootTable(sortedIds, sortedWeights, (float)pool, sources, kinds);
+            return new ForeignLootTable(sortedIds, sortedWeights, (float)pool, sources, kinds, prices);
         }
 
         private static bool Usable(LootEntry entry)

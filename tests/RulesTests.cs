@@ -120,6 +120,7 @@ internal static class RulesTests
         RegionalImportRules();
         KentuckyTagRules();
         LargeFoodPoolRules();
+        IntegratedValueRules();
         Check(RegionalGoods.Classify("dsp_0506", "householdTable") == GoodsKind.Household, "Cigar case counts as household");
         Check(RegionalGoods.Classify("future_item", "householdTable") == GoodsKind.Household, "New household items inherit category");
         Check(RegionalGoods.Classify("dsp_food", "packedFoodTable") == GoodsKind.Food, "Kentucky food joins food category");
@@ -565,6 +566,49 @@ internal static class RulesTests
     /// 外来池：份额取「设置上限」与「自然占比」的较小值，池空/关闭时不改变
     /// 总概率与 EV，外来块排在贵重品之后、箱卡之前。
     /// </summary>
+    private static void IntegratedValueRules()
+    {
+        string[] ids = { "dsp_food", "fox_pack", "dsp_0439", "other_unpriced" };
+        string[] sources = { "packedFoodTable", "packedFoodTable", "householdTable", null };
+        float[] weights = { .01f, .03f, .002f, .005f };
+        var plain = new ForeignLootTable(ids, weights, .047f, sources);
+        var priced = new ForeignLootTable(ids, weights, .047f, sources, null, new[] { 80f, 10f, 350f, 0f });
+        Check(!plain.SameContent(priced), "Price-only change invalidates cached expectations");
+        var settings = new LootSettings(100f, 3f, 75f, 1f, 1f, 5f);
+        var preview = new ReputationExpectationPreview();
+        float before = preview.Get(4, settings, plain).Total;
+        Check(preview.Get(4, settings, priced).Total > before, "Milestones use integrated item values");
+        foreach (Region r in Region.All)
+        {
+            var basis = LootCalculator.Build(r, settings, true, .8f, 100, plain);
+            var actual = LootCalculator.Build(r, settings, true, .8f, 100, priced);
+            var weekly = RegionalEventRules.Apply(r, actual, RegionalEvent.For(r.Id));
+            var unpricedWeekly = RegionalEventRules.Apply(r, basis, RegionalEvent.For(r.Id));
+            for (int i = 0; i < actual.Count; ++i)
+            {
+                Check(actual.Probs[i] == basis.Probs[i], "Valuation leaves base odds unchanged");
+                Check(weekly.Probs[i] == unpricedWeekly.Probs[i], "Valuation leaves event odds unchanged");
+            }
+            foreach (var t in new[] { actual, weekly, GuideLootRules.Apply(r, weekly, true) })
+            {
+                var groups = LootNoticeModel.Groups(t);
+                var food = groups.Find(g => g.SummaryKind == GoodsKind.Food);
+                Check(food != null && food.Slots.Count == 2, "Both partners share a single food row");
+                Check(groups.FindAll(g => g.SummaryKind.HasValue).Count == 2, "Summaries exclude unrelated imports");
+                int j = t.ForeignStart;
+                float p, contribution;
+                food.Totals(t, r.Id, out p, out contribution);
+                Near(p, t.Probs[j] + t.Probs[j + 1], "Summary totals drop chances");
+                Near(contribution, 80f * t.Probs[j] + 10f * t.Probs[j + 1], "Summary weights item prices by probability");
+                double expected = 0d;
+                for (int i = 0; i < t.Count; ++i) expected += t.Probs[i] * t.ExpectedValueAt(i, r.Id);
+                Near(t.Ev, (float)expected, "Final EV includes imports once");
+                var parts = MainExpectation.From(t, r.Id);
+                Near(parts.Base + parts.Valuable + parts.Supply + parts.Event, t.Ev, "Priced components sum to the displayed total");
+            }
+        }
+    }
+
     private static void LargeFoodPoolRules()
     {
         const int count = 1312;
@@ -588,6 +632,8 @@ internal static class RulesTests
             foreach (float probability in table.Probs) sum += probability;
             Check(Math.Abs(1d - sum) < 0.000001d, "Large food pool remains normalized through overlays");
             Check(table.ForeignCount == count, "Every food item gets exactly one slot");
+            var rows = LootNoticeModel.Groups(table).FindAll(g => g.SummaryKind.HasValue);
+            Check(rows.Count == 1 && rows[0].Slots.Count == count, "1,312 food items need one summary row");
             int first = table.ForeignStart;
             Check(Math.Abs(table.Probs[first] / table.Probs[first + 665] - 10f) < .0001f,
                 "Retail packaging keeps its configured weight");

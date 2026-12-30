@@ -16,11 +16,12 @@ namespace DumpingGroundMap
                 return before;
             }
             MainExpectation result = new MainExpectation();
+            double importedBase = 0d;
             float nonJunkValue = 0f, nonJunkProbability = 0f;
             for (int i = 0; i < table.Count; ++i)
             {
                 float p = table.Probs[i];
-                float value = p * LootCatalog.ExpectedValueOf(table.Items[i], regionId);
+                float value = p * table.ExpectedValueAt(i, regionId);
                 switch (table.Slots[i].Kind)
                 {
                     case LootKind.Ordinary:
@@ -32,9 +33,9 @@ namespace DumpingGroundMap
                         result.ValuableProbability += p;
                         break;
                     case LootKind.Foreign:
-                        // 外来条目多半不在估值表里（ValueOf 返回 0），单独成档，
-                        // 不参与补给箱/钥匙卡的成本抵扣。
-                        result.Base += value;
+                        // Imports contribute their actual price, but supply slots
+                        // replace native ordinary rolls only.
+                        importedBase += value;
                         break;
                     default:
                         result.Supply += value;
@@ -45,6 +46,7 @@ namespace DumpingGroundMap
             // Rare slots replace non-junk ordinary rolls. Restore that counterfactual
             // value to Base and subtract it from each uplift to avoid double counting.
             float replacement = nonJunkProbability > 0f ? nonJunkValue / nonJunkProbability : 0f;
+            result.Base += (float)importedBase;
             result.Base += replacement * (result.ValuableProbability + result.SupplyProbability);
             result.Valuable -= replacement * result.ValuableProbability;
             result.Supply -= replacement * result.SupplyProbability;

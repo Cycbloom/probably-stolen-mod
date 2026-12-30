@@ -24,7 +24,14 @@ namespace DumpingGroundMap
         internal readonly RegionalEvent RegionalEvent;
         internal readonly bool GuideBonus;
         private readonly float[] eventValues;
-        internal float EventEv { get { return WithoutRegionalEvent == null ? 0f : Math.Max(0f, Ev - WithoutRegionalEvent.Ev); } }
+        internal float EventEv
+        {
+            get
+            {
+                float delta = WithoutRegionalEvent == null ? 0f : Ev - WithoutRegionalEvent.Ev;
+                return Math.Abs(delta) < 0.00001f ? 0f : delta;
+            }
+        }
 
         /// <summary>
         /// 本体贵重品块的起始下标与件数，外来贵重品另由 IsHigh 标识。贵重品槽位可能和普通表里的
@@ -114,7 +121,10 @@ namespace DumpingGroundMap
         }
         internal float ExpectedValueAt(int i, string regionId)
         {
-            return eventValues == null ? LootCatalog.ExpectedValueOf(Items[i], regionId) : eventValues[i];
+            if (eventValues != null) return eventValues[i];
+            if (IsImported(i) && ForeignPool != null && ForeignPool.Prices[i - ForeignStart] > 0f)
+                return ForeignPool.Prices[i - ForeignStart];
+            return LootCatalog.ExpectedValueOf(Items[i], regionId);
         }
         internal int IndexAt(int i) { return order[i]; }
         internal float ProbabilityAt(int i) { return Probs[order[i]]; }

@@ -17,7 +17,8 @@ namespace DumpingGroundMap
             double denominator = mass - junk + junk * GuideBooking.JunkMultiplier;
             float[] probs = (float[])original.Probs.Clone();
             float[] values = new float[original.Count];
-            float ev = 0f, junkChance = 0f;
+            double ev = 0d;
+            float junkChance = 0f;
             for (int i = 0; i < original.Count; ++i)
             {
                 if (original.ParticipatesInRegion(i) && denominator > 0f)
@@ -30,7 +31,7 @@ namespace DumpingGroundMap
             EffectiveTable baseline = original.WithoutRegionalEvent == null ? null
                 : Apply(region, original.WithoutRegionalEvent, true);
             return new EffectiveTable(original.Items, probs, original.IsHigh, original.HighChance,
-                junkChance, ev, original.HighStart, original.HighCount, region, original.JunkScale,
+                junkChance, (float)ev, original.HighStart, original.HighCount, region, original.JunkScale,
                 baseline, original.RegionalEvent, values, original.ForeignStart, original.ForeignCount, true, original.ForeignPool);
         }
     }

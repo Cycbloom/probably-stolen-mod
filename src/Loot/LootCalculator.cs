@@ -258,14 +258,19 @@ namespace DumpingGroundMap
             }
 
             // 5) Expected value of one event-adjusted roll.
-            float expected = 0f;
+            float nativeValue = 0f;
+            double importValue = 0d;
             for (int i = 0; i < items.Length; ++i)
-                expected += probs[i] * LootCatalog.ExpectedValueOf(items[i], region.Id);
+            {
+                float price = i >= foreignStart && i < foreignStart + foreignCount ? foreign.Prices[i - foreignStart] : 0f;
+                if (price > 0f) importValue += (double)probs[i] * price;
+                else nativeValue += probs[i] * LootCatalog.ExpectedValueOf(items[i], region.Id);
+            }
 
             float finalJunk = 0f;
             for (int i = 0; i < probs.Length; ++i)
                 if (isJunk[i]) finalJunk += probs[i];
-            return new EffectiveTable(items, probs, isHigh, highChance, finalJunk, expected,
+            return new EffectiveTable(items, probs, isHigh, highChance, finalJunk, (float)(nativeValue + importValue),
                 count, highCount, region, junkScale, null, null, null, foreignStart, foreignCount, false, foreign);
         }
 
