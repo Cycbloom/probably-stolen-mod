@@ -119,11 +119,12 @@ namespace DumpingGroundMap
             float foreignChance = 0f;
             if (foreign != null && !foreign.IsEmpty)
             {
-                float cap = ProbabilityMath.Clamp(settings.ForeignPercent, 0f, 8f) / 100f;
+                float cap = ProbabilityMath.Clamp(settings.ForeignPercent, 0f, Tuning.ForeignPercentMax) / 100f;
                 if (cap > 0f)
                 {
                     foreignChance = Math.Min(cap, foreign.NaturalShare);
-                    float room = Math.Max(0f, 0.995f - junkProb - reserved);
+                    // Junk contributes to the slice in 3c. Reserve only rewards and a 0.5% regional floor.
+                    float room = Math.Max(0f, 0.995f - reserved);
                     foreignChance = Math.Min(foreignChance, room);
                     if (foreignChance > 0f) foreignCount = foreign.Count;
                 }

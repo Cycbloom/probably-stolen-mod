@@ -61,10 +61,10 @@ namespace DumpingGroundMap
         /// </summary>
         internal const string ForeignEnabledKey = "foreign_loot_enabled";
         internal const bool DefaultForeignEnabled = true;
-        internal const string ForeignPercentKey = "foreign_loot_percent";
-        internal const float DefaultForeignPercent = 5f;
+        internal const string ForeignPercentKey = "foreign_loot_share_cap";
+        internal const float DefaultForeignPercent = 100f;
         internal const float ForeignPercentMin = 0f;
-        internal const float ForeignPercentMax = 8f;
+        internal const float ForeignPercentMax = 100f;
         /// <summary>顺带纳入本模组表没收录的原版物品（排查遗漏用）。</summary>
         internal const string ForeignVanillaKey = "foreign_loot_vanilla";
         internal const bool DefaultForeignVanilla = false;
@@ -227,7 +227,7 @@ namespace DumpingGroundMap
             return foreignEnabledEntry == null ? DefaultForeignEnabled : foreignEnabledEntry.Value;
         }
 
-        /// <summary>份额上限（%），夹在 0–8 并吸附到 0.1。</summary>
+        /// <summary>份额上限（%），夹在 0–100 并吸附到 0.1。</summary>
         private static float EntryForeignPercent()
         {
             if (foreignPercentEntry == null) return DefaultForeignPercent;
@@ -555,7 +555,7 @@ namespace DumpingGroundMap
             return Mathf.Clamp(value, StashCapMin, StashCapMax);
         }
 
-        /// <summary>按 0.1 步进吸附并夹在 0–8。</summary>
+        /// <summary>按 0.1 步进吸附并夹在 0–100。</summary>
         internal static float ClampForeignPercent(float value)
         {
             if (float.IsNaN(value)) return DefaultForeignPercent;
@@ -592,6 +592,19 @@ namespace DumpingGroundMap
                 ev += original.Weights[i] / (float)original.Total * LootCatalog.ValueOf(original.Items[i]);
             baseEvCache[region.Id] = ev;
             return ev;
+        }
+
+        // ModConfig exposes only defined entries. Read saved values without registering
+        // a second slider. A saved new cap (including 5%) always takes precedence.
+        internal static float? LegacyForeignCap(Dictionary<string, string> saved)
+        {
+            string raw;
+            float cap;
+            if (saved == null || saved.ContainsKey(ForeignPercentKey)
+                || !saved.TryGetValue("foreign_loot_percent", out raw)
+                || !float.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out cap)
+                || !(cap >= 0f && cap <= 8f) || cap == 5f) return null;
+            return cap;
         }
 
         internal static void Init()
@@ -795,13 +808,20 @@ namespace DumpingGroundMap
                     false);
 
                 foreignPercentEntry = config.Define(ForeignPercentKey, DefaultForeignPercent, IntegrationSection,
-                    delegate { return Copy.Get("tuning_foreign_item_share_cap_0_8"); },
+                    delegate { return Copy.Get("tuning_foreign_item_share_cap"); },
                     ForeignPercentMin, ForeignPercentMax,
                     delegate
                     {
                         return Copy.Get("tuning_upper_bound_on_how_much_of_one");
                     },
                     false);
+
+                FieldInfo rawField = typeof(ModConfig).GetField("rawValues", BindingFlags.NonPublic | BindingFlags.Instance);
+                if (rawField != null)
+                {
+                    float? legacy = LegacyForeignCap(rawField.GetValue(config) as Dictionary<string, string>);
+                    if (legacy.HasValue) foreignPercentEntry.Set(legacy.Value);
+                }
 
                 foreignVanillaEntry = config.Define(ForeignVanillaKey, DefaultForeignVanilla, IntegrationSection,
                     delegate { return Copy.Get("tuning_also_include_vanilla_items_this_mod_omits"); },
@@ -1072,7 +1092,7 @@ namespace DumpingGroundMap
             Invalidated();
         }
 
-        /// <summary>外来条目份额上限滑条预览（0–8%，内存态）。</summary>
+        /// <summary>外来条目份额上限滑条预览（0–100%，内存态）。</summary>
         internal static void SetForeignPercentLive(float value)
         {
             EnsureLive();

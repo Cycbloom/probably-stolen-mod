@@ -116,6 +116,7 @@ internal static class RulesTests
         SettingsProfileRules();
         RegionalEventRulesTests();
         ForeignLootRules();
+        ForeignUpgradeRules();
         ForeignRegistryRules();
         CancelledForeignLootRules();
         LocalizedItemNameRules();
@@ -277,6 +278,28 @@ internal static class RulesTests
             group.Add(new LootEntry("audit_mod", float.PositiveInfinity, "audit"));
             tables["audit_mod"].Add(new LootEntry("audit_foreign_a", float.NaN, "audit"));
             Near(snapshot().NaturalShare, 0.005f, "Non-finite weights do not poison the foreign snapshot");
+
+            // Synthetic group with two independent injections into existing native tables.
+            group.Clear();
+            group.Add(new LootEntry("householdTable", 40f, null));
+            group.Add(new LootEntry("packedFoodTable", 60f, null));
+            PreBuiltItemHelper.preBuiltItems.Add("dsp_0510", null);
+            PreBuiltItemHelper.preBuiltItems.Add("audit_package", null);
+            tables["householdTable"] = new List<LootEntry> {
+                new LootEntry("junk", 9f, null), new LootEntry("dsp_0510", 3f, "deep_space_pawn") };
+            tables["packedFoodTable"] = new List<LootEntry> {
+                new LootEntry("junk", 1f, null), new LootEntry("audit_package", 4f, "snack_expansion") };
+            ForeignLootTable mixed = snapshot();
+            Near(mixed.NaturalShare, 0.58f, "Combined share includes both native tables");
+            foreach (Region area in Region.All)
+            {
+                EffectiveTable result = LootCalculator.Build(area,
+                    new LootSettings(100f, 3f, 75f, 1f, 1f, Tuning.DefaultForeignPercent), true, 1f, 100, mixed);
+                Near(result.Probs[Array.IndexOf(result.Items, "dsp_0510")], 0.10f, "Storage keeps its table share");
+                Near(result.Probs[Array.IndexOf(result.Items, "audit_package")], 0.48f, "Packages keep their table share");
+                Near(SumProbs(result), 1f, "Mixed foreign loot remains normalized");
+                foreach (float p in result.Probs) Check(p >= 0f, "No negative slots");
+            }
         }
         finally
         {
@@ -464,6 +487,18 @@ internal static class RulesTests
     /// 外来池：份额取「设置上限」与「自然占比」的较小值，池空/关闭时不改变
     /// 总概率与 EV，外来块排在贵重品之后、箱卡之前。
     /// </summary>
+    private static void ForeignUpgradeRules()
+    {
+        var saved = new Dictionary<string, string> { { "foreign_loot_percent", "5" } };
+        Check(!Tuning.LegacyForeignCap(saved).HasValue, "Upgrade old default to natural share");
+        saved["foreign_loot_percent"] = "0";
+        Check(Tuning.LegacyForeignCap(saved) == 0f, "Preserve disabled cap");
+        saved["foreign_loot_percent"] = "7.5";
+        Check(Tuning.LegacyForeignCap(saved) == 7.5f, "Preserve custom cap");
+        saved[Tuning.ForeignPercentKey] = "5";
+        Check(!Tuning.LegacyForeignCap(saved).HasValue, "Never override a new explicit cap");
+    }
+
     private static void ForeignLootRules()
     {
         Region region = Region.All[0];
@@ -475,6 +510,12 @@ internal static class RulesTests
         Check(empty.SpecialStart == empty.HighStart + empty.HighCount, "Crates start right after valuables");
         Near(empty.Ev, baseline.Ev, "Empty pool leaves EV untouched");
         Near(SumProbs(empty), 1f, "Empty pool keeps total probability at 1");
+
+        ForeignLootTable fullPool = new ForeignLootTable(new[] { "foreign_full" }, new[] { 1f }, 1f);
+        EffectiveTable saturated = LootCalculator.Build(region, new LootSettings(100f, 3f, 100f, 0f, 0f, 100f),
+            true, 1f, 100, fullPool);
+        Near(saturated.ProbabilityOf(LootKind.Foreign), 0.965f, "Reserve valuables and regional floor");
+        Near(SumProbs(saturated), 1f, "Saturated foreign pool stays normalized");
 
         // 自然占比 0.5%，上限 2% → 按 0.5% 出。
         ForeignLootTable small = new ForeignLootTable(new[] { "foreign_a" }, new[] { 1f }, 0.005f);
