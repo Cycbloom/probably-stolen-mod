@@ -74,6 +74,21 @@ internal static class LootJsonTests
             Check(ownIds.Contains("json_added_item"), "foreign catalog is rebuilt from the installed JSON snapshot");
             Check(ScavLoot.SourceTable("scrap_metal") == "materialTable", "native event source-table compatibility remains stable");
 
+            string foodTable = Core.Id + ".region.refuse.category_food";
+            var anchor = ModHelper.GetLootEntries(foodTable)[0];
+            ModHelper.SetLootWeight(RegionalGoods.Fox, foodTable, anchor.id, 0.25f);
+            ModHelper.AddLootEntry(RegionalGoods.Fox, foodTable, "audit_package", 1f);
+            ModHelper.AddLootEntry(RegionalGoods.Fox, Core.Id + ".baseline", "audit_package", 1f);
+            Fire();
+            RegionLootTable food = ScavLoot.Get("refuse");
+            Check(food.IndexOf("audit_package") < 0 && ScavLoot.Vanilla.IndexOf("audit_package") < 0,
+                "Fox items only roll via native registry");
+            var registered = ModHelper.GetLootEntries(foodTable);
+            Check(registered[0].weight == 0.25f && registered.Exists(e => e.id == "audit_package"),
+                "Fox registry remains untouched");
+            Check(food.Weights[food.IndexOf(anchor.id)] == anchor.weight, "Private table recovers anchor weight");
+            Check(warnings.Count == 0, "Fox overlap does not trigger default table fallback");
+
             int revision = ScavLoot.Revision;
             Core.Enabled = false;
             Fire();

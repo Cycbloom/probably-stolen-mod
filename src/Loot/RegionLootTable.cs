@@ -76,7 +76,11 @@ namespace DumpingGroundMap
             return index >= 0 ? itemCategory[index] : -1;
         }
 
-        /// <summary>按当前语言取大类名。</summary>
+        internal int CategoryIndex(string key)
+        {
+            return categoryKeys == null || key == null ? -1 : Array.IndexOf(categoryKeys, key);
+        }
+
         internal string CategoryName(int index)
         {
             if (categoryKeys == null || index < 0 || index >= categoryKeys.Length) return null;

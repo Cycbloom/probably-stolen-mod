@@ -117,17 +117,12 @@ namespace DumpingGroundMap
             //     里自然占的比例」中的较小值。池空时份额归零，概率不留空洞。
             int foreignCount = 0;
             float foreignChance = 0f;
-            if (foreign != null && !foreign.IsEmpty)
+            float cap = ProbabilityMath.Clamp(settings.ForeignPercent, 0f, Tuning.ForeignPercentMax) / 100f;
+            cap = Math.Min(cap, Math.Max(0f, 0.995f - reserved));
+            if (foreign != null && !foreign.IsEmpty && cap > 0f)
             {
-                float cap = ProbabilityMath.Clamp(settings.ForeignPercent, 0f, Tuning.ForeignPercentMax) / 100f;
-                if (cap > 0f)
-                {
-                    foreignChance = Math.Min(cap, foreign.NaturalShare);
-                    // Junk contributes to the slice in 3c. Reserve only rewards and a 0.5% regional floor.
-                    float room = Math.Max(0f, 0.995f - reserved);
-                    foreignChance = Math.Min(foreignChance, room);
-                    if (foreignChance > 0f) foreignCount = foreign.Count;
-                }
+                foreignChance = Math.Min(cap, foreign.NaturalShare);
+                if (foreignChance > 0f) foreignCount = foreign.Count;
             }
             if (foreignCount == 0) foreignChance = 0f;
 
@@ -218,6 +213,7 @@ namespace DumpingGroundMap
                     items[slot] = foreign.Ids[j];
                     probs[slot] = poolTotal > 0f ? foreignChance * foreign.Weights[j] / poolTotal : 0f;
                 }
+                RegionalGoods.Boost(theme, foreign, items, probs, count, foreignStart, specialty, cap - foreignChance);
             }
 
             int slotNext = foreignStart + foreignCount;
@@ -257,7 +253,7 @@ namespace DumpingGroundMap
 
             float finalJunk = junkIndex >= 0 ? probs[junkIndex] : 0f;
             return new EffectiveTable(items, probs, isHigh, highChance, finalJunk, expected,
-                count, highCount, region, junkScale, null, null, null, foreignStart, foreignCount);
+                count, highCount, region, junkScale, null, null, null, foreignStart, foreignCount, false, foreign);
         }
 
     }

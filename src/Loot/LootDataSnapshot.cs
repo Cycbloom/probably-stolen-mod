@@ -19,7 +19,7 @@ namespace DumpingGroundMap
 
         internal static LootDataSnapshot Capture(Func<string, List<LootEntry>> table, Func<string, List<LootEntry>> group)
         {
-            List<LootEntry> baseline = Validate(table(Core.Id + ".baseline"), Core.Id + ".baseline");
+            List<LootEntry> baseline = ReadItems(table, Core.Id + ".baseline");
             int[] baselineWeights = IntegerWeights(baseline);
             var vanilla = new RegionLootTable(Ids(baseline), baselineWeights);
             if (vanilla.JunkWeight == 0 || vanilla.Count < 2) throw new ArgumentException("baseline needs junk and non-junk entries");
@@ -38,7 +38,7 @@ namespace DumpingGroundMap
                     string categoryId = categories[c].id;
                     if (!categoryId.StartsWith(groupId + ".", StringComparison.Ordinal))
                         throw new ArgumentException("category must belong to " + groupId + ": " + categoryId);
-                    List<LootEntry> entries = Validate(table(categoryId), categoryId);
+                    List<LootEntry> entries = ReadItems(table, categoryId);
                     int[] allocated = Allocate(entries, shares[c]);
                     labels.Add(categoryId.Substring(groupId.Length + 1));
                     for (int i = 0; i < entries.Count; ++i)
@@ -53,6 +53,28 @@ namespace DumpingGroundMap
                 regions.Add(region.Id, result);
             }
             return new LootDataSnapshot(vanilla, regions);
+        }
+
+        private static List<LootEntry> ReadItems(Func<string, List<LootEntry>> table, string id)
+        {
+            List<LootEntry> entries = table(id);
+            // Fox also scans our private tables. Keep its authoritative native rolls
+            // out of OwnIds, without changing registry entries or unrelated edits.
+            if (entries != null && entries.Exists(e => e != null && e.sourceModId == RegionalGoods.Fox))
+            {
+                entries = entries.FindAll(e => e == null || e.sourceModId != RegionalGoods.Fox);
+                List<LootEntry> defaults = null;
+                try { defaults = LootDefaults.Table(id); }
+                catch (KeyNotFoundException) { } // User-defined category.
+                for (int i = 0; defaults != null && i < entries.Count; ++i)
+                {
+                    LootEntry entry = entries[i];
+                    if (entry == null || entry.modifiedByModId != RegionalGoods.Fox || entry.sourceModId != Core.Id) continue;
+                    LootEntry anchor = defaults.Find(e => e.id == entry.id);
+                    if (anchor != null) entries[i] = anchor;
+                }
+            }
+            return Validate(entries, id);
         }
 
         private static List<LootEntry> Validate(List<LootEntry> entries, string id)

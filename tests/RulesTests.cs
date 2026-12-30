@@ -117,6 +117,9 @@ internal static class RulesTests
         RegionalEventRulesTests();
         ForeignLootRules();
         ForeignUpgradeRules();
+        Check(RegionalGoods.Matches(new LootEntry("dsp_0506", 3f, "deep_space_pawn"), "householdTable"), "Cigar case counts as household");
+        Check(!RegionalGoods.Matches(new LootEntry("dsp_0001", 3f, "deep_space_pawn"), "householdTable"), "Other Kentucky valuables stay separate");
+        Check(RegionalGoods.Matches(new LootEntry("dsp_food", 3f, "deep_space_pawn"), "packedFoodTable"), "Kentucky food joins food category");
         ForeignRegistryRules();
         CancelledForeignLootRules();
         LocalizedItemNameRules();
@@ -295,8 +298,38 @@ internal static class RulesTests
             {
                 EffectiveTable result = LootCalculator.Build(area,
                     new LootSettings(100f, 3f, 75f, 1f, 1f, Tuning.DefaultForeignPercent), true, 1f, 100, mixed);
-                Near(result.Probs[Array.IndexOf(result.Items, "dsp_0510")], 0.10f, "Storage keeps its table share");
-                Near(result.Probs[Array.IndexOf(result.Items, "audit_package")], 0.48f, "Packages keep their table share");
+                var plain = new ForeignLootTable(mixed.Ids, mixed.Weights, mixed.NaturalShare);
+                Check(!mixed.SameContent(plain), "Source changes invalidate cache");
+                EffectiveTable reference = LootCalculator.Build(area,
+                    new LootSettings(100f, 3f, 75f, 1f, 1f, Tuning.DefaultForeignPercent), true, 1f, 100, plain);
+                for (int j = 0; j < 2; ++j)
+                {
+                    bool food = j == 0;
+                    float natural = food ? 0.48f : 0.10f;
+                    int slot = Array.IndexOf(result.Items, food ? "audit_package" : "dsp_0510");
+                    int category = area.Loot.CategoryIndex(food ? "category_food" : "category_household");
+                    float local = 0f;
+                    for (int k = 0; k < reference.HighStart; ++k)
+                        if (category >= 0 && reference.Slots[k].Category == category) local += reference.Probs[k];
+                    Near(reference.Probs[slot], natural, "Unmatched items keep native share");
+                    Near(result.Probs[slot], natural * (1f + 0.75f * local), "Only matching categories boost goods");
+                    var row = LootNoticeModel.Groups(result).Find(g => g.Slots.Contains(slot));
+                    Check(row.Foreign == (category < 0) && row.Category == (category < 0 ? ForeignLoot.Category : category),
+                        "Board groups reflect the regional slot");
+                }
+                if (area.Id == "refuse")
+                {
+                    Check(result.ProbabilityOf(LootKind.Foreign) > 0.58f, "Both goods gain in refuse");
+                    var capped = LootCalculator.Build(area, new LootSettings(100f, 3f, 75f, 1f, 1f, 58.1f), true, 1f, 100, mixed);
+                    Near(capped.ProbabilityOf(LootKind.Foreign), 0.581f, "Specialty shares cap");
+                    Near(SumProbs(capped), 1f, "Clipped specialty stays normalized");
+                    var zero = LootCalculator.Build(area, new LootSettings(100f, 3f, 0f, 1f, 1f, 100f), true, 1f, 100, mixed);
+                    Near(zero.ProbabilityOf(LootKind.Foreign), 0.58f, "Zero specialty restores natural share");
+                    var weekly = RegionalEventRules.Apply(area, result, RegionalEvent.All[2]);
+                    var guided = GuideLootRules.Apply(area, weekly, true);
+                    Check(guided.Slots[guided.ForeignStart].Category == area.Loot.CategoryIndex("category_food"),
+                        "Regional classification survives event and guide rebuilds");
+                }
                 Near(SumProbs(result), 1f, "Mixed foreign loot remains normalized");
                 foreach (float p in result.Probs) Check(p >= 0f, "No negative slots");
             }

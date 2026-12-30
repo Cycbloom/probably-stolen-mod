@@ -197,7 +197,7 @@ tuning_controls_how_strongly_junk_aside_a_haul,"잡동사니를 제외하고 한
 tuning_region_specialty,"지역 특화"
 tuning_off_by_default_only_entries_added_by,"기본값 꺼짐: 다른 모드가 추가한 항목만 외부 항목으로 친다.\n켜면 이 모드의 지역 테이블에 없는 기본 게임 아이템도 풀에 들어간다.\n누락 점검에 유용하지만 의도적으로 제외한 아이템이 다시 들어올 수 있어 일반 플레이에는 권장하지 않는다."
 tuning_also_include_vanilla_items_this_mod_omits,"이 모드가 제외한 기본 게임 아이템도 포함"
-tuning_upper_bound_on_how_much_of_one,"한 번의 수확에서 외부 항목이 차지할 수 있는 비율의 상한.\n고정 할당이 아니라 상한이다. 원래 테이블의 0.8%를 자연히 차지하면 0.8%를 얻는다.\n비율은 먼저 비특화 부분(잡동사니와 일반 아이템의 기본 절반)에서 나오고, 특화 아이템은 마지막에 영향을 받는다.\n0%면 비활성화된다. 외부 아이템이 귀할수록 탐색당 수익이 더 올라간다.\n기본값 100%."
+tuning_upper_bound_on_how_much_of_one,"한 번의 수확에서 외부 항목이 차지할 수 있는 비율의 상한.\n기본 비율은 원래 전리품 표를 따릅니다. 식품과 생활용품의 지역 특화 보너스에도 상한이 적용됩니다.\n비율은 먼저 비특화 부분(잡동사니와 일반 아이템의 기본 절반)에서 나오고, 특화 아이템은 마지막에 영향을 받는다.\n0%면 비활성화된다. 외부 아이템이 귀할수록 탐색당 수익이 더 올라간다.\n기본값 100%."
 tuning_foreign_item_share_cap,"외부 아이템 비율 상한(%, 0–100)"
 tuning_this_mod_takes_over_scavenging_per_region,"이 모드가 지역별 수집을 맡으므로 다른 모드가 기본 전리품 테이블에 추가한 아이템은 절대 나오지 않는다.\n켜면 그 항목들이 기본 그룹에서의 상대 가중치로 추첨에 참여한다.\n기본 테이블은 읽기만 하고 수정하지 않는다.\n그런 모드를 설치하거나 제거한 뒤에는 장면을 다시 불러와야 적용된다."
 tuning_allow_other_mods_scavenge_items,"다른 모드의 수집 아이템 허용"

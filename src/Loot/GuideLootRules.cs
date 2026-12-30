@@ -31,7 +31,7 @@ namespace DumpingGroundMap
                 : Apply(region, original.WithoutRegionalEvent, true);
             return new EffectiveTable(original.Items, probs, original.IsHigh, original.HighChance,
                 junkChance, ev, original.HighStart, original.HighCount, region, original.JunkScale,
-                baseline, original.RegionalEvent, values, original.ForeignStart, original.ForeignCount, true);
+                baseline, original.RegionalEvent, values, original.ForeignStart, original.ForeignCount, true, original.ForeignPool);
         }
     }
 }

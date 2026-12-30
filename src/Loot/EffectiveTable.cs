@@ -39,13 +39,14 @@ namespace DumpingGroundMap
         /// </summary>
         internal readonly int ForeignStart;
         internal readonly int ForeignCount;
+        internal readonly ForeignLootTable ForeignPool;
 
         private readonly int[] order;
 
         internal EffectiveTable(string[] items, float[] probs, bool[] isHigh,
             float highChance, float junkChance, float ev, int highStart, int highCount, Region region, float junkScale = 1f,
             EffectiveTable withoutRegionalEvent = null, RegionalEvent regionalEvent = null, float[] values = null,
-            int foreignStart = -1, int foreignCount = 0, bool guideBonus = false)
+            int foreignStart = -1, int foreignCount = 0, bool guideBonus = false, ForeignLootTable foreignPool = null)
         {
             Items = items;
             Probs = probs;
@@ -61,6 +62,7 @@ namespace DumpingGroundMap
             WithoutRegionalEvent = withoutRegionalEvent;
             RegionalEvent = regionalEvent;
             GuideBonus = guideBonus;
+            ForeignPool = foreignPool;
             eventValues = values;
             Slots = new LootSlot[items.Length];
             int valuableEnd = highStart + highCount;
@@ -74,7 +76,7 @@ namespace DumpingGroundMap
                 else kind = items[i].StartsWith("loot_crate_", StringComparison.Ordinal) ? LootKind.SupplyCrate : LootKind.Keycard;
                 Slots[i] = new LootSlot(items[i], kind,
                     kind == LootKind.Ordinary ? region.Loot.CategoryOf(items[i])
-                    : kind == LootKind.Foreign ? ForeignLoot.Category : -1);
+                    : kind == LootKind.Foreign ? RegionalGoods.Category(region.Loot, foreignPool, i - ForeignStart) : -1);
             }
 
             order = new int[items.Length];

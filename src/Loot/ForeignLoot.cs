@@ -16,14 +16,16 @@ namespace DumpingGroundMap
 
         internal readonly string[] Ids;
         internal readonly float[] Weights;
+        internal readonly string[] Sources;
 
         /// <summary>池子在原版整组里自然占的比例（0–1），用来封顶实际份额。</summary>
         internal readonly float NaturalShare;
 
-        internal ForeignLootTable(string[] ids, float[] weights, float naturalShare)
+        internal ForeignLootTable(string[] ids, float[] weights, float naturalShare, string[] sources = null)
         {
             Ids = ids;
             Weights = weights;
+            Sources = sources ?? new string[ids.Length];
             NaturalShare = naturalShare;
         }
 
@@ -35,7 +37,7 @@ namespace DumpingGroundMap
             if (other == null || Ids.Length != other.Ids.Length) return false;
             for (int i = 0; i < Ids.Length; ++i)
             {
-                if (Ids[i] != other.Ids[i]) return false;
+                if (Ids[i] != other.Ids[i] || Sources[i] != other.Sources[i]) return false;
                 float scale = Math.Max(Math.Abs(Weights[i]), Math.Abs(other.Weights[i]));
                 if (Math.Abs(Weights[i] - other.Weights[i]) > scale * 0.000001f) return false;
             }
@@ -72,6 +74,7 @@ namespace DumpingGroundMap
         {
             internal float Weight;
             internal bool ModAdded;
+            internal string Source;
         }
 
         private static HashSet<string> ownIds;
@@ -176,6 +179,7 @@ namespace DumpingGroundMap
                         acc[item.id] = record;
                     }
                     record.Weight += weight;
+                    if (RegionalGoods.Matches(item, entry.id)) record.Source = entry.id;
                     if (!string.IsNullOrEmpty(item.sourceModId)) record.ModAdded = true;
                 }
             }
@@ -204,13 +208,15 @@ namespace DumpingGroundMap
             Array.Sort(order, delegate(int a, int b) { return string.CompareOrdinal(ids[a], ids[b]); });
 
             string[] sortedIds = new string[ids.Count];
+            string[] sources = new string[ids.Count];
             float[] sortedWeights = new float[ids.Count];
             for (int i = 0; i < order.Length; ++i)
             {
                 sortedIds[i] = ids[order[i]];
+                sources[i] = acc[sortedIds[i]].Source;
                 sortedWeights[i] = weights[order[i]];
             }
-            return new ForeignLootTable(sortedIds, sortedWeights, pool);
+            return new ForeignLootTable(sortedIds, sortedWeights, pool, sources);
         }
 
         private static bool Usable(LootEntry entry)

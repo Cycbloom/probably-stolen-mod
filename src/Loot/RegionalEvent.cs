@@ -113,7 +113,7 @@ namespace DumpingGroundMap
             return new EffectiveTable(original.Items, probs, original.IsHigh, original.HighChance,
                 junkSlot >= 0 ? probs[junkSlot] : 0f, expected, original.HighStart, original.HighCount,
                 region, original.JunkScale, original, effect, values,
-                original.ForeignStart, original.ForeignCount);
+                original.ForeignStart, original.ForeignCount, false, original.ForeignPool);
         }
         private static float Dot(float[] probabilities, float[] values)
         {

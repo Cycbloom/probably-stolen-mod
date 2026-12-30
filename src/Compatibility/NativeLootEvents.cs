@@ -19,12 +19,12 @@ namespace DumpingGroundMap
             return location == null ? 0f : location.GetModifier("junk_chance");
         }
 
-        internal static string Resolve(string token)
+        internal static string Resolve(string token, string source = null)
         {
             if (fireLootRolled == null)
                 throw new MissingMethodException("ModHook.FireOnLootRolled is required for scavenging compatibility.");
             string realId = LootVariants.RealId(token);
-            return LootRollResolver.Resolve(token, realId, ScavLoot.SourceTable(realId), Notify);
+            return LootRollResolver.Resolve(token, realId, source ?? ScavLoot.SourceTable(realId), Notify);
         }
 
         private static void Notify(LootRollContext context)

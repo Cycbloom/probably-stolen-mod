@@ -7,7 +7,7 @@ namespace DumpingGroundMap
         internal readonly int Category;
         internal readonly bool Valuable;
 
-        /// <summary>其它模组注入的条目，单独一行展示，不并入原版物品那组。</summary>
+        /// <summary>没有匹配区域分类的外来物品单列。</summary>
         internal readonly bool Foreign;
 
         internal readonly List<int> Slots = new List<int>();
@@ -31,7 +31,7 @@ namespace DumpingGroundMap
                 LootSlot slot = table.Slots[i];
                 if (slot.Kind == LootKind.SupplyCrate || slot.Kind == LootKind.Keycard) continue;
                 bool valuable = slot.Kind == LootKind.Valuable;
-                bool foreign = slot.Kind == LootKind.Foreign;
+                bool foreign = slot.Kind == LootKind.Foreign && slot.Category < 0;
                 LootNoticeGroup group = result.Find(g => g.Category == slot.Category && g.Valuable == valuable && g.Foreign == foreign);
                 if (group == null)
                 {
