@@ -25,14 +25,13 @@ namespace DumpingGroundMap
                 if (original.IsJunk(i) && original.ParticipatesInRegion(i)) junkChance += probs[i];
                 values[i] = original.ExpectedValueAt(i, region.Id);
             }
-            original.LimitRegionalImports(probs);
             for (int i = 0; i < probs.Length; ++i) ev += probs[i] * values[i];
             // Keep weekly-event attribution independent from the guided-trip benefit.
             EffectiveTable baseline = original.WithoutRegionalEvent == null ? null
                 : Apply(region, original.WithoutRegionalEvent, true);
             return new EffectiveTable(original.Items, probs, original.IsHigh, original.HighChance,
                 junkChance, ev, original.HighStart, original.HighCount, region, original.JunkScale,
-                baseline, original.RegionalEvent, values, original.ForeignStart, original.ForeignCount, true, original.ForeignPool, original.ImportCap);
+                baseline, original.RegionalEvent, values, original.ForeignStart, original.ForeignCount, true, original.ForeignPool);
         }
     }
 }

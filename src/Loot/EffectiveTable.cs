@@ -40,14 +40,13 @@ namespace DumpingGroundMap
         internal readonly int ForeignStart;
         internal readonly int ForeignCount;
         internal readonly ForeignLootTable ForeignPool;
-        internal readonly float ImportCap;
 
         private readonly int[] order;
 
         internal EffectiveTable(string[] items, float[] probs, bool[] isHigh,
             float highChance, float junkChance, float ev, int highStart, int highCount, Region region, float junkScale = 1f,
             EffectiveTable withoutRegionalEvent = null, RegionalEvent regionalEvent = null, float[] values = null,
-            int foreignStart = -1, int foreignCount = 0, bool guideBonus = false, ForeignLootTable foreignPool = null, float importCap = 1f)
+            int foreignStart = -1, int foreignCount = 0, bool guideBonus = false, ForeignLootTable foreignPool = null)
         {
             Items = items;
             Probs = probs;
@@ -64,7 +63,6 @@ namespace DumpingGroundMap
             RegionalEvent = regionalEvent;
             GuideBonus = guideBonus;
             ForeignPool = foreignPool;
-            ImportCap = importCap;
             eventValues = values;
             Slots = new LootSlot[items.Length];
             int valuableEnd = highStart + highCount;
@@ -105,28 +103,6 @@ namespace DumpingGroundMap
         {
             return Slots[index].Kind == LootKind.Ordinary
                 || (Slots[index].Kind == LootKind.Foreign && (Slots[index].Category >= 0 || IsJunk(index)));
-        }
-
-        // Weekly and guided rolls can promote regional imports. Leave protected
-        // slots untouched and return any overage to the ordinary non-junk slots.
-        internal void LimitRegionalImports(float[] probabilities)
-        {
-            if (ForeignCount == 0 || ImportCap >= 1f) return;
-            double total = 0d, adjustable = 0d, local = 0d;
-            for (int i = ForeignStart; i < ForeignStart + ForeignCount; ++i)
-            {
-                total += probabilities[i];
-                if (ParticipatesInRegion(i) && !IsJunk(i)) adjustable += probabilities[i];
-            }
-            if (total <= ImportCap || adjustable <= 0d) return;
-            for (int i = 0; i < HighStart; ++i)
-                if (!IsJunk(i)) local += probabilities[i];
-            if (local <= 0d) return;
-            double excess = Math.Min(adjustable, total - ImportCap);
-            for (int i = 0; i < HighStart; ++i)
-                if (!IsJunk(i)) probabilities[i] *= (float)(1d + excess / local);
-            for (int i = ForeignStart; i < ForeignStart + ForeignCount; ++i)
-                if (ParticipatesInRegion(i) && !IsJunk(i)) probabilities[i] *= (float)(1d - excess / adjustable);
         }
 
         internal int Count { get { return Items.Length; } }

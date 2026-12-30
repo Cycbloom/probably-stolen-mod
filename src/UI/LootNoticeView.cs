@@ -42,7 +42,7 @@ namespace DumpingGroundMap
             internal BoardRow Row;
             internal GameObject Grid;
             internal readonly List<BoardItem> Items = new List<BoardItem>();
-            internal bool High;
+            internal bool HideEmpty;
         }
 
         /// <summary>告示板上的一件物品：只存 id 和标签，概率每次刷新时重算。</summary>
@@ -61,6 +61,7 @@ namespace DumpingGroundMap
         private static GameObject boardBonusGrid;
         private static CustomUIElement boardEv;
         private static EffectiveTable boardEvSource;
+        private static ForeignLootTable boardPool;
         private static MainExpectation boardEvParts;
         private static string boardMinorContents;
         private static CustomUIElement boardCaption;
@@ -132,12 +133,14 @@ namespace DumpingGroundMap
             }
 
             EffectiveTable table = Tuning.TableFor(region);
+            boardPool = table.ForeignCount > 0 ? table.ForeignPool : null;
             foreach (LootNoticeGroup source in LootNoticeModel.Groups(table))
             {
                 BoardGroup group = new BoardGroup();
-                group.High = source.Valuable;
+                group.HideEmpty = source.Valuable || source.Foreign;
                 group.Name = source.Valuable
                     ? Copy.Get("lootnoticeview_valuables_tier_80_valuable_chance")
+                    : source.Category == RegionalGoods.IntegratedCategory ? Copy.Get("lootnoticeview_integrated_other")
                     : source.Foreign ? Copy.Get("lootnoticeview_foreign_other_mods")
                     : source.Category >= 0 ? region.Loot.CategoryName(source.Category)
                     : Copy.Get("lootnoticeview_other_vanilla_items_at_lower_specialty");
@@ -206,7 +209,7 @@ namespace DumpingGroundMap
 
             b.Show();
 
-            RefreshBoard();
+            RefreshBoard(table);
         }
 
         private static void AddRewardPools(CustomUIBuilder b, StashTemplate jackpot, string[] minorItems)
@@ -313,7 +316,15 @@ namespace DumpingGroundMap
             if (boardWindow == null || !boardWindow.IsAlive) return;
             bool perf = PerfLog.Enabled;
             long startedAt = perf ? Stopwatch.GetTimestamp() : 0L;
-            RefreshBoard();
+            if (boardRegion == null) return;
+            EffectiveTable current = Tuning.TableFor(boardRegion);
+            // Slot indices change when a mod adds, removes or reclassifies items.
+            if (!ReferenceEquals(boardPool, current.ForeignCount > 0 ? current.ForeignPool : null))
+            {
+                Open(boardRegion);
+                return;
+            }
+            RefreshBoard(current);
             if (perf)
             {
                 PerfLog.Line("board refresh region=" + (boardRegion == null ? "-" : boardRegion.Id)
@@ -321,12 +332,11 @@ namespace DumpingGroundMap
             }
         }
 
-        private static void RefreshBoard()
+        private static void RefreshBoard(EffectiveTable table)
         {
             Region region = boardRegion;
             if (region == null) return;
 
-            EffectiveTable table = Tuning.TableFor(region);
             if (boardEvent != null)
             {
                 RegionalEvent effect = table.RegionalEvent;
@@ -352,15 +362,15 @@ namespace DumpingGroundMap
                     sum += probability;
                     if (item.Row != null)
                     {
-                        if (group.High) item.Row.SetVisible(probability > 0f);
-                        if (!group.High || probability > 0f)
+                        if (group.HideEmpty) item.Row.SetVisible(probability > 0f);
+                        if (!group.HideEmpty || probability > 0f)
                             item.Row.SetText(BoardItemName(table.Items[item.Slot]), BoardPercent(probability));
                     }
                 }
                 if (group.Row != null)
                 {
                     group.Row.SetText(group.Name, BoardPercent(sum));
-                    if (group.High) SetBoardGroupVisible(group, sum > 0f);
+                    if (group.HideEmpty) SetBoardGroupVisible(group, sum > 0f);
                 }
             }
 
@@ -512,6 +522,7 @@ namespace DumpingGroundMap
         private static void ResetBoardState()
         {
             boardRegion = null;
+            boardPool = null;
             boardGroups.Clear();
             boardSupplyItems.Clear();
             boardEv = null;

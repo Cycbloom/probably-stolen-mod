@@ -641,8 +641,8 @@ namespace DumpingGroundMap
                 SliderValue(cardSlider, Tuning.KeycardPercent),
                 ToggleValue(foreignToggle, Tuning.ForeignEnabled) ? SliderValue(foreignSlider, Tuning.ForeignPercent) : 0f,
                 RewardPreview);
-            ForeignLootTable foreign = preview.ForeignPercent > 0f
-                ? ForeignLoot.Snapshot(ToggleValue(vanillaToggle, Tuning.ForeignVanilla)) : ForeignLootTable.Empty;
+            ForeignLootTable foreign = ForeignLoot.Snapshot(preview.ForeignPercent > 0f
+                && ToggleValue(vanillaToggle, Tuning.ForeignVanilla));
             int currentTier = 0;
             int previewPoints = ToggleValue(bypassToggle, Tuning.IgnoreReputationRequirements)
                 ? PerkCatalog.Perk100Threshold : Reputation.Points;

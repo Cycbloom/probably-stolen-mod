@@ -152,7 +152,7 @@ internal static class GroundOptionTests
             "stash_cap stash_window_enabled jackpot_growth_days jackpot_bonus_items jackpot_price_drop minor_percent minor_window_enabled minor_value",
             "reputation_value_per_point reputation_curve ignore_reputation_requirements extra_scavenger sign_reputation waste_loss reputation_pop helper_fee outing_fee outing_attempts outing_protection",
             "ground_enabled ground_align ground_width ground_height",
-            "foreign_loot_enabled foreign_loot_share_cap foreign_loot_vanilla",
+            "foreign_loot_enabled generic_loot_share_cap foreign_loot_vanilla",
             "debug_enabled debug_points perf_log"
         };
         int index = 0;

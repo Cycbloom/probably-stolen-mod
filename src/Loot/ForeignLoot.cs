@@ -16,7 +16,10 @@ namespace DumpingGroundMap
 
         internal readonly string[] Ids;
         internal readonly float[] Weights;
+        // Integrated entries retain the real table for loot events. Null denotes
+        // generic imports, including optional unlisted vanilla entries.
         internal readonly string[] Sources;
+        internal readonly bool HasIntegrated;
         internal readonly GoodsKind[] Kinds;
 
         /// <summary>池子在原版整组里自然占的比例（0–1），用来封顶实际份额。</summary>
@@ -30,7 +33,10 @@ namespace DumpingGroundMap
             NaturalShare = naturalShare;
             Kinds = new GoodsKind[ids.Length];
             for (int i = 0; i < ids.Length; ++i)
+            {
                 Kinds[i] = RegionalGoods.Classify(ids[i], Sources[i]);
+                if (Kinds[i] != GoodsKind.Generic) HasIntegrated = true;
+            }
         }
 
         internal bool IsEmpty { get { return Ids.Length == 0; } }
@@ -85,7 +91,7 @@ namespace DumpingGroundMap
         private static readonly HashSet<string> missingLogged = new HashSet<string>(StringComparer.Ordinal);
         private static ForeignLootTable strictCache;
         private static ForeignLootTable allCache;
-        private static float nextRead;
+        private static float nextStrictRead, nextAllRead;
         private static bool warnedRead;
 
         /// <summary>
@@ -95,12 +101,13 @@ namespace DumpingGroundMap
         internal static ForeignLootTable Snapshot(bool includeVanilla)
         {
             ForeignLootTable previous = includeVanilla ? allCache : strictCache;
-            if (previous != null && Time.realtimeSinceStartup < nextRead) return previous;
+            if (previous != null && Time.realtimeSinceStartup < (includeVanilla ? nextAllRead : nextStrictRead)) return previous;
 
             bool perf = PerfLog.Enabled;
             long startedAt = perf ? Stopwatch.GetTimestamp() : 0L;
             ForeignLootTable table = Read(includeVanilla);
-            nextRead = Time.realtimeSinceStartup + ReloadSeconds;
+            if (includeVanilla) nextAllRead = Time.realtimeSinceStartup + ReloadSeconds;
+            else nextStrictRead = Time.realtimeSinceStartup + ReloadSeconds;
             if (perf)
             {
                 PerfLog.Line("foreign rescan " + PerfLog.Ms(startedAt) + "ms entries="
@@ -124,7 +131,7 @@ namespace DumpingGroundMap
         {
             strictCache = null;
             allCache = null;
-            nextRead = 0f;
+            nextStrictRead = nextAllRead = 0f;
         }
 
         private static ForeignLootTable Read(bool includeVanilla)
@@ -183,7 +190,9 @@ namespace DumpingGroundMap
                         acc[item.id] = record;
                     }
                     record.Weight += weight;
-                    if (RegionalGoods.Matches(item, entry.id)) record.Source = entry.id;
+                    if (RegionalGoods.IsIntegrated(item.sourceModId)
+                        && (record.Source == null || RegionalGoods.Classify(item.id, record.Source) == GoodsKind.Other))
+                        record.Source = entry.id;
                     if (!string.IsNullOrEmpty(item.sourceModId)) record.ModAdded = true;
                 }
             }

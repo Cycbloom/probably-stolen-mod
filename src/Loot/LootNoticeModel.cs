@@ -31,7 +31,7 @@ namespace DumpingGroundMap
                 LootSlot slot = table.Slots[i];
                 if (slot.Kind == LootKind.SupplyCrate || slot.Kind == LootKind.Keycard) continue;
                 bool valuable = slot.Kind == LootKind.Valuable;
-                bool foreign = slot.Kind == LootKind.Foreign && slot.Category < 0;
+                bool foreign = slot.Kind == LootKind.Foreign && slot.Category == ForeignLoot.Category;
                 LootNoticeGroup group = result.Find(g => g.Category == slot.Category && g.Valuable == valuable && g.Foreign == foreign);
                 if (group == null)
                 {

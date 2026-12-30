@@ -119,9 +119,9 @@ internal static class RulesTests
         ForeignUpgradeRules();
         RegionalImportRules();
         LargeFoodPoolRules();
-        Check(RegionalGoods.Matches(new LootEntry("dsp_0506", 3f, "deep_space_pawn"), "householdTable"), "Cigar case counts as household");
-        Check(!RegionalGoods.Matches(new LootEntry("dsp_0001", 3f, "deep_space_pawn"), "householdTable"), "Other Kentucky valuables stay separate");
-        Check(RegionalGoods.Matches(new LootEntry("dsp_food", 3f, "deep_space_pawn"), "packedFoodTable"), "Kentucky food joins food category");
+        Check(RegionalGoods.Classify("dsp_0506", "householdTable") == GoodsKind.Household, "Cigar case counts as household");
+        Check(RegionalGoods.Classify("future_item", "householdTable") == GoodsKind.Household, "New household items inherit category");
+        Check(RegionalGoods.Classify("dsp_food", "packedFoodTable") == GoodsKind.Food, "Kentucky food joins food category");
         ForeignRegistryRules();
         CancelledForeignLootRules();
         LocalizedItemNameRules();
@@ -303,7 +303,7 @@ internal static class RulesTests
                 var plain = new ForeignLootTable(mixed.Ids, mixed.Weights, mixed.NaturalShare);
                 Check(!mixed.SameContent(plain), "Source changes invalidate cache");
                 EffectiveTable reference = LootCalculator.Build(area,
-                    new LootSettings(100f, 3f, 75f, 1f, 1f, Tuning.DefaultForeignPercent), true, 1f, 100, plain);
+                    new LootSettings(100f, 3f, 75f, 1f, 1f, 100f), true, 1f, 100, plain);
                 for (int j = 0; j < 2; ++j)
                 {
                     bool food = j == 0;
@@ -316,15 +316,15 @@ internal static class RulesTests
                     Near(reference.Probs[slot], natural, "Unmatched items keep native share");
                     Near(result.Probs[slot], natural * (1f + 0.75f * local), "Only matching categories boost goods");
                     var row = LootNoticeModel.Groups(result).Find(g => g.Slots.Contains(slot));
-                    Check(row.Foreign == (category < 0) && row.Category == (category < 0 ? ForeignLoot.Category : category),
+                    Check(!row.Foreign && row.Category == (category < 0 ? RegionalGoods.IntegratedCategory : category),
                         "Board groups reflect the regional slot");
                 }
                 if (area.Id == "refuse")
                 {
                     Check(result.ProbabilityOf(LootKind.Foreign) > 0.58f, "Both goods gain in refuse");
                     var capped = LootCalculator.Build(area, new LootSettings(100f, 3f, 75f, 1f, 1f, 58.1f), true, 1f, 100, mixed);
-                    Near(capped.ProbabilityOf(LootKind.Foreign), 0.581f, "Specialty shares cap");
-                    Near(SumProbs(capped), 1f, "Clipped specialty stays normalized");
+                    Near(capped.ProbabilityOf(LootKind.Foreign), result.ProbabilityOf(LootKind.Foreign), "Specialty ignores generic cap");
+                    Near(SumProbs(capped), 1f, "Integrated specialty stays normalized");
                     var zero = LootCalculator.Build(area, new LootSettings(100f, 3f, 0f, 1f, 1f, 100f), true, 1f, 100, mixed);
                     Near(zero.ProbabilityOf(LootKind.Foreign), 0.58f, "Zero specialty restores natural share");
                     var weekly = RegionalEventRules.Apply(area, result, RegionalEvent.All[2]);
@@ -335,6 +335,48 @@ internal static class RulesTests
                 Near(SumProbs(result), 1f, "Mixed foreign loot remains normalized");
                 foreach (float p in result.Probs) Check(p >= 0f, "No negative slots");
             }
+
+            // Simulate both partners updating and an unrelated mod adding to the same table.
+            group.Clear();
+            group.Add(new LootEntry("householdTable", 20f, null));
+            group.Add(new LootEntry("packedFoodTable", 25f, null));
+            group.Add(new LootEntry("futureTable", 5f, null));
+            group.Add(new LootEntry("audit_native", 50f, null));
+            tables["householdTable"] = new List<LootEntry> { new LootEntry("future_box", 1f, "deep_space_pawn") };
+            tables["packedFoodTable"] = new List<LootEntry> { new LootEntry("new_meal", 1f, "snack_expansion"),
+                new LootEntry("other_food", 4f, "unrelated") };
+            tables["futureTable"] = new List<LootEntry> { new LootEntry("new_rare", 1f, "deep_space_pawn") };
+            foreach (string id in new[] { "future_box", "new_meal", "other_food", "new_rare" })
+                PreBuiltItemHelper.preBuiltItems.Add(id, null);
+            ForeignLootTable updated = snapshot();
+            Check(updated.Count == 4 && Array.IndexOf(updated.Ids, "dsp_0510") < 0, "Update removes obsolete IDs");
+            int box = Array.IndexOf(updated.Ids, "future_box"), meal = Array.IndexOf(updated.Ids, "new_meal");
+            int other = Array.IndexOf(updated.Ids, "other_food"), rare = Array.IndexOf(updated.Ids, "new_rare");
+            Check(updated.Kinds[box] == GoodsKind.Household && updated.Kinds[meal] == GoodsKind.Food
+                && updated.Kinds[other] == GoodsKind.Generic && updated.Kinds[rare] == GoodsKind.Other,
+                "New items classified by owner and current source");
+            foreach (float cap in new[] { 0f, 5f, 100f })
+            {
+                var settings = new LootSettings(100f, 0f, 0f, 0f, 0f, cap);
+                var t = LootCalculator.Build(Region.All[2], settings, false, 1f, 60, updated);
+                Near(t.Probs[t.ForeignStart + box], .20f, "Kentucky independent of generic cap");
+                Near(t.Probs[t.ForeignStart + meal], .05f, "Fox independent of generic cap");
+                Near(t.Probs[t.ForeignStart + rare], .05f, "New integrated table retains native odds");
+                Near(t.Probs[t.ForeignStart + other], Math.Min(.2f, cap / 100f), "Generic allowance used only by third party");
+                Near(SumProbs(t), 1f, "Separated shares sum to one");
+                var eventTable = LootCalculator.Build(Region.All[2], settings, false, 0f, 60, updated);
+                var weekly = RegionalEventRules.Apply(Region.All[2], eventTable, RegionalEvent.For("refuse"));
+                var guided = GuideLootRules.Apply(Region.All[2], weekly, true);
+                Check(guided.Probs[guided.ForeignStart + other] <= cap / 100f + .00001f, "Generic cap survives event overlays");
+                Near(SumProbs(guided), 1f, "Overlay preserves separated shares");
+            }
+            tables["packedFoodTable"][0].weight = 4f;
+            var changed = snapshot();
+            Near(changed.Weights[meal], .125f, "Refreshed partner weight comes from registry");
+            tables["packedFoodTable"][0].sourceModId = "renamed_mod";
+            var renamed = snapshot();
+            Check(!changed.SameContent(renamed) && renamed.Kinds[meal] == GoodsKind.Generic,
+                "Unknown new mod ID returns to generic pool");
         }
         finally
         {
@@ -559,7 +601,7 @@ internal static class RulesTests
         var sources = new[] { "junkTable", house, house, house, house, house, food, food, food, "dsp_rareScav" };
         var weights = new[] { .09f, .002f, .003f, .003f, .003f, .001f, .04f, .004f, .004f, .005f };
         var pool = new ForeignLootTable(ids, weights, .155f, sources);
-        Check(!RegionalGoods.Matches(new LootEntry("dsp_0439", 3f, "other"), house), "Only Kentucky can classify its valuables");
+        Check(!RegionalGoods.IsIntegrated("other"), "Only Kentucky can classify its valuables");
         Check(RegionalGoods.Classify("dsp_0453", house) == GoodsKind.Electronics, "Digital watch belongs with electronics");
         Check(RegionalGoods.Classify("dsp_0450", house) == GoodsKind.Valuable, "Luxury watch is gated");
         foreach (Region r in Region.All)
@@ -574,7 +616,7 @@ internal static class RulesTests
             Check(open.Slots[gem].Kind == LootKind.Valuable && open.IsImported(gem), "Valuable retains origin");
             Near(open.ProbabilityOf(LootKind.Valuable), .03f, "Valuable budget stays fixed");
             Near(open.Probs[start + 9], .005f, "Rare source keeps native probability");
-            Check(open.Slots[start + 9].Category == ForeignLoot.Category, "Rare roll stays separate");
+            Check(open.Slots[start + 9].Category == RegionalGoods.IntegratedCategory, "Rare roll stays separate");
             Near(open.Probs[start], .09f, "Junk draws from existing junk");
             Near(open.JunkChance, open.Probs[Array.IndexOf(open.Items, "junk")] + open.Probs[start], "Junk total includes imports");
             var dry = LootCalculator.Build(r, new LootSettings(0f, 0f, 75f, 1f, 1f, 100f), true, 1f, 100, pool);
@@ -600,18 +642,23 @@ internal static class RulesTests
             var capped = LootCalculator.Build(r, new LootSettings(0f, 3f, 75f, 1f, 1f, 2f), true, 1f, 100, pool);
             capped = GuideLootRules.Apply(r, RegionalEventRules.Apply(r, capped, RegionalEvent.For(r.Id)), true);
             Near(SumProbs(capped), 1f, "Capped event normalized");
-            Check(capped.ProbabilityOf(LootKind.Foreign) + capped.Probs[gem] <= .02001f, "Shared cap includes imported valuables");
+            Check(capped.ProbabilityOf(LootKind.Foreign) > .02f && capped.Probs[gem] > 0f, "Integrated slots ignore generic cap");
         }
     }
 
     private static void ForeignUpgradeRules()
     {
         var saved = new Dictionary<string, string> { { "foreign_loot_percent", "5" } };
-        Check(!Tuning.LegacyForeignCap(saved).HasValue, "Upgrade old default to natural share");
+        Check(!Tuning.LegacyForeignCap(saved).HasValue, "Upgrade old default to generic cap");
         saved["foreign_loot_percent"] = "0";
         Check(Tuning.LegacyForeignCap(saved) == 0f, "Preserve disabled cap");
         saved["foreign_loot_percent"] = "7.5";
         Check(Tuning.LegacyForeignCap(saved) == 7.5f, "Preserve custom cap");
+        Near(Tuning.DefaultForeignPercent, 5f, "Generic default restored");
+        saved["foreign_loot_share_cap"] = "100";
+        Check(!Tuning.LegacyForeignCap(saved).HasValue, "Upgrade previous default to generic cap");
+        saved["foreign_loot_share_cap"] = "23.5";
+        Check(Tuning.LegacyForeignCap(saved) == 23.5f, "Preserve recent custom cap");
         saved[Tuning.ForeignPercentKey] = "5";
         Check(!Tuning.LegacyForeignCap(saved).HasValue, "Never override a new explicit cap");
     }

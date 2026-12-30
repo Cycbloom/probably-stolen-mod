@@ -55,14 +55,14 @@ namespace DumpingGroundMap
         internal const bool DefaultStashWindow = true;
 
         /// <summary>
-        /// 其它模组加进原版拾荒组的物品。设置值是每次拾荒的上限份额，实际
+        /// 未专项适配的模组加入原版拾荒组的物品。设置值是通用份额上限，实际
         /// 取它与「这些条目在原版组里的自然占比」的较小值；份额优先从非专精
         /// 部分（垃圾 + 普通物品的原版分支）扣，不够才动专精物品。
         /// </summary>
         internal const string ForeignEnabledKey = "foreign_loot_enabled";
         internal const bool DefaultForeignEnabled = true;
-        internal const string ForeignPercentKey = "foreign_loot_share_cap";
-        internal const float DefaultForeignPercent = 100f;
+        internal const string ForeignPercentKey = "generic_loot_share_cap";
+        internal const float DefaultForeignPercent = 5f;
         internal const float ForeignPercentMin = 0f;
         internal const float ForeignPercentMax = 100f;
         /// <summary>顺带纳入本模组表没收录的原版物品（排查遗漏用）。</summary>
@@ -600,10 +600,12 @@ namespace DumpingGroundMap
         {
             string raw;
             float cap;
-            if (saved == null || saved.ContainsKey(ForeignPercentKey)
-                || !saved.TryGetValue("foreign_loot_percent", out raw)
-                || !float.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out cap)
-                || !(cap >= 0f && cap <= 8f) || cap == 5f) return null;
+            if (saved == null || saved.ContainsKey(ForeignPercentKey)) return null;
+            bool recent = saved.TryGetValue("foreign_loot_share_cap", out raw);
+            if (!recent && !saved.TryGetValue("foreign_loot_percent", out raw)) return null;
+            if (!float.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out cap)
+                || !(cap >= 0f && cap <= (recent ? 100f : 8f))
+                || cap == (recent ? 100f : 5f)) return null;
             return cap;
         }
 
@@ -1184,9 +1186,7 @@ namespace DumpingGroundMap
             // Use the native access point so optional skill mods can adjust
             // junk weight during the current search, just as in vanilla.
             float modifier = NativeLootEvents.JunkModifier();
-            ForeignLootTable foreign = settings.ForeignPercent > 0f
-                ? ForeignLoot.Snapshot(ForeignVanilla)
-                : ForeignLootTable.Empty;
+            ForeignLootTable foreign = ForeignLoot.Snapshot(settings.ForeignPercent > 0f && ForeignVanilla);
             return cache.Get(region, settings, perk80, ProbabilityMath.JunkScaleFromModifier(modifier), Reputation.PerkPoints,
                 RegionalEvents.ActiveFor(region), foreign, GeorgioGuide.PreviewFor(region),
                 perk80 ? RuinedMachineLoot.UnlockedTier() : 0);

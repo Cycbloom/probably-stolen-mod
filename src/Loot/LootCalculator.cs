@@ -116,9 +116,10 @@ namespace DumpingGroundMap
             // Ordinary imports use the shared slice. Junk and valuables replace
             // part of their own pools, never taking a second ordinary slot.
             float cap = ProbabilityMath.Clamp(settings.ForeignPercent, 0f, Tuning.ForeignPercentMax) / 100f;
-            cap = Math.Min(cap, Math.Max(0f, 0.995f - reserved));
-            int foreignCount = foreign != null && cap > 0f && foreign.NaturalShare > 0f ? foreign.Count : 0;
-            ImportedShares shares = foreignCount > 0 ? new ImportedShares(foreign, cap, junkProb, junkBase,
+            float room = Math.Max(0f, 0.995f - reserved);
+            int foreignCount = foreign != null && (cap > 0f || foreign.HasIntegrated)
+                && foreign.NaturalShare > 0f ? foreign.Count : 0;
+            ImportedShares shares = foreignCount > 0 ? new ImportedShares(foreign, cap, room, junkProb, junkBase,
                 machineCount == 0 ? highChance : 0f) : null;
             float foreignChance = shares == null ? 0f : shares.Ordinary;
 
@@ -214,7 +215,7 @@ namespace DumpingGroundMap
                     isJunk[slot] = foreign.Kinds[j] == GoodsKind.Junk;
                     probs[slot] = shares.Probability(foreign.Kinds[j], foreign.Weights[j]);
                 }
-                RegionalGoods.Boost(theme, foreign, items, probs, count, foreignStart, specialty, cap - shares.Total);
+                RegionalGoods.Boost(theme, foreign, items, probs, count, foreignStart, specialty, room - shares.Total);
             }
 
             int slotNext = foreignStart + foreignCount;
@@ -242,6 +243,15 @@ namespace DumpingGroundMap
                     if (isJunk[i]) probs[i] *= junkScale;
                     total += probs[i];
                 }
+                // Reducing junk can otherwise push generic drops above the configured ceiling.
+                if (shares != null && shares.Generic > cap * total && cap < 1f)
+                {
+                    double adjusted = Math.Max(0d, total - shares.Generic) * cap / (1d - cap);
+                    for (int i = 0; i < foreignCount; ++i)
+                        if (foreign.Kinds[i] == GoodsKind.Generic)
+                            probs[foreignStart + i] *= (float)(adjusted / shares.Generic);
+                    total += adjusted - shares.Generic;
+                }
                 if (total > 0f)
                     for (int i = 0; i < probs.Length; ++i) probs[i] = (float)(probs[i] / total);
                 highChance = total > 0f ? (float)(highChance / total) : 0f;
@@ -256,7 +266,7 @@ namespace DumpingGroundMap
             for (int i = 0; i < probs.Length; ++i)
                 if (isJunk[i]) finalJunk += probs[i];
             return new EffectiveTable(items, probs, isHigh, highChance, finalJunk, expected,
-                count, highCount, region, junkScale, null, null, null, foreignStart, foreignCount, false, foreign, cap);
+                count, highCount, region, junkScale, null, null, null, foreignStart, foreignCount, false, foreign);
         }
 
     }

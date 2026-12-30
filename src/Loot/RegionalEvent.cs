@@ -101,8 +101,6 @@ namespace DumpingGroundMap
                     generic[i] = normal > 0f ? (float)(available * original.Probs[i] / normal) : 0f;
                 }
             }
-            original.LimitRegionalImports(probs);
-            original.LimitRegionalImports(generic);
             float expected = Dot(probs, values), safe = Dot(generic, values);
             // Thematic events must not become a monetary penalty at 0% junk or
             // other unusual user settings. Keep the strongest affordable bias.
@@ -115,7 +113,7 @@ namespace DumpingGroundMap
             return new EffectiveTable(original.Items, probs, original.IsHigh, original.HighChance,
                 (float)newJunk, expected, original.HighStart, original.HighCount,
                 region, original.JunkScale, original, effect, values,
-                original.ForeignStart, original.ForeignCount, false, original.ForeignPool, original.ImportCap);
+                original.ForeignStart, original.ForeignCount, false, original.ForeignPool);
         }
         private static float Dot(float[] probabilities, float[] values)
         {

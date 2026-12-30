@@ -3,31 +3,33 @@ using System.Globalization;
 
 namespace DumpingGroundMap
 {
-    internal enum GoodsKind { Other, Food, Household, Medicine, Electronics, Junk, Valuable }
+    internal enum GoodsKind { Other, Food, Household, Medicine, Electronics, Junk, Valuable, Generic }
 
     internal static class RegionalGoods
     {
+        internal const int IntegratedCategory = -3;
         internal const string Fox = "snack_expansion";
         private const string Kentucky = "deep_space_pawn";
         private const string Food = "packedFoodTable", Household = "householdTable";
 
         // Only accept the source mod's own entries. Never infer ownership from a translated name.
-        internal static bool Matches(LootEntry item, string table)
+        internal static bool IsIntegrated(string modId)
         {
-            if (table == Food) return item.sourceModId == Fox || item.sourceModId == Kentucky;
-            if (item.sourceModId != Kentucky) return false;
-            return table == "junkTable" || table == "dsp_rareScav"
-                || (table == Household && Classify(item.id, table) != GoodsKind.Other);
+            return modId == Fox || modId == Kentucky;
         }
 
         internal static GoodsKind Classify(string id, string source)
         {
+            // Only integrated entries carry a source table in the snapshot.
+            if (string.IsNullOrEmpty(source)) return GoodsKind.Generic;
+            if (source == "dumpingGroundMedical") return GoodsKind.Medicine;
             if (source == Food) return GoodsKind.Food;
             if (source == "junkTable") return GoodsKind.Junk;
             int key;
-            if (source != Household || id.Length != 8 || !id.StartsWith("dsp_", StringComparison.Ordinal)
+            if (source != Household) return GoodsKind.Other;
+            if (id.Length != 8 || !id.StartsWith("dsp_", StringComparison.Ordinal)
                 || !int.TryParse(id.Substring(4), NumberStyles.None, CultureInfo.InvariantCulture, out key))
-                return GoodsKind.Other;
+                return GoodsKind.Household;
             // Deep Space Pawn 1.01. Its household table includes several unrelated item families.
             if (key == 360) return GoodsKind.Food; // milk
             if (key >= 385 && key <= 391) return GoodsKind.Medicine;
@@ -35,9 +37,7 @@ namespace DumpingGroundMap
             if (key == 453 || (key >= 457 && key <= 459) || key == 483) return GoodsKind.Electronics;
             // Cash, trophies, precious stones, bullion and mechanical watches.
             if (key == 411 || key == 412 || (key >= 432 && key <= 454)) return GoodsKind.Valuable;
-            if ((key >= 350 && key <= 359) || (key >= 374 && key <= 511 && key != 472))
-                return GoodsKind.Household;
-            return GoodsKind.Other;
+            return GoodsKind.Household;
         }
 
         internal static int Category(RegionLootTable theme, ForeignLootTable pool, int index)
@@ -54,14 +54,15 @@ namespace DumpingGroundMap
                     if (category < 0) category = theme.CategoryIndex("category_medical");
                     break;
                 case GoodsKind.Junk: category = theme.CategoryIndex("category_junk"); break;
-                default: return ForeignLoot.Category;
+                case GoodsKind.Generic: return ForeignLoot.Category;
+                default: return IntegratedCategory;
             }
-            return category < 0 ? ForeignLoot.Category : category;
+            return category < 0 ? IntegratedCategory : category;
         }
 
         // Each matching regional slot shares a fraction of its probability with
         // imported peers. Fraction = specialty x imported peers' base probability.
-        // Scale all categories together if the user's remaining cap is smaller.
+        // Keep the reserved slots and regional floor intact.
         internal static void Boost(RegionLootTable theme, ForeignLootTable pool, string[] items,
             float[] probs, int ordinaryCount, int start, float specialty, float room)
         {
