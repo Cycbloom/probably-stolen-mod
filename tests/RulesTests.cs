@@ -118,6 +118,7 @@ internal static class RulesTests
         ForeignLootRules();
         ForeignUpgradeRules();
         RegionalImportRules();
+        KentuckyTagRules();
         LargeFoodPoolRules();
         Check(RegionalGoods.Classify("dsp_0506", "householdTable") == GoodsKind.Household, "Cigar case counts as household");
         Check(RegionalGoods.Classify("future_item", "householdTable") == GoodsKind.Household, "New household items inherit category");
@@ -591,6 +592,30 @@ internal static class RulesTests
             Check(Math.Abs(table.Probs[first] / table.Probs[first + 665] - 10f) < .0001f,
                 "Retail packaging keeps its configured weight");
         }
+    }
+
+    private static void KentuckyTagRules()
+    {
+        const string house = "householdTable";
+        Func<string[], GoodsKind> classify = tags => RegionalGoods.ClassifyKentucky("dsp_future", house, tags);
+        Check(classify(new[] { "奢侈品", "食物" }) == GoodsKind.Food, "Luxury food stays food");
+        Check(classify(new[] { "食物", "垃圾" }) == GoodsKind.Junk, "Spoiled food counts as junk");
+        Check(classify(new[] { "奢侈品", "医疗品" }) == GoodsKind.Medicine, "Luxury medicine stays medicine");
+        Check(classify(new[] { "烟酒类", "麻醉品", "医疗品" }) == GoodsKind.Medicine, "Medical overrides smoking");
+        Check(classify(new[] { "艺术品", "奢侈品" }) == GoodsKind.Valuable, "Luxury art is valuable");
+        Check(classify(new[] { "艺术品", "日用品" }) == GoodsKind.Household, "Ordinary collectibles remain household");
+        Check(classify(new[] { "储藏", "奢侈品" }) == GoodsKind.Household, "Container stays household");
+        Check(classify(new[] { "电子设备" }) == GoodsKind.Electronics, "New electronics recognized");
+        Check(classify(new[] { "新标签" }) == GoodsKind.Household, "Unknown tag uses native table");
+        Check(RegionalGoods.ClassifyKentucky("dsp_0385", house, null) == GoodsKind.Medicine, "Missing catalog fallback");
+        Check(RegionalGoods.ClassifyKentucky("dsp_0453", house, new[] { "医疗品" }) == GoodsKind.Medicine,
+            "Updated tags override obsolete exceptions");
+        Check(RegionalGoods.ClassifyKentucky("dsp_0520", "dsp_rareScav", new[] { "食物" }) == GoodsKind.Other,
+            "Dedicated rare table takes precedence");
+        var original = new ForeignLootTable(new[] { "dsp_future" }, new[] { .01f }, .01f, new[] { house });
+        var changed = new ForeignLootTable(original.Ids, original.Weights, original.NaturalShare, original.Sources,
+            new[] { GoodsKind.Medicine });
+        Check(!original.SameContent(changed), "Tag-only classification changes invalidate the cache");
     }
 
     private static void RegionalImportRules()

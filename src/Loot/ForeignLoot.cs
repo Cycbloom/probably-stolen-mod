@@ -25,16 +25,16 @@ namespace DumpingGroundMap
         /// <summary>池子在原版整组里自然占的比例（0–1），用来封顶实际份额。</summary>
         internal readonly float NaturalShare;
 
-        internal ForeignLootTable(string[] ids, float[] weights, float naturalShare, string[] sources = null)
+        internal ForeignLootTable(string[] ids, float[] weights, float naturalShare, string[] sources = null, GoodsKind[] kinds = null)
         {
             Ids = ids;
             Weights = weights;
             Sources = sources ?? new string[ids.Length];
             NaturalShare = naturalShare;
-            Kinds = new GoodsKind[ids.Length];
+            Kinds = kinds ?? new GoodsKind[ids.Length];
             for (int i = 0; i < ids.Length; ++i)
             {
-                Kinds[i] = RegionalGoods.Classify(ids[i], Sources[i]);
+                if (kinds == null) Kinds[i] = RegionalGoods.Classify(ids[i], Sources[i]);
                 if (Kinds[i] != GoodsKind.Generic) HasIntegrated = true;
             }
         }
@@ -47,7 +47,7 @@ namespace DumpingGroundMap
             if (other == null || Ids.Length != other.Ids.Length) return false;
             for (int i = 0; i < Ids.Length; ++i)
             {
-                if (Ids[i] != other.Ids[i] || Sources[i] != other.Sources[i]) return false;
+                if (Ids[i] != other.Ids[i] || Sources[i] != other.Sources[i] || Kinds[i] != other.Kinds[i]) return false;
                 float scale = Math.Max(Math.Abs(Weights[i]), Math.Abs(other.Weights[i]));
                 if (Math.Abs(Weights[i] - other.Weights[i]) > scale * 0.000001f) return false;
             }
@@ -85,6 +85,7 @@ namespace DumpingGroundMap
             internal float Weight;
             internal bool ModAdded;
             internal string Source;
+            internal bool Kentucky;
         }
 
         private static HashSet<string> ownIds;
@@ -129,6 +130,7 @@ namespace DumpingGroundMap
 
         internal static void Invalidate()
         {
+            KentuckyTags.Invalidate();
             strictCache = null;
             allCache = null;
             nextStrictRead = nextAllRead = 0f;
@@ -192,7 +194,10 @@ namespace DumpingGroundMap
                     record.Weight += weight;
                     if (RegionalGoods.IsIntegrated(item.sourceModId)
                         && (record.Source == null || RegionalGoods.Classify(item.id, record.Source) == GoodsKind.Other))
+                    {
                         record.Source = entry.id;
+                        record.Kentucky = item.sourceModId == RegionalGoods.Kentucky;
+                    }
                     if (!string.IsNullOrEmpty(item.sourceModId)) record.ModAdded = true;
                 }
             }
@@ -222,14 +227,19 @@ namespace DumpingGroundMap
 
             string[] sortedIds = new string[ids.Count];
             string[] sources = new string[ids.Count];
+            GoodsKind[] kinds = new GoodsKind[ids.Count];
             float[] sortedWeights = new float[ids.Count];
             for (int i = 0; i < order.Length; ++i)
             {
                 sortedIds[i] = ids[order[i]];
-                sources[i] = acc[sortedIds[i]].Source;
+                Accumulator record = acc[sortedIds[i]];
+                sources[i] = record.Source;
+                kinds[i] = record.Kentucky
+                    ? RegionalGoods.ClassifyKentucky(sortedIds[i], record.Source, KentuckyTags.Lookup(sortedIds[i]))
+                    : RegionalGoods.Classify(sortedIds[i], record.Source);
                 sortedWeights[i] = weights[order[i]];
             }
-            return new ForeignLootTable(sortedIds, sortedWeights, (float)pool, sources);
+            return new ForeignLootTable(sortedIds, sortedWeights, (float)pool, sources, kinds);
         }
 
         private static bool Usable(LootEntry entry)

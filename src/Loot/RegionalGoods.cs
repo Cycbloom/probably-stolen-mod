@@ -9,7 +9,7 @@ namespace DumpingGroundMap
     {
         internal const int IntegratedCategory = -3;
         internal const string Fox = "snack_expansion";
-        private const string Kentucky = "deep_space_pawn";
+        internal const string Kentucky = "deep_space_pawn";
         private const string Food = "packedFoodTable", Household = "householdTable";
 
         // Only accept the source mod's own entries. Never infer ownership from a translated name.
@@ -17,6 +17,35 @@ namespace DumpingGroundMap
         {
             return modId == Fox || modId == Kentucky;
         }
+
+        internal static GoodsKind ClassifyKentucky(string id, string source, string[] tags)
+        {
+            // Keep the mod's dedicated rare roll independent of ordinary categories.
+            if (source == "dsp_rareScav") return GoodsKind.Other;
+            if (tags == null || tags.Length == 0) return Classify(id, source);
+            if (Has(tags, "垃圾")) return GoodsKind.Junk;
+            if (Has(tags, "文档")) return GoodsKind.Other;
+            if (Has(tags, "储藏")) return GoodsKind.Household;
+            if (Has(tags, "医疗品") || Has(tags, "麻醉品")) return GoodsKind.Medicine;
+            if (Has(tags, "食物") || Has(tags, "加工食品") || Has(tags, "零食") || Has(tags, "饮料"))
+                return GoodsKind.Food;
+            if (Has(tags, "烟酒类") || Has(tags, "酒精")) return GoodsKind.Household;
+            if (Has(tags, "电子产品") || Has(tags, "电子设备") || Has(tags, "电子件")) return GoodsKind.Electronics;
+            if (Has(tags, "贵重品")) return GoodsKind.Valuable;
+
+            bool art = Has(tags, "艺术品"), household = Has(tags, "日用品"), luxury = Has(tags, "奢侈品");
+            // 1.01 has no electronics or currency tags. Restrict exceptions to
+            // items whose original ambiguous tags still apply.
+            if (art && luxury && id == "dsp_0453") return GoodsKind.Electronics;
+            if (household && (id == "dsp_0457" || id == "dsp_0458" || id == "dsp_0459" || id == "dsp_0483"))
+                return GoodsKind.Electronics;
+            if (art && household && (id == "dsp_0411" || id == "dsp_0412")) return GoodsKind.Valuable;
+            if (luxury && (art || !household)) return GoodsKind.Valuable;
+            if (art || household) return GoodsKind.Household;
+            return Classify(id, source);
+        }
+
+        private static bool Has(string[] tags, string tag) { return Array.IndexOf(tags, tag) >= 0; }
 
         internal static GoodsKind Classify(string id, string source)
         {
@@ -30,7 +59,7 @@ namespace DumpingGroundMap
             if (id.Length != 8 || !id.StartsWith("dsp_", StringComparison.Ordinal)
                 || !int.TryParse(id.Substring(4), NumberStyles.None, CultureInfo.InvariantCulture, out key))
                 return GoodsKind.Household;
-            // Deep Space Pawn 1.01. Its household table includes several unrelated item families.
+            // Compatibility fallback if Deep Space Pawn 1.01 definitions become unavailable.
             if (key == 360) return GoodsKind.Food; // milk
             if (key >= 385 && key <= 391) return GoodsKind.Medicine;
             // Digital watch, cameras, alarm clock.
